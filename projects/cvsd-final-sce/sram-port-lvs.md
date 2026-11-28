@@ -2,7 +2,7 @@
 title: "CVSD SCE SRAM 實體 port 與獨立 LVS"
 scope: "projects/cvsd-final-sce"
 status: active
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 - SCE A2 和 tie 修正版的 merged GDS 在 CBDK IC Validator 都有頂層 VDD/VSS short，即使 tie 修正版 Innovus verifyConnectivity 無異常。A2 的同次 checkpoint 是 addFiller 後保存的 `outA2O_fill.dat`。從隔離副本執行 `saveNetlist -phys -excludeLeafCell -exportTopPGNets`，讓 CBDK 提供葉節點介面。ICV 2026.03 Nettran 預設生成 `$PINS`，會拒絕舊 wrapper 的 `-sp-dollarPins`。同批含 inline leaf 定義的 PG 網表曾在 ICV SPICE→NDB assertion 中止。
@@ -67,3 +67,4 @@ updated: 2026-11-28
 
 - SCE-131：新標準元件 via 的 cut 落在 pin、M1 正面積接觸和異網 clear，都可能漏掉同一元件的 PRL。把實際 GDS M1 與投影後原 LEF 的命名 pin 相交，要求新 VIA12 下層整個 pad 落在交集，再查原 OBS 和上層 pad／wire。BUFX4 的 H 孔在 0.210 µm 寬 A 腳兩側露出金屬。改用 V 孔、沿原線移中心並同步修上層線，Y 依非矩形 pin 的完整聯集選孔。SCE-131 的兩個 BUFX4 修補前 932→938、conn 0/0；更正四個孔後 fresh readback 回到原 932 個 markers，端點與應變導體通過差分。DEF 的同一條 ROUTED 所有 NEW 要放在 USE／WEIGHT 前；重排前後幾何可用逐網 XOR 證明一致。原始證據索引在 SCE repo 的 `exp/goal/LEDGER.md` SCE-131。
 - SCE-138F/G 單網 A/B：同網 M2 補片通過 native DRC 與 connectivity，仍被 postRoute low 單獨跳過。只將 DEF RECT 的錨移到新 Q/VIA12 中心，反向補償 RECT 相對座標，fresh restore 後 GDS 導體、cut、SREF 和 PG Verilog 全同，抽取卻恢復真 C/R。遇到有補片的實接缺網，先驗證 RECT 記錄的錨點歸屬，優先做這種零幾何差的單網 A/B，再依同次 fresh 讀回、零 RC skip、實值與 STA 判定。證據見 SCE MAIN LEDGER 的 SCE-138F/G。
+- SCE-152 兩網抽取 A/B：fresh connectivity 0/0、原生 markers 保持時，先把實物金屬聯集與明示 DEF 中心線圖分開檢查。第一網的支線接在主線中段，明示圖缺同座標的 T 節點。第二網兩端已明示連通，新增補銅 RECT 的錨不在中心線圖。分別補明示 T，及把該 RECT 改為兩端明接的等形 PATH。整片 signed 導體/cut XOR0、vias／SREF／PGV 保持，postRoute low skip 由兩個命名網降為零，兩網有真 C/R。這是兩網合併 A/B，抽取器的內部判準仍由原生實測確認。另要查附在 PATH 末端的舊 via token，刪 standalone token 不會清掉嵌入的 terminal via。若退役 signal 是已斷接的單一 bus bit，Innovus 25.10 可經 exact net 指標用 dbDeleteObj 清路由，保留空 bit，fresh 再核無實接或殘銅。證據見 SCE repo 的 exp/goal/LEDGER.md SCE-152。
