@@ -1,0 +1,16 @@
+---
+title: CVSD 24-bank RAW 的 K16 祖先圖寫入
+scope: projects/cvsd-final-sce
+status: active
+updated: 2026-11-29
+tags: [sce, raw, k16, sram, timing]
+---
+
+排 RAW p0 的 K16 unary map 時，先用已知欄位及合法 delta 包絡決定 word 的活期與最後可能貢獻，再按固定欄位分配累積槽。四欄位置可正規化成 16+2×lane+delta，範圍 0..38。其絕對起點的低位只有 0/8/16/24，對齊後只牽涉相鄰兩個 32-bit words。每帶 64 B、八帶用滿 512 B RAW 孔位，絕對地址用 band、帶內 word 及低三位 111 拼接。
+
+- 維持原 S3 g1…g7、g0 的連續日曆時，兩個邊界會在接新群時仍留兩個舊 quartets。須保留 24+8 個六位 delta、三個 bitmap words、兩個 directory halves 和兩個完成 packets。驗真 pre-edge 容量、W 先於任何 R、地址共用群及 t+2。改編碼延遲後重跑最後一帶，RAW 已排空會改寫入時槽。
+- 發到 SRAM 的 owner 控制提早一拍預解，再由局部註冊副本各自驅動 D、A、WEN/CEN。用原 Liberty 量兩顆宏共有的 A mux 及 CEN setup。固定槽輸出直接套理想負載曾通過，但共用有效位經邏輯和緩衝後到真 CEN 的 setup 仍差 1.121 ns。用實際發送 FF、真接腳與雙角報表核對修正。
+- 目錄 F 的絕對欄基數是 24×group，低三位已知。把 0/12 兩個 tap 按八像素量化，先確定高位基數與低位 carry，再加 delta 高位。多一拍時重排目錄保存與完成，驗實際 gate W 接回首刀，勿直接重用先前讀取日曆。
+- 此證據限連續 p0。遇外部停頓，先核已發的 SRAM W/R 都退清，以及 IQR 尚存待用值，再決定是否凍結 phase。任意 valid bubbles 和整片 RC/DRC/LVS 仍須獨立驗收。
+
+實測與重播索引見 [RAW p0 K16 gate、1.780 ns 局部時序與 SRAM 腳位](https://github.com/swear01/cvsd-final-sce/blob/34a626bb09618b3a520233a76be0d32604186828/exp/goal/LEDGER.md)。
