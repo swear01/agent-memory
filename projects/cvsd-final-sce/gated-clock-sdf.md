@@ -2,7 +2,7 @@
 title: Check both clock-gate edges in SDF post simulation
 scope: project/cvsd-final-sce
 status: active
-updated: 2026-11-28
+updated: 2026-11-29
 ---
 
 SCE-133 exposed a model gap on the original CBDK negative-timing Verilog. Native Innovus setup, hold, and all SRAM pulse checks passed at 1.780 ns. VCS still reported 1,138 TLATX1 setup/hold violations before any output. All of their clock cones traced to 11 TLATNCA gated-clock instances.
@@ -17,4 +17,6 @@ When two accepted local clock-gate replacements share CTS_736, compute endpoint 
 
 A stopped simulation can hide later affected gate owners. SCE-144 used one native checkpoint, the unchanged vendor models, and subset diagnostics that redistributed only recorded falling delays. Correcting the first PRV branch still stalled. Restoring the seven owners that produced visible timing warnings gave all 5,760 output words and zero warnings, yet 14 words had a flipped high bit. Single-owner omissions reproduced disjoint groups of six and eight errors. Before selecting an ECO cohort, keep timing checks enabled and compare every checker word in an all-owner control and the narrower arms. A passing omission test establishes coverage only for the test image used in that arm.
 
-Evidence: SCE-133 and SCE-144 in the MAIN ledger, including the saved-DB native path, SDF, full PAT0, and the two short VCS replays.
+SCE-147 hit an overlapping centerline in a complete `defIn -nets` replacement. The new CTS736 branch overlapped the last 2.300 µm of an existing M3 segment. The fresh native DEF dropped the extension, leaving two connectivity opens, a dangling wire, and one minimum-area marker at the orphaned via. Splitting at the original VIA34 junction and emitting only the non-overlapping extension preserved the signed metal and via union exactly. Fresh restore recovered zero connectivity problems and the original 932 markers. Compare signed vs. exported DEF and via-expanded GDS before RC, even when the pre-import geometry has no spacing errors.
+
+Evidence: SCE-133, SCE-144 and SCE-147 in the MAIN ledger, including the saved-DB native path, SDF, full PAT0, and the two short VCS replays.
