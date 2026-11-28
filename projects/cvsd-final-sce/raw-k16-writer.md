@@ -11,6 +11,7 @@ tags: [sce, raw, k16, sram, timing]
 - 維持原 S3 g1…g7、g0 的連續日曆時，兩個邊界會在接新群時仍留兩個舊 quartets。須保留 24+8 個六位 delta、三個 bitmap words、兩個 directory halves 和兩個完成 packets。驗真 pre-edge 容量、W 先於任何 R、地址共用群及 t+2。改編碼延遲後重跑最後一帶，RAW 已排空會改寫入時槽。
 - 發到 SRAM 的 owner 控制提早一拍預解，再由局部註冊副本各自驅動 D、A、WEN/CEN。用原 Liberty 量兩顆宏共有的 A mux 及 CEN setup。固定槽輸出直接套理想負載曾通過，但共用有效位經邏輯和緩衝後到真 CEN 的 setup 仍差 1.121 ns。用實際發送 FF、真接腳與雙角報表核對修正。
 - 目錄 F 的絕對欄基數是 24×group，低三位已知。把 0/12 兩個 tap 按八像素量化，先確定高位基數與低位 carry，再加 delta 高位。多一拍時重排目錄保存與完成，驗實際 gate W 接回首刀，勿直接重用先前讀取日曆。
+- 接腳驗證要分清控制 FF 發命令、SRAM CLK 實際取樣及 IQR 擷取。原廠 1K 在命令取樣後、下一上升沿前已更新 Q，W 也有 write-through。若把實際 macro 取樣當作 t 並等到 t+2 才送 Q 給 IQR，可能掩蓋後續 W 覆寫。RAW p0 的首例是 PAT2 e52 row0/x0，82 蓋掉 81。把 CAP 提前一拍、IQR 只擷取上拍 RAW R 後，四圖在原廠模型重播相符。換成 enable FF 要重查 Q→D，EDFFHQX2 零線即失敗，HQX4 的正裕量仍很小。 [同次功能、原廠模型與零線報表](https://github.com/swear01/cvsd-final-sce/blob/main-codex/exp/goal/LEDGER.md)
 - 此證據限連續 p0。遇外部停頓，先核已發的 SRAM W/R 都退清，以及 IQR 尚存待用值，再決定是否凍結 phase。任意 valid bubbles 和整片 RC/DRC/LVS 仍須獨立驗收。
 
 實測與重播索引見 [RAW p0 K16 gate、1.780 ns 局部時序與 SRAM 腳位](https://github.com/swear01/cvsd-final-sce/blob/34a626bb09618b3a520233a76be0d32604186828/exp/goal/LEDGER.md)。
