@@ -17,3 +17,9 @@ tags: [sce, raw, traceback, phase12, sram]
 提早用 MAP 回值準備 CAP 列時，miter 要在每帶首次揭露時保存當時的兩個端點、來源與 generation。發生 rewind 後，按原 generation 的端點重建該帶應有的讀址、像素與局部 DP，逐筆核到已發生的 ACS。重算後準備交付的端點、得到 permit 的 G4 issue 與最後 seam 才對照已認證的 trace。若有保留的帶（例如已認證的 band 7），沿用該帶原有的 generation。
 
 用實際接受的 SRAM 讀取核對每一筆實體 Q 的地址、資料和到達拍。跨過 rewind 才返回的舊 Q 仍須出現在交易帳，並證明它沒有寫入新 context、slot 或 pixel。這能區分合法丟棄與漏算一筆回讀。專案的 `exp/area/sce291-margin/check_cap.py` 用 `K291REW`、`K291Q`、`K291CELL` 與 `K291TRACE` 分別核對這些邊界。
+
+## 在 G4 完成 row1 前取得刪欄座標
+
+這版前掃在 y=1 把所有上一列的成本初始化為零。對任一欄 x，U 的候選成本為零，L/R 只會加非負懲罰，三者之後再加同一個像素能量。比較器僅在嚴格較小時更換前驅，故同分保留 U，每個 y=1 像素都連到 y=0 的同一欄。當本刀已認證的頂列座標 x 發布後，row1 本刀刪除的座標也是 x。y=2 的上一列已有逐欄成本；改邊界初值或 tie 順序也須重新證明。
+
+在 BT 尾端預讀下一刀 row1 時，保留 row1 自己先前的 pending 刪欄，只把本刀已發布的 x 補進新 slot，再用下一刀的 pending 數做 rank 轉換。確認下一刀的掃描模式與空 SRAM 埠後才發讀。跨 cut 回來的 Q 用原請求的 row、word 與對應 epoch 核地址、資料及落入的像素槽。SCE292 的 `exp/area/sce255-24k-raw/rtl/raw_full_scan.sv` 實作這項轉換。
