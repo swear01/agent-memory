@@ -48,4 +48,4 @@ Innovus 25.10-p002_1 的 SCE-61 在已有手工跨層接點的 routed DB 上，�
 
 ## CBDK 130 nm 舊 ICECAPS 與 signoff RC
 
-Innovus 25.10-p002_1 對 CBDK 130 nm 套件的 `icecaps_8lm.tch` 實測，IQuantus high 以 `EXTIQUANTUS-291` 指出只有舊 ICECAPS 模型且缺必要 RCgen 模型。Standalone Quantus signoff 在內層以 `EXTGRMP-341` 回報 LEF 到技術層映射缺失，外層卻可能只顯示 `IMPEXT-5016` 和 `No such file or directory`。先讀內層 extractor log 判斷是模型、映射還是執行檔問題。要驗 signoff，先取得對應製程的 RCgen techfile 和 CCL layer map，再從小型 routed DB 實跑 signoff `extractRC`，確認成功抽取後才採計 STA。原 cap-table 的 low-effort 結果適合流程診斷。見 CVSD SCE295 finish 的 signoff／high 探針。
+Innovus 25.10-p002_1 對 CBDK 130 nm 套件的 `icecaps_8lm.tch` 實測，IQuantus high 以 `EXTIQUANTUS-291` 指出只有舊 ICECAPS 模型且缺必要 RCgen 模型。Standalone Quantus signoff 在內層以 `EXTGRMP-341` 回報 LEF 到技術層映射缺失，外層卻可能只顯示 `IMPEXT-5016` 和 `No such file or directory`。先讀內層 extractor log 判斷是模型、映射還是執行檔問題。要驗 signoff，先取得對應製程的 RCgen techfile 和 CCL layer map，再從小型 routed DB 實跑 signoff `extractRC`，確認成功抽取後才採計 STA。原 cap-table 的 low-effort 結果適合流程診斷。同一套件在 gups 的舊 routed SCE295 DB 實跑 TQuantus medium，回 `NREX-87`／`NRIF-19`。SCE226 的同檔成功收據是 Native Detailed low。使用 TA 套件做 APR 時，保留 medium 的錯誤碼，改用 native low 繼續產出並標註實際抽取引擎與 effort。見 CVSD SCE295 finish 的 signoff／high 探針。
