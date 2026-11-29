@@ -2,7 +2,7 @@
 title: DVLab monitoring dashboard deploy and PR review
 scope: projects/dvlab-mis
 status: active
-updated: 2026-11-19
+updated: 2026-11-30
 ---
 
 - Dashboard `DVLab-NTU/dvlab-dashboard` 合併後須部署並讀回。以 checkout owner 執行 `ssh su_zeus 'cd /opt/dvlab-dashboard && git pull --ff-only'`，核對 Zeus LAN/VPN URL `http://192.168.1.201/`。一般 SSH 帳號遇 dubious ownership 時，勿用全域 `safe.directory` 跳過，否則檔案可能留下錯 owner。靜態檔案立即生效，改 `config.env` 或 NGINX template 才處理服務設定。
@@ -10,5 +10,6 @@ updated: 2026-11-19
 - 本機預覽由 production 取 `usage.json`、`detail.json`、`localusage.json`、`overview.json` 放進 gitignored `web/`，在該處 `python3 -m http.server`。
 - Storage 用 CSS subgrid 對齊每台第 N 顆磁碟，`grid-row: span 1+maxDisks`、`grid-template-rows: subgrid`，間距放 padding 以收合空 track。Per-owner bar 的 `min-width` 會讓多 owner 的 bar 溢出。Overview／Storage 共用 `web/common.js` 的 `nfsTiles()`。
 - NGINX 安全更新應以 Ubuntu 套件版號核對公告，`nginx -v` 只顯示 upstream 版號。核對 master/workers 的執行檔、`nginx -t`、`dpkg --audit`、Dashboard HTTP/HTTPS 與 JSON，以及同機 Valkyrie gateway 的 HTTPS。
+- 收集帳號（zeus 的 swear02）SSH 不進 inari 與 utux（publickey denied），所以 macOS 專屬數值要走 Glances：在 agent 的 conf 加 `[amp_*]`（不設 regex、`command=` 單一指令），收集程式讀 `/api/4/amps` 的 `result`。2026-11-30 記憶體壓力即如此（PR #14）；改 conf 後 inari 的 LaunchDaemon 要帶 `-C` 重啟才生效。此 repo 的 `/swear-review` 兩次都無回應，直接用 `@codex review`，並等 `codex-review-state` 的 status 變 completed。
 
 [原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/dvlab-mis/monitoring-dashboard-deploy-and-review.md)
