@@ -18,3 +18,4 @@ Launcher 在 CVSD repo 的 `tools/sce-run/sce-run.sh`（branch main-codex），�
 機器（2026-11-30 使用者指示）：zeus 停用，SCE 新票不得派到 zeus；改用 valkyrie、mazu、athena、cthulhu（cthulhu 的工作目錄放 /var/tmp）。
 
 - 11/30: when earlyoom/OOM kills the main dc_shell, its dcfarm child (common_shell_exec) and tee orphan to the session leader and keep holding ~24GB against a deleted scratch. After any DC failure, check `pgrep -g <PGID>` and kill the whole group (`kill -TERM -PGID`), not just the main PID.
+- 11/30: valkyrie /tmp old SCE evidence (6,357 items) moved to /var/tmp/valkyrie-tmp-archive-20261130/<name> (list MOVED.list), no symlinks left. When a ledger cites valkyrie:/tmp/<name>, swap the prefix to that archive.
