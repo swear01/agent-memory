@@ -1,0 +1,16 @@
+---
+title: CVSD SCE 票的暫存目錄規則與 launcher
+scope: projects/cvsd-final-sce
+status: verified
+updated: 2026-11-30
+---
+
+CVSD SCE 的新票照這條規則用暫存目錄；已在跑的票在交接點補上。這是 2026-11-30 使用者授權的根本作法（「你可以治本就好」），授權範圍不包含清除 cthulhu /tmp 現有的 sce* 目錄。
+
+起因：cthulhu 的 /tmp（tmpfs）因 206 個 /tmp/sce* 目錄（45.9G）滿到 100%，valkyrie 也有 22G 的 *-qmd.* 複本。兩邊的成因相同：每次實驗都在 /tmp mktemp 一個目錄，cp -a 整份候選（gds、vcd、def、sdf），EXIT trap 卻不刪。
+
+1. 工作目錄放磁碟（/var/tmp 或 ~/.local/state），不放 /tmp。
+2. 生命週期交給 launcher。結束時同一個 trap 先把證據小檔（sha256、log、rpt、txt、csv、md、tcl、sdc、f，≤5 MiB）留到證據目錄並寫 EVIDENCE.sha256，再刪掉 scratch 和其中的大檔複本。
+3. 基準輸入用唯讀 hardlink 或 symlink 引用，不用 cp -a。VCD/FSDB 只 dump 需要的區段，跑完即刪。
+
+Launcher 在 CVSD repo 的 `tools/sce-run/sce-run.sh`（branch main-codex），用法：`sce-run.sh -t TICKET [-e EVID] [-r REF]... [-k] -- CMD`。它會把 TMPDIR 設到 scratch/tmp，並在 CMD 內提供 $SCE_WORK、$SCE_EVID 與 $SCE_WORK/ref/* 三個位置。
