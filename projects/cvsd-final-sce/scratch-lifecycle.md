@@ -14,3 +14,5 @@ CVSD SCE 的新票照這條規則用暫存目錄；已在跑的票在交接點�
 3. 基準輸入用唯讀 hardlink 或 symlink 引用，不用 cp -a。VCD/FSDB 只 dump 需要的區段，跑完即刪。
 
 Launcher 在 CVSD repo 的 `tools/sce-run/sce-run.sh`（branch main-codex），用法：`sce-run.sh -t TICKET [-e EVID] [-r REF]... [-k] -- CMD`。它會把 TMPDIR 設到 scratch/tmp，並在 CMD 內提供 $SCE_WORK、$SCE_EVID 與 $SCE_WORK/ref/* 三個位置。
+
+機器（2026-11-30 使用者指示）：zeus 停用，SCE 新票不得派到 zeus；改用 valkyrie、mazu、athena、cthulhu（cthulhu 的工作目錄放 /var/tmp）。
