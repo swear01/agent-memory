@@ -13,3 +13,4 @@ updated: 2026-11-30
 - SDC 和 APR 只能改 CYCLE；syn.tcl 只能改 compile 指令；clock uncertainty 維持原值；post-CTS 可以拿掉 set_clock_latency 和 set_ideal_network。
 - cell：手刻 ICG（TLATNCAX*）可以；一般 std cell 可以 instantiate；RF*、RFRD*、TIEHI、TIELO 是 dont_use，常數用 tie insertion；FF 原則上用 posedge。latch 儲存沒有人問過。
 - PAT6 是 8–31 seams，PAT7 是 32 seams，都基於 IMG02（188×128）。TB 的 posedge race 已由 TA 更新（#981740 Q4）。
+- Spec v2 (COOL file 10691024, sha 89edb0d4...) only removed p.28 "core area is used for grading"; score uses APR die area.
