@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: Repeated rollout rehearsals, supervisor policy checks, exact-process recovery, cleanup ordering, platform verification, and a live Mac session-recovery check on 2026-08-20.
 created: 2026-08-18
-updated: 2026-11-28
+updated: 2026-11-29
 tags:
   - hapi
   - supervisors
@@ -35,6 +35,12 @@ generated_by: openai-codex/gpt-5.6-luna
 - **Resume 回 success，但工作還沒繼續。** 用 resume 回傳的實際 session ID，可能因合併而改變。需要繼續工作時另送附唯一 `localId` 的訊息。驗證 Hub 連線、message 回讀、`hapi runner list` 的 hostPid 和實際輸出。重開 NIS master 故障時看 [Ubuntu／NIS 恢復](../../machines/hapi-fleet/ubuntu-upgrade-recovery-runbook.md)；`urllib` 使用預設 UA 曾被公開 edge 拒絕，先核實可靠的 Hub 路徑。
 - **清理被斷開的程序。** 核對 machine 和 session，先備份 Hub DB。群組刪除前逐條讀回已 archive。單一程序終止先走 Hub 和 runner lifecycle；只有已證明斷線並核對 exact PID 時才考慮最後的 TERM。見 [退出查證](session-lifecycle-exit-confirmation.md)。
 - **新版本正確，仍有舊 session 使用 runtime。** 原子替換後舊 Linux 程序的 exe 可能為 `(deleted)` 或 `.nfs*`。用 exe／cwd／fd／maps 查實際持有者，覆蓋不足時保留。0.30.x 曾可在授權下對已驗證 idle 的 session 用 process-only `stop-peer`；0.35 已移除，等原程序自己 inactive，再以新版 resume。舊 runtime 未確認無持有者前不可刪，盤點時也別執行舊 inode。
+
+## 掛載跨 turn 的巡檢
+
+Linux agent 的 foreground command 結束後，`nohup … &` 啟動的 `hapi job run` wrapper 與 sleep 曾一併消失，Hub 卻繼續顯示 running，heartbeat 不再增加。只對已授權跨 turn 的持久監控，以 `setsid -f` 啟動一個記錄自己 PID 並 `exec hapi job run …` 的 shell，重導 stdin/stdout/stderr。啟動 shell 結束後另一次查 wrapper 與 child 的 PID／PGID／SID，以及同一 job run ID 和 heartbeat。單次看見 running 不足以證明活程序。
+
+若觀測逾時先重查，只有同一 run 的實際程序群完全不在才用 `hapi job clear … --expected-run-id <id>` 清過期掛載。再查該 key 已清，啟動唯一替代，核對 detached 程序和新 run。背景續醒僅在使用者已要求時啟用。
 
 ## Mac 權限與 Claude exit 126
 
