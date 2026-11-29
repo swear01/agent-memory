@@ -3,7 +3,7 @@ title: Closing the last few ps of post-route setup in Innovus — curated ecoCha
 scope: domains/eda
 tool: innovus
 status: active
-updated: 2026-11-28
+updated: 2026-11-30
 ---
 
 # Innovus post-route 收最後幾十 ps setup
@@ -45,3 +45,7 @@ Innovus 25.10-p002_1 的 SCE-61 在已有手工跨層接點的 routed DB 上，�
 在選 filler 位置時，對新元件全高、完整 M1 的真 GDS 和原 LEF PG pin 都驗間距，包含同邊零面積接觸。SCE-123 的 CLKINVX4 VDD LEF 右邊正好碰原信號 VIA12 M1 左邊。連通與正面積交集檢查都未發現，fresh Innovus 則記為 Metal Short。換位時讓背景窗涵蓋完整 cell 與周邊間距，不可只掃 A/Y 落孔高度。比較 DEF/GDS 的精確差分，需把 top PATH 和 stock via SREF 內的 enclosure 合併，單驗 PATH 會誤報增減。見 SCE 專案帳本 SCE-123／123B。
 
 對 filler ECO 預檢，另外展開新元件原 LEF 各層 OBS 與 signal pin 間距，對照原 DEF 線段與 via enclosure。SCE-124 的兩顆 TIELO 不碰實際 GDS M1，但原 LEF OBS 和既有網的 M1 有正面積重疊，fresh native 仍報 SHORT。搬移前還須辨識從舊網移交的導體是哪一類，勿把已移除 via 的多餘 enclosure 改寫成兩段普通 PATH。它們雖與新主路同根，仍會形成未消費的尾線。用 IMPVFC-94 座標反查實際 PATH 與 cuts，只裁不消費的區段，再逐端點核對原接觸及全片 GDS scope。此例換位與裁尾後 native 回到原 932 筆、conn 0/0。見 SCE 專案帳本 SCE-124。
+
+## CBDK 130 nm 舊 ICECAPS 與 signoff RC
+
+Innovus 25.10-p002_1 對 CBDK 130 nm 套件的 `icecaps_8lm.tch` 實測，IQuantus high 以 `EXTIQUANTUS-291` 指出只有舊 ICECAPS 模型且缺必要 RCgen 模型。Standalone Quantus signoff 在內層以 `EXTGRMP-341` 回報 LEF 到技術層映射缺失，外層卻可能只顯示 `IMPEXT-5016` 和 `No such file or directory`。先讀內層 extractor log 判斷是模型、映射還是執行檔問題。要驗 signoff，先取得對應製程的 RCgen techfile 和 CCL layer map，再從小型 routed DB 實跑 signoff `extractRC`，確認成功抽取後才採計 STA。原 cap-table 的 low-effort 結果適合流程診斷。見 CVSD SCE295 finish 的 signoff／high 探針。
