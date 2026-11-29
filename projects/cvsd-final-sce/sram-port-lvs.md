@@ -2,10 +2,11 @@
 title: "CVSD SCE SRAM 實體 port 與獨立 LVS"
 scope: "projects/cvsd-final-sce"
 status: active
-updated: 2026-11-29
+updated: 2026-11-30
 ---
 
 - SCE A2 和 tie 修正版的 merged GDS 在 CBDK IC Validator 都有頂層 VDD/VSS short，即使 tie 修正版 Innovus verifyConnectivity 無異常。A2 的同次 checkpoint 是 addFiller 後保存的 `outA2O_fill.dat`。從隔離副本執行 `saveNetlist -phys -excludeLeafCell -exportTopPGNets`，讓 CBDK 提供葉節點介面。ICV 2026.03 Nettran 預設生成 `$PINS`，會拒絕舊 wrapper 的 `-sp-dollarPins`。同批含 inline leaf 定義的 PG 網表曾在 ICV SPICE→NDB assertion 中止。
+- SCE295 用原封 vclef、_ant.lef 與 merged vendor GDS 重現 TA 指定的真接點接法。原 LEF 的 M4 OBS 覆蓋實際 GDS signal pad，單 macro、單 A[0]、單 VIA45 即可重現原生短路標記。舊 N33 fixture 的 regular opens 與 PG dangling 另用同次 GDS 端點及全層金屬圖核對，其電氣連通與 Innovus 原始報告的正式豁免須分開判定。原名 ICV 會把重疊的 M1–M4 labels 拆成四個 alias，以明確的 M4 alias 做 schematic-only 診斷、再比對每個 macro 實端與外網。原 LEF 較短的 16 µm 也要補到 DEF 的 FS 有效座標，重新串流後逐顆比對 signed GDS SREF。
 - TA 同批 1024x8 LEF 和 vendor GDS 的 116 個 signal rectangles 全差 `(+8,+8) µm`，PG strips 尺寸也不同。用正式 GDS port polygons 和 287.510×241.930 µm bbox 建 APR view，保持原始 GDS。只移 SREF 對齊訊號會讓原 LEF VDD 幾何打到 GDS VSS，必須重建 PG ports 後重新佈線。先用 GDS 做 macro port 與 spacing gate，streamOut 後再驗 raw port access、無黑箱 M4 和 CBDK LVS。
 - CBDK Phantom frame 與本案 SRAM GDS 只有 pin/outline 抽象幾何。CBDK 的 `tsmc13_lvs.spi` 是空 subcircuit 介面。這組輸入可做獨立 interconnect 和 macro 邊界 LVS。元件級驗證需真實裝置 GDS 和相符 CDL。完整指令、正反對照、報告與 scripts 在 SCE repo `exp/area/lvs/`。
 
