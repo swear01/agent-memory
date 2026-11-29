@@ -15,3 +15,9 @@ tags: [sce, raw, k16, sram, timing]
 - 若已確認原廠 Q 在實際命令的下一物理沿前可見，停拍可讓 SRAM 繼續走鐘、CEN 關閉，並同時保持 IQR、待收讀值旗標、phase 與 writer。恢復拍先讓原 IQR 供消費，再擷取仍留在 Q 的值。只停 READ_RETURN 或只遮 CEN 會破壞同拍的舊 C 及新 U 或 map 提交。原 valid 直接遮罩受 TA 的輸入 setup／hold 約束；先註冊接受位，再量 CEN 與 gate 後的命令及捕捉時鐘。已驗功能停拍的閘控版本仍須通過實體時序與面積。
 
 實測與重播索引見 [RAW p0 K16 gate、1.780 ns 局部時序與 SRAM 腳位](https://github.com/swear01/cvsd-final-sce/blob/34a626bb09618b3a520233a76be0d32604186828/exp/goal/LEDGER.md)。
+
+## 重用 CK95 與 F95
+
+前掃跳過左側 96 欄時，CK95 保存完整掃描同列 x95 的最小成本與右前驅勝出位，F95 保存該欄在 K16 帶首的祖先。兩者須來自同一個已發布的 full epoch。右候選成本要用當刀上一列 x96 的成本與正確列的像素重算。若原先由右前驅勝出，重用時必須同時滿足兩項條件。右候選成本須等於舊 M95，且上一列此刀的 F96 等於同列完整掃描留下的 F95。每帶第一列的 F96 取身份欄 96。若原先由 U 或 L 勝出，U/L/R 的同分優先序允許右候選成本等於舊 M95。只有更低才會改變該選擇。
+
+在 x96 群組接受前檢查上述條件。任何一項失敗，都要作廢這次 skip 的修補資料並重跑完整前掃，再交給 traceback。串流讀取若會先覆寫 upper row 的 x95，須在覆寫前保存像素供成本比較。實作見專案的 `exp/area/sce255-24k-raw/rtl/forward_checkpoint.svh`。SCE284 的 `exp/area/sce284-forward-skip/check_skip.py` 用獨立 scalar DP 核對 `K284CK` 的列、右候選成本、F95 與 guard 決定。
