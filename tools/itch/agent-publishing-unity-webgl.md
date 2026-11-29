@@ -4,7 +4,7 @@ scope: tools/itch
 tool: itch.io
 status: active
 created: 2026-10-20
-updated: 2026-11-25
+updated: 2026-11-30
 tags: [itch.io, butler, Unity, WebGL, WebGPU, unityweb, Content-Encoding, browser-upload, theme, jam]
 ---
 
@@ -25,7 +25,7 @@ tags: [itch.io, butler, Unity, WebGL, WebGPU, unityweb, Content-Encoding, browse
 
 ## 封面、截圖與頁面設定
 
-- **首選做法（2026-11-25 驗證）：不經瀏覽器傳圖檔，改用 itch 自己的上傳流程 + shell curl**（跟 NTU COOL 同一招）。在已登入的編輯頁用頁面 JS：`POST /dashboard/upload-image?type=cover`，body（urlencoded）`csrf_token`（取 `input[name=csrf_token]` 的值；`meta[name=csrf_token]` 會回 `mismatched token`）、`filename`、`thumb_size=cover_big`、`action=prepare`、`width`、`height`。回傳 `action`（`https://itchio.commondatastorage.googleapis.com`）、`post_params`（`acl`、`key`、`GoogleAccessId`、`policy`、`signature`，一次性、約 2 小時到期，不寫進 memory）、`success_url`、`upload_id`。shell 端 `curl -X POST <action>`，每個 post_param 用 `--form-string`，最後 `-F "file=@<圖>;type=image/jpeg"`，回 204 即成功。再由頁面 JS 帶 `csrf_token` POST `success_url`，回 `{success:true, upload:{id}}`；把 `input[name="game[cover_image_id]"]` 設成該 id 後按 Save。圖檔大小不受 token 限制（上限 3 MB），可直接傳 630×500 原圖。驗證：公開 `data.json` 的 `cover_image` 換成新 id，並下載 `https://itchio.commondatastorage.googleapis.com/img/<id>.jpg` 與來源檔比對 SHA-256（本次完全相同）。截圖應可用同一流程（`type` 不同），尚未驗證。
+- **首選做法（2026-11-25 驗證）：不經瀏覽器傳圖檔，改用 itch 自己的上傳流程 + shell curl**（跟 NTU COOL 同一招）。在已登入的編輯頁用頁面 JS：`POST /dashboard/upload-image?type=cover`，body（urlencoded）`csrf_token`（取 `input[name=csrf_token]` 的值；`meta[name=csrf_token]` 會回 `mismatched token`）、`filename`、`thumb_size=cover_big`、`action=prepare`、`width`、`height`。回傳 `action`（`https://itchio.commondatastorage.googleapis.com`）、`post_params`（`acl`、`key`、`GoogleAccessId`、`policy`、`signature`，一次性、約 2 小時到期，不寫進 memory）、`success_url`、`upload_id`。shell 端 `curl -X POST <action>`，每個 post_param 用 `--form-string`，最後 `-F "file=@<圖>;type=image/jpeg"`，回 204 即成功。再由頁面 JS 帶 `csrf_token` POST `success_url`，回 `{success:true, upload:{id}}`；把 `input[name="game[cover_image_id]"]` 設成該 id 後按 Save。圖檔大小不受 token 限制（上限 3 MB），可直接傳 630×500 原圖。驗證：公開 `data.json` 的 `cover_image` 換成新 id，並下載 `https://itchio.commondatastorage.googleapis.com/img/<id>.jpg` 與來源檔比對 SHA-256（本次完全相同）。截圖不能用這個端點：`/dashboard/upload-image?type=screenshot` 會回 success，但圖不會掛到遊戲上。截圖的正確流程見下節。
 - 封面或截圖上傳成功、`game[cover_image_id]` 有值與縮圖正常，都不能單獨證明原圖完好。從公開頁 `og:image` 取 `/original/`，查尺寸與全白／透明列，和來源比對 RGBA bytes。`ImageChops.difference(...).getbbox()` 在 RGBA 只看 alpha 可能漏掉 RGB。以像素精確放大時，逐像素複製後驗完整解碼 bytes；`drawImage` 關平滑在當時版本也可能變更像素。
 - 舊版瀏覽器曾遺失手動轉碼的圖片資料，縮圖仍能載入但原檔有整片空白。歷史故障、舊處理與實際驗收見 `git show 9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e:tools/itch/agent-publishing-unity-webgl.md`。
 - 嵌入寬 960 時，主題 Layout → Screenshots 的 `Auto` 會解析成隱藏（`.view_game_page .right_col{display:none}`）。在 Edit theme 選 `Sidebar` 並存檔，截圖才會出現在說明旁。
@@ -46,3 +46,13 @@ tags: [itch.io, butler, Unity, WebGL, WebGPU, unityweb, Content-Encoding, browse
 - 網頁版沒有系統中文字型，IMGUI 的中文會消失。要把 OFL 字型子集（`pyftsubset --text-file=`）放進 `Resources` 並設 `GUI.skin.font`；macOS 內建的 STHeiti 不能散布。
 - 效能：在 index.html 的 `createUnityInstance` 前插入 `config.devicePixelRatio = 1;`，Retina 螢幕的像素量少四倍。
 - 量效能別用隱藏的 browser pane（會降到 1 fps）。用 headless Playwright 加 Chromium（`--enable-unsafe-webgpu --ignore-gpu-blocklist`），看 console 的 `Unity WebGPU:` 與遊戲自己印的 frame time。
+
+## Godot 匯出與頁面細節（2026-11-30，Ascend 驗證）
+
+- **截圖**：在編輯頁 JS `POST /game/edit/<game_id>/upload/prepare`（`csrf_token`、`filename`、`width`、`height`），回傳的 `post_params` 照封面流程用 shell curl 傳到 GCS（204），再 POST `success_url`（`/game/edit/<id>/image/success/<upload_id>`），body 為 `csrf_token`、`type=screenshot`、`thumb_size=editor_preview`，回 `{ready:true}` 即掛上。驗證：公開頁 `.screenshot_list img` 數量。
+- **分頁 favicon** 是封面中央方塊縮成 32×32（`/32x32%23/`），沒有獨立欄位。封面要讓中央 500×500 放得下可辨識的 icon。
+- **頁面背景圖**：用 `POST /dashboard/upload-image?game_id=<id>` 上傳（流程同 banner），主題欄位為 `layout[background_image][image_id|repeat|position|attach]`，例如 `no-repeat`、`align_center`、`fixed`；`layout[bg2_alpha]` 調整內容卡的透明度。
+- **編輯頁的隱藏欄位值**：Pricing「No payments」對應 `game[payment_mode]=disable_payments`（`free` 是「$0 or donate」），`game[genre]` 用小寫（例如 `educational`），`game[tags]` 以逗號分隔，最多 10 個，`game[instructions]` 是下載與安裝說明的 HTML，`game[published]` 有 `draft`／`restricted`／`published` 三種。整份表單 `new FormData(form)` 改值後加 `X-Requested-With` POST 到 `form.action`，回 `{"success":true}`，比點 widget 可靠。改完重新載入，讀回每個欄位確認。
+- Godot 網頁版用 `variant/thread_support=false` 時不需要開 SharedArrayBuffer。embed 寬高設成專案的 viewport 大小，搭配 `canvas_items` + `expand` 即可。
+- Godot 4.7 匯出 macOS universal 或 arm64 時，`project.godot` 的 `[rendering]` 要加 `textures/vram_compression/import_etc2_astc=true`，否則會出現匯出設定錯誤。ad-hoc 簽章、未公證的 Mac 版要在安裝說明寫上：到「系統設定 → 隱私權與安全性」按「強制打開」，或執行 `xattr -dr com.apple.quarantine`。
+- 用 ImageMagick 把含 `<mask>`／`clipPath` 的 SVG 轉成點陣圖，會變成一片白。改用 headless Chromium（Playwright `setContent` + `screenshot`）。
