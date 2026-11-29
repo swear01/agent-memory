@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: Audited patch replays, exact-head reviews, release gates, and live rollout checks.
 created: 2026-08-18
-updated: 2026-11-28
+updated: 2026-11-29
 tags: [hapi, fork, upstream, release, permissions, rehearsal]
 ---
 
@@ -28,6 +28,7 @@ tags: [hapi, fork, upstream, release, permissions, rehearsal]
 ## Review 和發布證據
 
 - 分開讀同一 SHA 的 functional CI 和 bot verdict。需求、推送及核准各自對應要發的 head；沒有 verdict、timeout、模型通道 503、Codex server-info 不足或 `Review skipped: no items were selected` 都沒有 clean review 證據。沒有 rollup checks 時另查精確 SHA 的 Actions runs，fork 的 `action_required` 可能尚未建立 job。另一個 fork PR 的 clean verdict 只適用它自己的 head。大 diff 可能讓 Swear Review 或 Bugbot 逾時，依當前 review policy 取得可用 provider 的 exact-head verdict；對 finding 用 base/head diff 確認是新引入還是原本就有。
+- HAPI iOS CI 紅燈要核對失敗 step、測例與斷言，再比對同版測試和相關程式碼。`ComposerMentionPresentationTests.testProgrammaticPrefillAndSlashCommandKeepTheCaretAtTheEnd` 第 133 行是選取 slash command 後的 `isFirstResponder`，在兩個 PR 和上游 `09a61b3d` 都失敗過；較新 `main` 有通過。`TranscriptRefreshTests` 和 `TranscriptTypographyTests` 的五個案例也在上游祖先 `7c5ebbc7` 重現過。只有對上的案例可列為基線失敗，其他失敗的 step 仍須個別查。保留 GitHub 的紅燈狀態。 [焦點斷言基線](https://github.com/tiann/hapi/actions/runs/44251334925/job/134623052864) · [轉錄排版基線](https://github.com/tiann/hapi/actions/runs/46139078765/job/140962855144) · [PR 對照](https://github.com/tiann/hapi/actions/runs/46272531826/job/141377870570)
 - 2026-11-28 的例子是 [upstream #2168](https://github.com/tiann/hapi/pull/2168) 在 `d17463aa` functional CI 通過，但 [Codex review 高需求退出](https://github.com/tiann/hapi/actions/runs/45743777177/job/139654817108)。維護版 v0.36.7.1 帶了 [#2564](https://github.com/tiann/hapi/pull/2564) 的手動收合記憶，完整展開與收合修正仍 defer。四個 Chromium desktop/mobile cases 只證明該 #2168 head 的行為。下次重查 live review 與要發布的 tree。
 - Fork dispatch 422 `Actions has been disabled for this repository` 即使 API 顯示 enabled 也曾真實發生。發版前用手動 workflow probe，API 重存 permissions 曾無效，需要使用者從 GitHub 恢復。Close/reopen 沒觸發時，同 SHA 臨時分支可跑 push Test，iOS/Android 等仍以 workflow 的 exact-main/path filter 為準。macOS job 在零秒取消、沒有 steps 時，看 runner image annotation；歷史上退役的 `macos-14` 需要隨 release pin 換掉。
 - 發版需要隔離 rehearsal、tree equality、frozen install、完整測試、operator 核准、以及 artifact digest 和 signing 核對。只對 maintained fork main 使用明確帶有舊 SHA 的 `--force-with-lease=main:<old-sha>`。Main 先更新再推 tag，否則 release-from-main 會拒絕。核對發布的 artifact 檔名全名，`darwin-arm64` 子字串同時命中 CLI 和 Desktop。macOS 比對 designated requirement；確認 exact-main／tag runs 及 assets，才宣告相應發布階段完成。
