@@ -4,7 +4,7 @@ scope: machines/hapi-fleet
 tags: [ssh, fail2ban, nis, login, troubleshooting]
 status: active
 created: 2026-11-22
-updated: 2026-11-22
+updated: 2026-11-30
 ---
 
 # DV Lab 機群只有 sshd 內建 PerSourcePenalties
@@ -29,10 +29,10 @@ log 為 `srclimit_penalise` / `drop connection ... penalty`。實際觸發幾乎
   但封鎖（若有）屬各主機的防火牆，不會經 NIS 同步。
 
 ## 幫學生重設 NIS 密碼（2026-11-22 實作過）
-- zeus：`printf 'user:pw\n' | sudo chpasswd` 後 `sudo make -s -C /var/yp`（YPPWDDIR=/etc、MERGE_PASSWD=true），產生 yescrypt。
+- zeus：`printf 'user:pw\n' | sudo chpasswd -c SHA512` 後 `sudo make -s -C /var/yp`（YPPWDDIR=/etc、MERGE_PASSWD=true），產生 `$6$`（不要用預設的 yescrypt，見下方 yppasswd 條）。
 - 驗證不印 hash：zeus `/etc/shadow` 第 2 欄與各 client `ypmatch user passwd.byname | cut -d: -f2` 各取 sha256 前 12 碼比對。
 - 密碼在單一 shell 指令內生成、餵 chpasswd、組信件後 pipe 給 `himalaya -a ntu message send --no-save`，不落地、不輸出；學號帳號信箱為 `<學號>@ntu.edu.tw`。
-- zeus 的 rpc.yppasswdd 有在跑，學生可自行用 `yppasswd` 改密碼。
+- zeus 的 rpc.yppasswdd 有在跑，但 `yppasswd`（yp-tools 4.2.3）只認 DES/`$1$`/`$5$`/`$6$`：遇到 `$y$`（yescrypt）會把雜湊截斷後本機比對，舊密碼打對也一律回 `Sorry.`，請求不會送到 zeus（2026-11-30 嚴同學案例，原始碼 `get_hash_id`/`get_passwd_len`）。`chpasswd` 預設走 PAM 產生 yescrypt，所以重設給學生的密碼要用 `chpasswd -c SHA512`，學生才能自己 `yppasswd`。2026-11-30 zeus shadow：`$y$` 64 個、`$6$` 31 個。
 - 換信箱重寄時只重設**原帳號**密碼、寄到新信箱，不開新帳號（使用者明確要求）。學生換學號（b→r）時工作站帳號仍是舊學號。
 - 2026-11-22 學生重設密碼後在 valkyrie 遇到 `Failed password`。當時四台 NIS 雜湊與 zeus 一致，帳號也未鎖定。SSSD 的 `proxy_child` 清掉環境，`pam_unix` 讀到 `x` 後改叫 `unix_chkpwd`，被 AppArmor 擋掉。四台已部署專用 PAM stack，臨時 NIS 帳號通過初始密碼、新密碼與舊密碼拒絕測試。學生本人未重登。細節見 [[ubuntu-upgrade-recovery-runbook]] 的 2026-11-22 修復段。
 
