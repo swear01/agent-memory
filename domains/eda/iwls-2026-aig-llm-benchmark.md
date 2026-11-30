@@ -1,0 +1,14 @@
+---
+title: IWLS 2026 AIG benchmark for direct LLM circuit synthesis
+scope: domains/eda
+status: active
+updated: 2026-11-30
+---
+
+# IWLS 2026 AIG：評估 LLM 直接設計電路
+
+IWLS Programming Contest 的 2026 任務給完整多輸出 truth table，提交須為等價 binary AIGER。若要衡量 LLM 的電路設計能力，固定輸入與預算，讓模型構造 AIG 或布林分解，保留模型產物，再用 ABC 驗等價並計 AND 數與邏輯層數。若另跑 ABC 最佳化，分別記錄處理前後的結果。用 2026 官方 virtual best solver（VBS）做歷史前緣對照。2027 沿用題目，但提交改為依官方 genlib 的 AOI/OAI 網路，使用不同的面積與時序成本。 [2026 題目、VBS 電路和結果](https://github.com/alanminko/iwls2026-ls-contest) · [2027 規則](https://www.iwls.org/iwls2027/contest/IWLS_2027_Programming_Contest.pdf)
+
+- 快速驗證先選 `ex275`（公開最少 32 AND、7 層）或 `ex265`（37 AND、13 層）。這些是公開前緣上的解，最優性的證明另需精確合成。從 truth table 構造與從既有 AIG 改寫所需輸入不同，兩種實驗各自固定起點。可用 ABC 固定流程、高預算 `&deepsyn` 或 mockturtle 做對照，標明如何計入生成、搜尋和驗證時間。 [逐題 Pareto 表](https://github.com/alanminko/iwls2026-ls-contest/tree/main/results/pareto_tables)
+- 2026 在每個 VBS 深度 (L) 取隊伍深度 ≤ (L) 的最小 AND 數，以 `floor(100 × VBS_AND / team_AND)` 計分，無合格解得 0。先平均同題 VBS 計分點，再平均 100 題。若要比較歷史改進，凍結公開 VBS 並記錄新增的非支配點。 [官方評分程式](https://github.com/alanminko/iwls2026-ls-contest/blob/main/score_iwls2026.py)
+- 查隊伍方法優先用參賽簡報、原始碼或 AIG 註解中的實際命令。前三名都在參賽流程用 ABC。冠軍用 LLM 輔助構造部分電路，再做 ABC Pareto 搜尋。台大 ALCom 的成品也記有 `rewire`、`r2rs`、`dc2` 等命令。其餘九隊的公開成品都可找到 ABC 寫檔標記。該標記只證明檔案曾由 ABC 產出或匯出。路徑中的方法名稱只是線索。同一成品可能跨隊重用，因此不能據此確認由哪隊執行，或推斷完整流程與 LLM 的個別增益。主辦方使用 ABC 驗收也需獨立看待。 [冠軍簡報](https://github.com/alanminko/iwls2026-ls-contest/blob/main/presentations/IWLS_2026_Contest_Presentation_Team_NUP.pdf) · [各隊公開 AIG](https://github.com/alanminko/iwls2026-ls-contest/tree/main/submissions)
