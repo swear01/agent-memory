@@ -24,3 +24,9 @@ swear01/AIG（GPU AIG 最佳化器，C++23、GCC、nvcc、禁止 Python）的 `a
 - 規格寫在 AIG repo 的 `docs/architecture.md`「首版指令」一節。
 - 不內建行編輯；需要時用 `rlwrap aig`。真的要內建時選 linenoise（BSD-2、單一 C 檔）。不要用 GNU readline（GPL）和 replxx（2024-04 後沒有維護）。
 - 實作第一步：在 Linux 上用 `g++-16 -std=c++23` 試編 CLI11 加一個最小 REPL。
+
+## 相關：此 repo 的 PR review
+
+- Gemini 只會留下 COMMENTED 評論，不會給出通過或不通過的最終判定，不能當作合併的通過依據。
+- 合併依據用 Claude workflow：留言內容要**單獨一行** `@claude review`。寫成 `@claude review this PR` 只會被 bot 回覆用法提示，不會開始 review。
+- 結果是 github-actions 的留言，格式為 `Claude review PASS|FINDINGS for commit <sha>`。（2026-11-30，PR #10）
