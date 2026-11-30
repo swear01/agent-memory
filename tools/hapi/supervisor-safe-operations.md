@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: Repeated rollout rehearsals, supervisor policy checks, exact-process recovery, cleanup ordering, platform verification, and a live Mac session-recovery check on 2026-08-20.
 created: 2026-08-18
-updated: 2026-11-29
+updated: 2026-11-30
 tags:
   - hapi
   - supervisors
@@ -25,7 +25,7 @@ generated_by: openai-codex/gpt-5.6-luna
 ## 重啟與升級
 
 - **Supervisor 重啟可能誤停 child。** 只重啟主 runner。確認已載入 Linux systemd `KillMode=process`、Mac launchd `AbandonProcessGroup=true`、PM2 `treekill=false`。先收現有 session PID 與 start time，重啟後逐一比對。Windows 另核 Scheduled Task 的 ownership。
-- **`Runner already running with matching version` 進入 restart loop。** 用 supervisor PID、state PID、實際 exe／argv、控制埠區分 duplicate runner 和 reboot 後的 PID reuse。只在確定 split ownership 時停主 `runner start-sync`（不含 `--started-by runner`）再交回 supervisor。不相干 PID 即使出現在 state 也要保留；停 supervisor 後移開確認過期的 state 和文字 PID lock，再驗主 PID、`NRestarts`、Hub 與 child。修好 runner 不會復活中斷的 verifier。
+- **`Runner already running with matching version` 進入 restart loop。** 用 supervisor PID、state PID、實際 exe／argv、控制埠區分 duplicate runner 和 reboot 後的 PID reuse。只在確定 split ownership 時停主 `runner start-sync`（不含 `--started-by runner`）再交回 supervisor。不相干 PID 即使出現在 state 也要保留；停 supervisor 後移開確認過期的 state 和文字 PID lock，再驗主 PID、`NRestarts`、Hub 與 child。修好 runner 不會復活中斷的 verifier。在 mazu 換 NFS 共享 binary 後，cthulhu、valkyrie、athena 都曾進入此 loop（0.36.7.3）；三台都要查 MainPID 是否等於 state PID，修法見 hapi skill `fleet-ops.md`。
 - **HTTP 200 或 `--version` 正常，live Hub 還是舊版。** NFS 共享 binary 只發布一次。檢查 `/proc/<pid>/exe`、Web asset、schema 和 SQLite `quick_check`。DB 用 SQLite online backup；沒有 CLI 時用 Python `sqlite3.Connection.backup`，再查 `user_version`。升級腳本用 `set -o pipefail` 並限制健康探測時間。遠端 `hapi --version` 要避免讀部署腳本的 stdin。[stdin 問題](remote-install-stdin-hang.md)
 - **Windows offer 說 `started`，升級仍未完成。** 核對正式 source generation、SHA-256、live PID／version 與父程序。mtime handoff 可能讓新版脫離 Scheduled Task；核對 exact state PID 才交回原 Task。重建 artifact cache 要保留完整 fingerprint、`hub/dist`、`web/dist` 和 pinned tunwg；ensureCliArtifact 在 cache lookup 前仍會查 tunwg。用臨時 source Hub 時，完成後只移除本次 drop-in 並保留 DB/env。
 
