@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: Audited patch replays, exact-head reviews, release gates, and live rollout checks.
 created: 2026-08-18
-updated: 2026-11-29
+updated: 2026-11-30
 tags: [hapi, fork, upstream, release, permissions, rehearsal]
 ---
 
@@ -23,13 +23,17 @@ tags: [hapi, fork, upstream, release, permissions, rehearsal]
 - Carry 的 source 必須是對應 live PR head，non-owner review finding 可觸發 `PR_QUALITY_GATE_FAILED`。經 operator 明確要求保留且無法當 carry 的改動可記 `regenerate overlay`，audit 記 overlay 與原因。額外修補放在獨立 overlay。前一版 fork commit 每一筆都須在 manifest 計入，舊 carry SHA 另列 drop。Regenerate 的 source 只能是前一版 `origin/main` 的 commit，外部 source 用 `-`，否則觸發 `MANIFEST_COMMIT_NOT_IN_ORIGIN_MAIN`。發版後重做本機 rehearsal 時，在隔離 clone 讓 rehearsal 仍使用釘住的 previous main／manifest，避免腳本自動 fetch 後改變基準。
 - 換 base 時可用 `git am -3`／rerere 重放上一版適用 patches，遇仍有 conflict marker 或未解決檔案先停。Stacked PR 取 base PR 到 child PR 的 diff；倚賴被移除 PR 的舊 patch 可從 live head 重建。避免用 union merge 拼接 test blocks；重跑各 carry 新增的 e2e 和全套 typecheck，補齊被其他 carry 改動的 test harness。新增 workspace 後重新 frozen install。合併 e2e 清單時保留雙方案例。
 - 把 upstream PR 重放到維護版時，用 PR tree 對其 merge base 建 squash commit，再 `git cherry-pick` 到維護版 tree，可得正確的 3-way base。直接 `git apply -3` PR diff 時，只要有維護版沒有的檔案，整份 patch 就會中止。PR 改到的上游檔案若依賴維護版尚未帶入的其他上游 PR，把該 PR 的測例拆成獨立檔，不夾帶別的 PR 的測試。`.xcstrings` 依 key 區塊拼接；Python `json.dumps` 無法還原 Xcode 的格式和排序。
-- HAPI 主 clone 的 clone-local pre-push hook 要求 HEAD 以 `upstream/main` 為基準。從維護版 main 分出的 release-prep 分支結構上無法通過，auto mode 也拒絕 `--no-verify`。推送 fork release 分支前，先取得 operator 對推送方式的決定。
+- HAPI 主 clone 的 clone-local pre-push hook 要求 HEAD 以 `upstream/main` 為基準，auto mode 也拒絕 `--no-verify`。2026-11-29 經使用者同意，在 hook 的 `set -eu` 之後加了例外：只推 `refs/heads/release-prep/*` 時跳過檢查（原檔備份為 `pre-push.bak`）。其他分支照樣擋。hook 沒被追蹤，重新 clone 後要再加一次。
 - 產生新 patch 時排除 `tools/maintenance/releases/`，在 manifest 用 `previous_release_records=inherit`。Rehearsal 從釘住的 `previous_origin_main` 還原舊記錄，再比對 canonical source tree。把舊 patch 錄進新 patch 會一版版放大，曾達 73 MB。[Fork PR #35](https://github.com/swear01/hapi/pull/35)
 - 核對 `hapi-session-control` 的發行來源。安裝器 overlay 已於 2026-11-18 自 maintained main 移除，技能改走 Skillshare；舊 release 和 stack branch 仍有舊內容，不能因重放取回安裝器。舊 installer 的測試曾寫進真實 `~/.claude/skills`、`~/.codex/skills`；測試須同時隔離 `HOME` 和 `HAPI_HOME`。平行 CLI suites 用不同 `TMPDIR`，避免彼此刪掉 `hapi-test-config.json` 後報 `Missing isolated hub config`。
 
 ## Review 和發布證據
 
 - 使用者要求先在 fork 審查上游補修時，每個上游 PR 指定一位推送者。用該上游 PR 的實際 base SHA 建 fork 比對分支，候選 commit 推到該 PR 專用的審查分支，開 fork-only PR。對該 head 取得可用 provider 的明確通過結果並驗證功能 CI，再核對上游既有 head，把同一候選 SHA fast-forward 到原分支。保留 fork main 的維護版歷史。 [同 SHA 審查收據](https://github.com/swear01/hapi/pull/42#pullrequestreview-6104088227) · [上游提交](https://github.com/tiann/hapi/pull/2099/commits/40e9a75819369a006c1c9f2b40e1a6bc581190f0)
+- Fork review PR 的 base 要用指向 upstream main 的 `review-base/upstream-main`（每次用前先更新到最新 upstream main）。用過時的 fork main 當 base，曾讓 115 行的 PR 顯示 +8822、234 個檔案，review 也跟著審錯範圍。
+- 多個 PR 同時在等時，Swear Review 曾排隊超過 1 小時。在 swear01/hapi 的 fork PR 留言 `@codex review`，約 20 秒就開始，審完沒意見會按 👍，有意見會留 inline 評論，同時也會跑 security review。使用者同意後，兩個並行，誰先在最新 head 上通過就算數。只有 P0/P1 擋，P2 寫進 Not covered。
+- Codex 寫的上游 PR 超過 300 行，又每輪 review 都冒出新的邊界狀況時，不要再修，改從 upstream/main 重寫最小版，上限約 500 行，超過就拆。2026-11-29 用這個方法重寫了 17 個 PR，行數大多少了 80–98%，例如 #2635 從 +2342 縮到 +47、#2623 從 +4444 拆成 5 個各約 300 行的 PR，review 都在一兩輪內通過。功能 PR 保留使用者看得到的行為。iOS、Android 版的 PR 要等對應的 Web 或 Hub 版重寫好，再照它的設計做。
+- 同時開約 9 個 Claude 重寫 session，幾個小時內就用完 5 小時額度，所有 session 一起停下來。並行數量控制在 6–7 個以內，等 review 時就把做完的 session 關掉；要收尾時改成一個 session 接手所有 PR 的等待和推送。peer session 執行 `gh pr create -R tiann/hapi` 曾被 auto-mode 判成 Sensitive Information Leakage 擋下，由父 session 檢查描述後代開成功。
 - 分開讀同一 SHA 的 functional CI 和 bot verdict。需求、推送及核准各自對應要發的 head；沒有 verdict、timeout、模型通道 503、Codex server-info 不足或 `Review skipped: no items were selected` 都沒有 clean review 證據。沒有 rollup checks 時另查精確 SHA 的 Actions runs，fork 的 `action_required` 可能尚未建立 job。另一個 fork PR 的 clean verdict 只適用它自己的 head。大 diff 可能讓 Swear Review 或 Bugbot 逾時，依當前 review policy 取得可用 provider 的 exact-head verdict；對 finding 用 base/head diff 確認是新引入還是原本就有。
 - HAPI iOS CI 紅燈要核對失敗 step、測例與斷言，再比對同版測試和相關程式碼。`ComposerMentionPresentationTests.testProgrammaticPrefillAndSlashCommandKeepTheCaretAtTheEnd` 第 133 行是選取 slash command 後的 `isFirstResponder`，在兩個 PR 和上游 `09a61b3d` 都失敗過；較新 `main` 有通過。`TranscriptRefreshTests` 和 `TranscriptTypographyTests` 的五個案例也在上游祖先 `7c5ebbc7` 重現過。只有對上的案例可列為基線失敗，其他失敗的 step 仍須個別查。保留 GitHub 的紅燈狀態。 [焦點斷言基線](https://github.com/tiann/hapi/actions/runs/44251334925/job/134623052864) · [轉錄排版基線](https://github.com/tiann/hapi/actions/runs/46139078765/job/140962855144) · [PR 對照](https://github.com/tiann/hapi/actions/runs/46272531826/job/141377870570)
 - 2026-11-28 的例子是 [upstream #2168](https://github.com/tiann/hapi/pull/2168) 在 `d17463aa` functional CI 通過，但 [Codex review 高需求退出](https://github.com/tiann/hapi/actions/runs/45743777177/job/139654817108)。維護版 v0.36.7.1 帶了 [#2564](https://github.com/tiann/hapi/pull/2564) 的手動收合記憶，完整展開與收合修正仍 defer。四個 Chromium desktop/mobile cases 只證明該 #2168 head 的行為。下次重查 live review 與要發布的 tree。
