@@ -8,7 +8,7 @@ updated: 2026-12-01
 tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, ethtool, rsync, "MAC error", NFS, 資料損毀]
 ---
 
-# ieda1 網卡送出資料損毀（PCIe CmpltTO＋TSO）
+# ieda1 網卡送出資料損毀（PCIe CmpltTO＋TX checksum offload）
 
 ## 症狀
 
@@ -22,7 +22,7 @@ tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, 
 - `lspci -vvv -s 43:00.0` / `46:00.0`：`UESta: CmpltTO+ UnxCmplt+`、`DevSta: CorrErr+ FatalErr+`。用 `setpci -s DEV 0x104.l=0xffffffff` 清掉後，大量送出時會立刻再出現。
 - AER 是 firmware-first 模式，所以 dmesg 和 journal 都看不到這些錯誤，只能直接讀 lspci。
 - ieda2（同型主機板，BIOS F12g）的兩張網卡都乾淨。ieda1 的 BIOS 是 F11。ASMedia SATA（45:00.0）乾淨。
-- 損毀的樣子：在 2GiB 裡有 163 段 1448B（整個 MSS）的資料是錯的，第一段只錯一部分。這符合「網卡 DMA 讀 TX 資料時拿到錯的或遲到的 completion，再由 TSO 對錯的資料算 checksum」的推論，所以接收端驗 checksum 也會通過。
+- 損毀的樣子：在 2GiB 裡有 163 段 1448B（整個 MSS）的資料是錯的，第一段只錯一部分。這符合「網卡 DMA 讀 TX 資料時拿到錯的或遲到的 completion，再由網卡（TSO 或 checksum offload）對錯的資料算 checksum」的推論，所以接收端驗 checksum 也會通過。
 
 ## 處置
 
