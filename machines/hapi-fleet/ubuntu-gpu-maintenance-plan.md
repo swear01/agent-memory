@@ -5,7 +5,7 @@ project: hapi
 status: active
 confidence: high
 created: 2026-08-22
-updated: 2026-11-19
+updated: 2026-12-01
 tags:
   - ubuntu
   - nvidia
@@ -16,7 +16,7 @@ tags:
 
 # Ubuntu GPU 主機維護：driver mismatch、開機和 NFS
 
-- `nvidia-smi` 的 CUDA 欄是 driver 能力。另看 `nvcc --version`、實際 Toolkit symlink 和專案 smoke。Zeus GTX 1080 Ti 是 Pascal `sm_61`，留 NVIDIA 580 和 CUDA 12.9。595 的 modalias 缺 PCI ID `10de:1B06`；Ada 主機用 13.3 Update 1 與其相容分支。Zeus 的 CUDA 12.9.1 是 runfile 安裝，Ubuntu 26.04 不在該 Toolkit 當時驗證矩陣，使用者接受這個例外。不要順便更新 Zeus BIOS。見 [Zeus Toolkit](../zeus/cuda-toolkit-system-install.md)。
+- `nvidia-smi` 的 CUDA 欄是 driver 能力。另看 `nvcc --version`、實際 Toolkit symlink 和專案 smoke。Zeus GTX 1080 Ti 是 Pascal `sm_61`，留 NVIDIA 580 和 CUDA 12.9。595 的 modalias 缺 PCI ID `10de:1B06`；Ada 主機 2026-12-01 起預設 CUDA 13.5（見下方）。Zeus 的 CUDA 12.9.1 是 runfile 安裝，Ubuntu 26.04 不在該 Toolkit 當時驗證矩陣，使用者接受這個例外。不要順便更新 Zeus BIOS。見 [Zeus Toolkit](../zeus/cuda-toolkit-system-install.md)。
 - 硬體型號以目標機列舉和 PCI ID 核對。Driver 尚待重開或 `nvidia-smi` 失敗時保留 live CUDA／loaded version 為待查，不從另一機或已安裝套件補值。[先前型號與待重開誤填情境](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/machines/hapi-fleet/reported-hardware-pending-driver.md)
 - 若 `Driver/library version mismatch`，比對 loaded `/proc/driver/nvidia/version`、當前及預定 kernel 的 on-disk modinfo、userspace NVML/libcuda symlink、APT/DKMS 和 journal。未重開的舊模組可能與新 library 不合。Mazu 使用 Ubuntu 預編譯 `linux-modules-nvidia-*`，空 DKMS 清單不證明沒裝。Firmware package 版本也不證明 active driver。
 - 先下載，核對維護窗口和工作負載，再靠近核准重開時安裝，縮短新 library 與舊模組並存時間。逐台保留已知可開 kernel 和本機管理入口。重開後驗 boot ID、loaded/on-disk driver、`nvidia-smi`、GPU smoke、SSH／NIS／NFS／HAPI／Docker。遠端無回覆不等於主機停機。Athena 復發時停止擴大變更，見 [近期 freeze](../athena/recurring-freeze-2026-11.md)。
@@ -32,3 +32,4 @@ tags:
 - 2026-11-19 Ada 四主機部署 R595 並採 Canonical 預編核心模組；換系列前用 `apt-cache show nvidia-driver-<ver>-server` 的 Modaliases 對照 `lspci -nn -d 10de:`。不要只排固定 reboot 時間，先確認 dpkg 無 pending 且已裝對應 kernel 模組。Cthulhu/Valkyrie 曾在排程重開時仍跑 postinst，修復見 [安裝收尾](firmware-notifier-snap-maintenance-20261118.md#2026-11-19-nvidia-安裝收尾)。
 
 [整理前的完整證據與逐批紀錄](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/machines/hapi-fleet/ubuntu-gpu-maintenance-plan.md)
+- 2026-12-01 Ada 四主機以 NVIDIA ubuntu2604 repo 只裝 `cuda-toolkit-13-5`（`--no-install-recommends`，模擬確認不拉 driver、免重開），alternatives 自動把 `/usr/local/cuda` 指到 13.5，`cuda-13.3` 保留作回退。Driver 仍是 595.91.07（CUDA 13.2），靠 minor-version 相容；`sm_89` cubin static／shared cudart smoke 四台皆過，但 13.5 PTX 的執行期 JIT 需更新 driver（repo 已有 620.x，需重開）。高負載主機上 apt 跑很久時 SSH 可能被 reset，apt 會繼續跑；用 `pgrep apt-get` 等它結束再 `dpkg --audit`，不要中途重跑。
