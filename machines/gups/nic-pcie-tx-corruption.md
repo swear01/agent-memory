@@ -24,6 +24,13 @@ tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, 
 - ieda2（同型主機板，BIOS F12g）的兩張網卡都乾淨。ieda1 的 BIOS 是 F11。ASMedia SATA（45:00.0）乾淨。
 - 損毀的樣子：在 2GiB 裡有 163 段 1448B（整個 MSS）的資料是錯的，第一段只錯一部分。這符合「網卡 DMA 讀 TX 資料時拿到錯的或遲到的 completion，再由網卡（TSO 或 checksum offload）對錯的資料算 checksum」的推論，所以接收端驗 checksum 也會通過。
 
+## 為什麼 offload 會讓壞資料通過
+
+- 送出的順序是：資料放在記憶體 → 網卡透過 PCIe DMA 讀資料（ieda1 在這一步讀錯：CmpltTO 是 completion 遲到或掉了，UnxCmplt 是遲到的 completion 被拿去當成別的請求的資料）→ 網卡切封包、算 TCP checksum 和 Ethernet CRC → 送上線路。
+- 開著 TSO 或 tx-checksumming 時，checksum 是網卡在讀錯之後才算的，所以壞資料會帶著「正確」的 checksum。接收端的 TCP 和 Ethernet 檢查都會通過，只有應用層有檢查的程式（SSH MAC、sha）會發現。
+- 只關 TSO 只能降低機率，因為大批的 DMA 讀取變少了，但 checksum 仍然由網卡算。關掉 tx-checksumming 之後，checksum 由 CPU 在 DMA 之前就算好，讀錯的封包在接收端驗不過、被丟掉，再由 TCP 重傳補回。
+- ieda2 是同型號網卡、同樣開著 offload，卻沒有 PCIe 錯誤，所以根因在 ieda1 的平台（晶片組或 BIOS F11），offload 只是讓錯誤變成靜默損毀。
+
 ## 處置
 
 - 暫時解法（已驗證）：在 ieda1 執行 `ethtool -K eno1 tx off; ethtool -K enp70s0 tx off`，也就是關掉 tx-checksumming。這個指令會連帶關掉 TSO。改完 link 不會斷，carrier_changes 不變。
@@ -32,7 +39,7 @@ tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, 
   - 驗證結果：/cad rsync 同時在跑，加上 4 次 12GiB SSH 的 sha 都一致（約 600 MB/s），eno1 8GiB 也一致，ieda2 sshd 沒有任何 MAC error。
   - 剩下的風險：TCP 16-bit checksum 理論上會讓約 1/65536 的壞 segment 漏過去。照測到的損毀率，大約幾十到上百 TB 才會漏一次。
   - 2026-12-01 是手動設定，重開機後就會失效。要不要永久設定由使用者決定，可用 NM `ethtool.feature-tx off` 或 dispatcher 腳本。
-- 根治方向：到現場用 Q-Flash 把 BIOS 從 F11 更新到 F12g，更新後再看 UESta。另一個選項是測試 DevCtl2 的 Completion Timeout Disable（`setpci 0x98.w`），這要先問過使用者。
+- 根治方向：到現場用 Q-Flash 把 BIOS 從 F11 更新到 F12g，更新後再看 UESta。2026-12-01 使用者決定之後自己處理 BIOS，tx off 先不永久化。所以在 BIOS 更新之前，ieda1 每次重開機後都要重新執行 `ethtool -K eno1 tx off; ethtool -K enp70s0 tx off`，並確認兩張卡的 UESta；BIOS 更新後，先清掉 UESta，再開著 offload 跑大量傳輸，確認錯誤不再出現，才把 tx 改回 on。另一個選項是測試 DevCtl2 的 Completion Timeout Disable（`setpci 0x98.w`），這要先問過使用者。
 - 送出卡住時的復原方法，不用把介面關掉：`ethtool -K IF lro on; sleep 8; ethtool -K IF lro off`。atlantic driver 會在內部重啟網卡，大約 8 秒後恢復，NFS 會自動接回。
 - 注意：在 ieda1 開著 TSO 做大量傳輸測試，會讓內網或公網斷線好幾分鐘（2026-12-01 enp70s0 斷了約 8 分鐘）。測試時要同時跑監看 `OutPackets` 的 watchdog。
 
