@@ -2,7 +2,7 @@
 title: Swear Review 的 OCR 規格背景與不完整結果處理
 scope: tools/review swear-review and Open Code Review
 status: backend fix merged and deployed; Spec2RTL integration canceled
-updated: 2026-11-04
+updated: 2026-12-01
 ---
 
 - Swear Review backend 使用 Alibaba Open Code Review（OCR）；本次查驗的版本為 `1.12.9`；2026-10-21 起 Oracle 部署為 `1.13.2`（升級與 rollback 見 `projects/swear-review/ocr-upgrade-fixture-capture.md`）。OCR 支援 `--background-file`，Swear 原本沒有傳入，不能因此推斷 OCR 本身沒有規格背景能力。
@@ -11,7 +11,7 @@ updated: 2026-11-04
 - OCR 的 `.gitignore` 排除先於 include 選擇。被 ignore、即使 force-track 的生成輸出仍可能不會送審，include rule 無法覆蓋；spec2rtl 的 output ignore 必須另行處理。Markdown 與 `*_tb.sv` 也不在此次預設選擇內，需明確 include，並保留原生 HDL 規則。
 - 此次 backend 修正的 119 tests、typecheck、build 與 CI 通過；GitHub review 在修正 head 取得 clean 結果。部署後健康檢查通過。隔離 OCR probe 以 XOR `5A` 規格對上 RTL `5B`，得到 complete、selected 1/completed 1/failed 0 與具體規格違反 finding；這只證明該 probe 的完整流程，不代表完整設計審查通過。
 - `Review skipped: no items were selected` 的成因用 OCR 選檔閘門判斷（`ocr review --preview` 會列出每個檔案的 reason）：
-  副檔名不在 allowlist 為 `unsupported_ext`（`.md`、`.command` 不在；`.py`、`.sh`、`.v`、`.sv` 在），
+  副檔名不在 allowlist 為 `unsupported_ext`（`.md`、`.command`、Godot 的 `.gd` 不在；`.py`、`.sh`、`.v`、`.sv` 在），
   命中內建測試檔規則為 `default_path`（含 `**/test_*.py`、`**/*_test.py`）。這兩項在 1.12.9 與 1.13.2 相同。CVSD2026 PR #14 只改
   `tools/README.md`、`tools/adfp-chromium.command`、`tools/test_adfp_chromium.py`，三者全被濾掉。
   修法是在 repo 加 `.opencodereview/rule.json` 的 `include`（可繞過這兩個閘門，但不能繞過 secret
@@ -27,3 +27,4 @@ updated: 2026-11-04
 - `tb_*.sv`／`*_tb.sv` 預設遭 `default_path` 排除；`.opencodereview/rule.json` 的 `include` 可恢復這類預設排除，不能恢復更早被 `.gitignore` 過濾的檔案。新增自訂 `rules` 預設會取代該檔案的內建規則；要補充 RTL 專案約束而保留 HDL 規則，設定 `merge_system_rule: true`。
 - 真實無 LLM 的 `ocr review --preview` probe：DUT＋TB 起初 selected 1，加入 include 後 selected 2。這只證明選檔覆蓋，沒有模型準確率、RTL 正確性或合成結果的證據。
 - 官方來源：[Verilog 規則](https://github.com/alibaba/open-code-review/blob/v1.13.5/internal/config/rules/rule_docs/verilog.md)、[規則覆寫與選檔](https://github.com/alibaba/open-code-review/blob/v1.13.5/pages/src/content/docs/en/review-rules.md)、[背景文字限制](https://github.com/alibaba/open-code-review/blob/v1.13.5/cmd/opencodereview/background_file.go)。
+- 只改 `.gd`／`.md` 的 Godot PR（game_per_week #60，2026-12-01）也是整份 skipped；這類 PR 直接用 `/gemini review`。
