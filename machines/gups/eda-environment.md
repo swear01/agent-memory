@@ -3,7 +3,7 @@ title: GUPS workstation EDA environment (Innovus/Genus/Xcelium/Calibre, U18 PDK)
 scope: machines/gups
 machine: gups
 status: active
-updated: 2026-10-27
+updated: 2026-12-01
 ---
 
 # GUPS 工作站 EDA 環境
@@ -12,6 +12,13 @@ updated: 2026-10-27
 - 新 Bash 終端明確 `source /cad/cadence/CIC/innovus.sh` 使用 DDI 25.10 的 Genus/Innovus，或 `source /cad/cadence/CIC/xcelium.sh` 使用 Xcelium 25.03.005 與 Verisium 25.03.001。子腳本設定的 PATH 無法留在父 shell，跑完模擬後 GUI 命令不存在先查是否在目前 shell source。Innovus/Verisium/Calibre GUI 走 X11，查 `X11Forwarding`、`xauth` 與 `xdpyinfo`，不要假設安裝了 xclock 或有 Qt Wayland 外掛。
 - Verisium 用 `xrun -debug_opts verisium_pp -access +r ... -input probe.tcl -run -exit`，probe.tcl 須設定 `ida_probe -log -wave -wave_probe_args="tb -all -depth all"`，再 `verisium_debug -lwd xcelium.d -db ida.db`。單有 `-debug_opts verisium_pp` 不產生 waveform DB。這門課用 Verisium，舊 SimVision 不列進教材。
 - 受限 EDA/PDK 樹用 `root:PDK_approved` 及 mode 750。核對實際群組資格，用非 root 帳號跑 smoke，不繼承上課世代的成員快照。`/cad/tutorial/innovus_u18_tutorial/` 與 tarball 為學生內容，答案留本機。舊 teacher instructions、`DONT_USE=` 和 `FIX_HOLD=1` 環境變數已退役。
+
+## ieda2（GUPS2）獨立副本
+
+- 2026-12-01 使用者選擇兩台獨立安裝，不用 NFS 共用 `/cad`：從 ieda1 以 `rsync -aHAX --numeric-ids` 經內網複製整個 `/cad`（約 258GB），建 `/usr/cad -> /cad`，`/etc/hosts` 加 lshc/lstn/lstc。之後 ieda1 裝新工具要自己再同步到 ieda2，可 dry-run `rsync -an --itemize-changes` 檢查差異。
+- ieda2 另補 EDA 相依（啟用 powertools）：Development Tools、ksh、tcsh、redhat-lsb-core、libpng12、libXp、motif、Xvfb、X11 字型、ncurses-compat-libs 等。ieda1 的 Xfce/xrdp/VNC 桌面沒裝到 ieda2。
+- TSRI 授權對 140.112.186.23 在 2026-12-01 中午前後生效；生效前 lshc 回 `ICMP admin prohibited`（被拒是 TSRI 端，不是本機防火牆）。用 IPA 帳號 `gupstest` 實測 xrun 模擬、Genus/Calibre `-version` 皆可用。
+- 從 ieda1 大量傳資料前先看 [[nic-pcie-tx-corruption]]。
 
 ## U18 教材容易踩的工具限制
 
