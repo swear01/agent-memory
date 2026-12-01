@@ -26,3 +26,4 @@ Pi 把 `opencode-go/deepseek-flash` 打到本機 gateway 時，若 agent auth �
 ## 2026-12-01 cthulhu 同樣問題
 
 - 症狀、驗證結果（stored key 401、`local-gateway` 200）與修法都和 swever 相同；移除 `opencode-go` 前已備份 auth 檔。其他機器若報同樣錯，先查這一筆。
+- athena 與 cthulhu 的 `/home` 是同一個 NFS（`/volume1/nfs-home`），`~/.pi/agent/auth.json` 是同一個檔案，所以改一次兩台都生效。athena 上同一個 401 出現在 19:47，改檔是 19:48，之後該 session 的 `deepseek-flash` 呼叫都正常。
