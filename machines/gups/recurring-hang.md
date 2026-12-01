@@ -31,6 +31,6 @@ tags: [gups, ieda1, hang, 卡死, POST 76, ASMedia, ST2000DM008, BIOS, netconsol
 - 卡住時要完全斷電再開；只按 reset 可能會停在 POST 76。
 - 2026-11-26 另有一次日誌停更：那是記憶體耗盡後 `sssd` worker 與 `systemd-journald` 掛掉（journald 撞上 StartLimit），不是這種沒有 OOM 紀錄的沉默卡死。見 [[sssd-login-memory-protect]]。
 
-- 2026-12-01 發現 ieda1 兩張 AQC113 網卡持續出現 PCIe completion timeout，開著 TSO 時送出的資料會損毀或卡住，見 [[nic-pcie-tx-corruption]]。很可能和本頁的晶片組 / BIOS F11 問題同源。
+- 2026-12-01 發現 ieda1 兩張 AQC113 網卡持續出現 PCIe completion timeout，開著 TX checksum offload 時送出的資料會損毀或卡住，見 [[nic-pcie-tx-corruption]]。很可能和本頁的晶片組 / BIOS F11 問題同源。
 
 相關：[[campus-firewall-ssh-rate-block]]、[[freeipa-ieda-servers]]、[[sssd-login-memory-protect]]、[[nic-pcie-tx-corruption]]

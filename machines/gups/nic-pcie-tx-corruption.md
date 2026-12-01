@@ -1,11 +1,11 @@
 ---
-title: "gups (ieda1) NIC TX corruption: PCIe completion timeout + TSO"
+title: "gups (ieda1) NIC TX corruption: PCIe completion timeout + TX checksum offload"
 scope: machines/gups
 machine: gups
 status: active
 created: 2026-12-01
 updated: 2026-12-01
-tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, ethtool, rsync, "MAC error", NFS, 資料損毀]
+tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, ethtool, rsync, "MAC error", NFS, 資料損毀]
 ---
 
 # ieda1 網卡送出資料損毀（PCIe CmpltTO＋TSO）
@@ -26,14 +26,19 @@ tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, ethtool, rsync, "
 
 ## 處置
 
-- 暫時解法（已驗證）：在 ieda1 執行 `ethtool -K eno1 tso off; ethtool -K enp70s0 tso off`。設定後 SSH 12GB 連續三次通過（約 840 MB/s），純 TCP 12GiB 的 sha256 也一致。但 CmpltTO 仍然會發生，只是不再造成損毀，所以這不是根治。2026-12-01 是用手動設的，重開機就會失效；要不要永久設定由使用者決定，可用 NM `ethtool.feature-tso off` 或 dispatcher 腳本。
+- 暫時解法（已驗證）：在 ieda1 執行 `ethtool -K eno1 tx off; ethtool -K enp70s0 tx off`，也就是關掉 tx-checksumming。這個指令會連帶關掉 TSO。改完 link 不會斷，carrier_changes 不變。
+  - 只關 TSO 不夠：2026-12-01 11:25 rsync 還是遇到 MAC error。原因是網卡仍然對 DMA 讀錯的資料做 checksum offload。
+  - 關掉 tx-checksumming 之後，checksum 改由 CPU 對記憶體裡正確的資料計算。被 DMA 讀錯的 frame 在接收端驗不過，會被丟掉；ieda2 `ethtool -S` 裡每個 queue 的 `InErrors` 會增加，接著由 TCP 重傳補回來。
+  - 驗證結果：/cad rsync 同時在跑，加上 4 次 12GiB SSH 的 sha 都一致（約 600 MB/s），eno1 8GiB 也一致，ieda2 sshd 沒有任何 MAC error。
+  - 剩下的風險：TCP 16-bit checksum 理論上會讓約 1/65536 的壞 segment 漏過去。照測到的損毀率，大約幾十到上百 TB 才會漏一次。
+  - 2026-12-01 是手動設定，重開機後就會失效。要不要永久設定由使用者決定，可用 NM `ethtool.feature-tx off` 或 dispatcher 腳本。
 - 根治方向：到現場用 Q-Flash 把 BIOS 從 F11 更新到 F12g，更新後再看 UESta。另一個選項是測試 DevCtl2 的 Completion Timeout Disable（`setpci 0x98.w`），這要先問過使用者。
 - 送出卡住時的復原方法，不用把介面關掉：`ethtool -K IF lro on; sleep 8; ethtool -K IF lro off`。atlantic driver 會在內部重啟網卡，大約 8 秒後恢復，NFS 會自動接回。
 - 注意：在 ieda1 開著 TSO 做大量傳輸測試，會讓內網或公網斷線好幾分鐘（2026-12-01 enp70s0 斷了約 8 分鐘）。測試時要同時跑監看 `OutPackets` 的 watchdog。
 
 ## 影響
 
-- 在 TSO 開著的期間，從 ieda1 讀出的資料都可能已經壞了，包括 ieda2 透過 NFS 讀 `/home`。寫入方向（ieda2 → ieda1）不受影響。
+- 在 tx-checksumming 開著的期間（不管 TSO 有沒有開），從 ieda1 讀出的資料都可能已經壞了，包括 ieda2 透過 NFS 讀 `/home`。寫入方向（ieda2 → ieda1）不受影響。
 - 平常的小流量很少觸發，主要是大量連續傳輸才會出事。
 - 可能和 [[recurring-hang]] 的晶片組 / POST 76 是同一個平台問題。
 
