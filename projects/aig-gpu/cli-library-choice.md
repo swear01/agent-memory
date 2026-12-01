@@ -2,7 +2,7 @@
 title: AIG GPU 專案的 CLI 用 CLI11 加自寫命令迴圈，不用 alice
 scope: projects/aig-gpu
 status: active
-updated: 2026-11-30
+updated: 2026-12-01
 tags: [AIG, CLI11, alice, CLI, C++23]
 ---
 
@@ -23,7 +23,7 @@ swear01/AIG（GPU AIG 最佳化器，C++23、GCC、nvcc、禁止 Python）的 `a
 - 規格寫在 AIG repo 的 `docs/architecture.md`「首版指令」一節。
 - 不內建行編輯；需要時用 `rlwrap aig`。真的要內建時選 linenoise（BSD-2、單一 C 檔）。不要用 GNU readline（GPL）和 replxx（2024-04 後沒有維護）。
 - 2026-11-30 在 valkyrie 驗證 CLI11 v2.7.2（tag 物件 `919ce47`，commit `cbd58a3`；FetchContent 固定時用 commit）只用 header 可編譯。驗證了兩條路徑：`g++-16`（conda-forge 16.2.0，`/usr/local/bin`）`-std=c++23 -Wall -Wextra` 加 stdin REPL，解析錯誤時回傳非零；以及 `/usr/local/cuda-13.3/bin/nvcc --std=c++23 -ccbin /usr/bin/g++-15 -gencode arch=compute_89,code=sm_89` 加 `std::expected`、`std::print`，都沒有錯誤或警告。
-- 開發 clone 在 `valkyrie:~/AIG`。
+- 2026-12-01 起開發主機改成 **athena**（RTX 4090、driver 595.91.07、CUDA 13.3、Ubuntu 26.04.1，與 valkyrie 同一套工具鏈；上面兩條路徑在 athena 也驗過）。實驗室主機的 `/home` 是同一個 NAS NFS，`~/AIG` 是同一份 clone，換主機不用重新 clone。athena 有[反覆 freeze](../../machines/athena/recurring-freeze-2026-11.md) 的紀錄，工作要常 commit/push，長時間的 benchmark 要能中斷後續跑。
 
 ## 相關：此 repo 的 PR review
 
