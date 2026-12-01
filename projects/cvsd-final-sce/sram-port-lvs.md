@@ -2,9 +2,10 @@
 title: "CVSD SCE SRAM 實體 port 與獨立 LVS"
 scope: "projects/cvsd-final-sce"
 status: active
-updated: 2026-11-30
+updated: 2026-12-02
 ---
 
+- 重播 SCE343 v3 的 SRAM LEF 檢查時，先用 SHA-256 比對 DB 的 LEF 與 `exp/apr/sce343/sram_v3.vclef`。兩者一致後，沿用 `exp/apr/sce343/pipe.sh` 的設定，將 `ORIGLEF` 指向該 v3 檔並設 `ORIGMOVE=0`，維持 DB 內的 SRAM 座標。直接執行 `sce334/origlef.sh` 會預設載入舊 LEF 並移動 SRAM；同一個 v098 fin186 DB 因此出現 13,320 筆幾何違規與 2,302 行連通性訊息，依 v3 流程重播則兩項皆為零。原始雜湊與兩份 `split3.txt` 見 `~/.local/state/sce351/REPORT.md` 的實體檢查。
 - SCE A2 和 tie 修正版的 merged GDS 在 CBDK IC Validator 都有頂層 VDD/VSS short，即使 tie 修正版 Innovus verifyConnectivity 無異常。A2 的同次 checkpoint 是 addFiller 後保存的 `outA2O_fill.dat`。從隔離副本執行 `saveNetlist -phys -excludeLeafCell -exportTopPGNets`，讓 CBDK 提供葉節點介面。ICV 2026.03 Nettran 預設生成 `$PINS`，會拒絕舊 wrapper 的 `-sp-dollarPins`。同批含 inline leaf 定義的 PG 網表曾在 ICV SPICE→NDB assertion 中止。
 - SCE295 用原封 vclef、_ant.lef 與 merged vendor GDS 重現 TA 指定的真接點接法。原 LEF 的 M4 OBS 覆蓋實際 GDS signal pad，單 macro、單 A[0]、單 VIA45 即可重現原生短路標記。舊 N33 fixture 的 regular opens 與 PG dangling 另用同次 GDS 端點及全層金屬圖核對，其電氣連通與 Innovus 原始報告的正式豁免須分開判定。原名 ICV 會把重疊的 M1–M4 labels 拆成四個 alias，以明確的 M4 alias 做 schematic-only 診斷、再比對每個 macro 實端與外網。原 LEF 較短的 16 µm 也要補到 DEF 的 FS 有效座標，重新串流後逐顆比對 signed GDS SREF。
 - SCE295 donor 的普通走線會碰到 stock LEF 未涵蓋的原 GDS M3/M4 SRAM 電源環。先用同次 physical Verilog 和 GDS 檢查 ICV raw text shorts 及 top net comparator，後者會抓到無頂層標籤的 signal–PG 短路。原 SRAM ring 用依 24 顆 GDS transform 展開的 signal-only keepout，另查一般 pin-access stack 是否落進 signed M2 PG 條帶。Innovus 25.10 legacy 的 cut blockage 用實際 VIA12/VIA23 等科技層名，記錄與查驗不能只靠上層金屬名稱。同次 ICV 複驗可用 selective ECO；改前後核對 PG、其他 nets、component 與 pin inventory。
