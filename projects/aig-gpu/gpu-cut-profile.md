@@ -17,3 +17,5 @@ tags: [AIG, CUDA, EPFL, Nsight]
 量暖跑時，用同一個程序先執行一次相同改寫暖機。每個樣本重新讀入同一張圖，從送出改寫指令到收到完成標記計時。讀圖、`stats`、寫檔移到計時區間外，並分開記錄冷跑和暖跑。跨程序扣掉 read-only 時間仍會把第一次 CUDA 初始化與配置攤進暖跑。共享主機記錄負載和多次樣本的最小值，GPU 與 gpuls 都逐圖取同一把鎖。
 
 常駐提交出現只有深圖變慢時，先看裝置時間，並分開量 cut 和提交的依賴重建。#40 的 sqrt ×8 頂向 cut 約 0.6 ms，兩次提交的串行解依賴各逾 500 ms；將尚未解析的節點依連通分量分組後，暖跑單輪由約 1,109 ms 降到約 199 ms。更動 CUDA 共用類別或 `.cuh` 後，若增量建置出現 CPU 路徑崩潰或舊 kernel 行為，先確認每個引用它的 `.cu` 確實重編，再以乾淨建置驗證。 [AIG PR #40](https://github.com/swear01/AIG/pull/40)
+
+#42 之後，深圖提交的 Nsight 核心項目是 `rebuild`、`finish_ready` 與 `assign_budget`。尚未重接的 DAG 用 fanin 計數排就緒節點，佇列排空後仍受成環阻塞的部分才走分組 DFS。若活節點標記成為瓶頸，可保護所有 PO，從零 fanout 的節點剝除死 cone，省掉沿深圖活路徑的反向同步。比較 #40 的深度重試數時，舊 `depth_fallback` 只代表該輪曾經重試。Nsight 的提交 `initialize` 次數扣掉改寫輪數是額外重建數，再扣 `filter_depth` 次數才是最後整批回退。比較 multiplier×16 的 `-z` 耗時時同時記輪數，並交錯量固定輪數，因為收斂輪數的變異會蓋過每輪成本。 [AIG PR #42](https://github.com/swear01/AIG/pull/42)
