@@ -2,7 +2,7 @@
 title: AIG 深窄圖先拆 kernel 時間與 launch 次數
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-02
+updated: 2026-12-03
 tags: [AIG, CUDA, EPFL, Nsight]
 ---
 
@@ -13,3 +13,7 @@ tags: [AIG, CUDA, EPFL, Nsight]
 檢查深窄圖的門檻時也放 hyp ×2。複製後仍有 24,801 層，428,670 個 AND 使平均層寬升到 17.28，剛好跨過 #35 的門檻。#38 將門檻調為 32，讓 CPU 分析和 cut 一起上傳，省掉原本重複計算的裝置分析。共享主機滿載時清楚標明 wall time 的波動，並同時列出 CUDA event 或 Nsight 時間。hyp ×2 在 GPU 上以 warp 平行合併 cut 後約 455 ms，是否快過 CPU 混合路徑取決於主機可用的 CPU。
 
 寬圖 cut kernel 的時間也可能在每個根內部的 cut 合併。#38 在至少 1,024 個 AND 的層以每個 warp 處理一個根，平行合併 fanin cut 對，再由單 lane 做支配過濾。multiplier ×16 的暖跑 cut 從 41.6 降到 17.1 ms，每輪都是 143 次 cut launch。 [#38 profile](https://github.com/swear01/AIG/pull/38)
+
+量暖跑時，用同一個程序先執行一次相同改寫暖機。每個樣本重新讀入同一張圖，從送出改寫指令到收到完成標記計時。讀圖、`stats`、寫檔移到計時區間外，並分開記錄冷跑和暖跑。跨程序扣掉 read-only 時間仍會把第一次 CUDA 初始化與配置攤進暖跑。共享主機記錄負載和多次樣本的最小值，GPU 與 gpuls 都逐圖取同一把鎖。
+
+常駐提交出現只有深圖變慢時，先看裝置時間，並分開量 cut 和提交的依賴重建。#40 的 sqrt ×8 頂向 cut 約 0.6 ms，兩次提交的串行解依賴各逾 500 ms；將尚未解析的節點依連通分量分組後，暖跑單輪由約 1,109 ms 降到約 199 ms。更動 CUDA 共用類別或 `.cuh` 後，若增量建置出現 CPU 路徑崩潰或舊 kernel 行為，先確認每個引用它的 `.cu` 確實重編，再以乾淨建置驗證。 [AIG PR #40](https://github.com/swear01/AIG/pull/40)
