@@ -19,3 +19,7 @@ tags: [AIG, CUDA, EPFL, Nsight]
 常駐提交出現只有深圖變慢時，先看裝置時間，並分開量 cut 和提交的依賴重建。#40 的 sqrt ×8 頂向 cut 約 0.6 ms，兩次提交的串行解依賴各逾 500 ms；將尚未解析的節點依連通分量分組後，暖跑單輪由約 1,109 ms 降到約 199 ms。更動 CUDA 共用類別或 `.cuh` 後，若增量建置出現 CPU 路徑崩潰或舊 kernel 行為，先確認每個引用它的 `.cu` 確實重編，再以乾淨建置驗證。 [AIG PR #40](https://github.com/swear01/AIG/pull/40)
 
 #42 之後，深圖提交的 Nsight 核心項目是 `rebuild`、`finish_ready` 與 `assign_budget`。尚未重接的 DAG 用 fanin 計數排就緒節點，佇列排空後仍受成環阻塞的部分才走分組 DFS。若活節點標記成為瓶頸，可保護所有 PO，從零 fanout 的節點剝除死 cone，省掉沿深圖活路徑的反向同步。比較 #40 的深度重試數時，舊 `depth_fallback` 只代表該輪曾經重試。Nsight 的提交 `initialize` 次數扣掉改寫輪數是額外重建數，再扣 `filter_depth` 次數才是最後整批回退。比較 multiplier×16 的 `-z` 耗時時同時記輪數，並交錯量固定輪數，因為收斂輪數的變異會蓋過每輪成本。 [AIG PR #42](https://github.com/swear01/AIG/pull/42)
+
+窄圖的提交時間若仍沿深度增加，即使就緒佇列已省掉重試掃描，也要看每個 AND 是否仍要等前一節點完成配置與 strash。#43 將非規範批次實體化、固定點 strash 和精確拓撲分開，並重用排序後的 host 快照做下一輪分析。量測同時看每輪提交、收斂輪數及五圖 AND 品質。div 的品質差距先用交叉 cut 來源定位。固定選擇與提交時，GPU 的 top-down cut 會壓縮後續可發現的正增益候選。只比較 CPU／GPU 評分容易把 cut 與選擇的影響混在一起。 [AIG PR #43](https://github.com/swear01/AIG/pull/43)
+
+CUDA 共用類別佈局改變後，若增量建置回報 `GPU cuts require analysis of the current graph`，可用 `ninja -C <build> -t deps src/gpu/CMakeFiles/aig_gpu.dir/cuts.cu.o` 檢查該物件是否登記 header 相依性。#43 的增量目錄回報 `#deps 0`，乾淨目錄重編全部 CUDA 物件後通過 CTest。保留乾淨建置作為量測基準。
