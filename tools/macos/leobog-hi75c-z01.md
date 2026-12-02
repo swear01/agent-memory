@@ -15,8 +15,8 @@ updated: 2026-12-02
 
 ## 2026-12-02 按鍵測試
 
-- 使用者實測確認五個鍵不會觸發：F、J、K、連字號（`-`）、左中括號（`[`）。
-- 直接讀取這把 HI75C 的 USB 矩陣，第一輪收到 F3–F8、F10–F12 共九個功能鍵。F1、F2、F9 兩輪都未收到，列為疑似故障；尚無法判定原因。
+- 修復前，使用者實測確認 F、J、K、連字號（`-`）和左中括號（`[`）不會觸發。直接讀取 USB 矩陣時，第一輪收到 F3–F8、F10–F12；F1、F2、F9 兩輪都未收到。
+- 使用者後續回報已完成重測，鍵盤已修好。修復方式與逐鍵結果未記錄。日後重測功能鍵時，先單按 F3 確認校正測試頁能收到訊號，再單按 F1、F2、F9，各按住約一秒。
 - 這版 SMK 韌體保留 USB 回應的第 2 個索引作為起始列，矩陣資料從索引 3 開始。Vial Web 的 Matrix Tester 從索引 2 讀，會把實體按鍵標到錯的位置。用原始 USB 矩陣報告或解碼已校正的本機測試頁。測試頁在 Codex 工作區 `2026-12-02/new-chat-2` 的 `outputs/hi75c-key-tester.html`，支援 82 個開關（含 Fn 與旋鈕按壓），旋鈕轉動要分開測。測試前先關閉 Vial 分頁。
 - [SMK 回應格式](https://github.com/mugi995/smk/blob/master/src/smk/via.c#L80-L89) · [Vial Web 解碼](https://github.com/vial-kb/vial-gui/blob/e42622c352b69eff523a467718db487ab9c9cbf2/src/main/python/editor/matrix_test.py#L113-L127)
 
