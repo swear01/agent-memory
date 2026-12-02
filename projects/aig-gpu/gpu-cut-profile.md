@@ -1,0 +1,11 @@
+---
+title: AIG 深窄圖先拆 kernel 時間與 launch 次數
+scope: projects/aig-gpu
+status: active
+updated: 2026-12-02
+tags: [AIG, CUDA, EPFL, Nsight]
+---
+
+看到 EPFL hyp 的 GPU cut 列舉慢，先用圖的 AND 層數、各層寬度與 Nsight 的分 kernel 時間定位。PR #30 的 hyp 有 24,801 個 AND 層，627 是一輪分析與 cut 的 launch 總量，其中 cut 242 次。當時已把連續窄層放進同一個 block，Nsight 量到窄層 cut kernel 自己耗掉約 937 ms，寬層 cut kernel 約 14 ms。只減 launch 數無法處理窄層內的相依合併。
+
+做排程變更時，用 `nsys profile --trace=cuda --sample=none --cpuctxsw=none --cuda-memory-usage=true --export=sqlite` 擷取，依 kernel 名稱統計 `CUPTI_ACTIVITY_KIND_KERNEL` 的次數與 `end - start`，另量暖跑 wall time、搬運和顯存。同時放一張寬圖做對照，例如 multiplier ×16，避免把窄圖改快時拖慢寬圖。PR #35 在 RTX 4090 上比較過單 block 融合、平行合併 cut 配對及 CPU 列舉後上傳。CPU 混合路徑在 hyp 勝出，以至少 1,024 個 AND 層、平均每層不超過 16 個 AND 作保守判斷，寬圖沿用 GPU。 [原始 profile 與寬圖生成](https://github.com/swear01/AIG/pull/30) · [混合路徑與實測](https://github.com/swear01/AIG/pull/35)
