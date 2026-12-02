@@ -25,3 +25,5 @@ tags: [AIG, CUDA, EPFL, Nsight]
 CUDA 共用類別佈局改變後，若增量建置回報 `GPU cuts require analysis of the current graph`，可用 `ninja -C <build> -t deps src/gpu/CMakeFiles/aig_gpu.dir/cuts.cu.o` 檢查該物件是否登記 header 相依性。#43 的增量目錄回報 `#deps 0`，乾淨目錄重編全部 CUDA 物件後通過 CTest。保留乾淨建置作為量測基準。
 
 窄深圖的品質差距先固定輸入快照，再交換兩個工具的中間圖續跑一輪。#44 的 hyp 單輪差距來自子圖庫內的 XOR 形狀。收斂差距則出在前兩輪的零增益選擇。AIG 能在 CULS 第二輪快照找到第三輪的大幅縮減，直接提高 cut 搜尋預算或等待更多停滯輪都沒有找回這些候選。比較 hyp ×2 的速度時，要在同一把 GPU 鎖內交錯暖跑並記深度重建數。窄深大圖篩掉提高根層數的零增益候選後，重建由三次降到零次。小型 div 用同一政策會輸 ABC 的 AND 數，因此保留深度餘裕內的零增益候選。 [AIG PR #44](https://github.com/swear01/AIG/pull/44)
+
+當交換快照後兩個後端都找到同一批 NPN 收益，先追那些根的實際 fanin 配對，再做單一類別的 DAG 順序 ablation。#45 的 hyp 在 `0x0007`、`0x001f` 出現的收益，源於前兩輪對四輸入 AND（`0x0001`）的平手順序。兩套庫都有相同的三種平衡配對。只輪替這三個 DAG 就重現 CULS-fast 的配對，且會使 div 的收斂 AND 變多。可直接檢查兩個單一引用的乘積是否共享一對 signed literals，並用快照雜湊確認共同乘積和剩餘項的 OR 都可重用。這個候選只新建一個 AND。用含前向引用的 fixture 及五圖同鎖矩陣檢查 gain、CEC、深度和耗時。 [AIG PR #45](https://github.com/swear01/AIG/pull/45)
