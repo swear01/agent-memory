@@ -2,7 +2,7 @@
 title: "原生協定有方法不等於 HAPI 已接通"
 scope: tools/hapi
 status: active
-updated: 2026-09-16
+updated: 2026-12-03
 evidence_digest: ab18c800cf25225331da4e6c2078f7529fe14ceda0d7e427acd6f494823f130e
 ---
 
@@ -19,3 +19,13 @@ evidence_digest: ab18c800cf25225331da4e6c2078f7529fe14ceda0d7e427acd6f494823f130
 - 搜到 binary 的 steer 字串不證明 SDK 可觸發，鄰近 stream-json 找不到也不證明只限 TUI。先查對外 schema 與實際 callback，保留未完成 runtime 驗證的界線。
 
 來源回查：`git show 9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e:tools/hapi/client-event-capability-evidence.md`、`git show 9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e:tools/hapi/client-usage-event-proof.md`、`git show 9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e:tools/hapi/binary-token-reachability-proof.md`。
+
+## Grok Build unified CLI 的 ACP 啟動相容性
+
+將 Cursor Agent 換成 Grok Build unified CLI 前，用目標版本測 HAPI 依選項實際傳入的完整 argv。HAPI `v0.37.1` 仍有獨立的 Cursor 和 Grok launcher，兩邊預設 ACP 握手成功時，帶參數的遠端啟動仍可能失敗。用核對過 SHA-256 的官方 unified `2.0.9`（`a43f92cc35ed`）在隔離、無網路及未登入的 Linux ARM64 環境驗證：
+
+- `agent acp`、`grok --cwd <dir> agent stdio` 都回 ACP `initialize` protocolVersion 1。
+- HAPI 的 `--cursor-add-dir` 和 `--cursor-worktree` 會轉成 `agent --add-dir <dir> acp` 和 `agent --worktree <name> acp`。兩組 argv 都在握手前以 exit 2 結束，CLI 回報 ACP 不支援該旗標。
+- `grok --cwd <dir> agent --model grok-4.5 --reasoning-effort low stdio` 可握手，但 CLI 警告 `--reasoning-effort` 對背景服務無效。要確認有效值，需在登入後讀回 ACP session 設定。既有 session 恢復與權限流程也待端到端驗證。
+
+[官方遷移指南](https://docs.grok.com/build/whats-new) · [官方 unified feed](https://x.ai/cli/unified/latest) · [HAPI Cursor argv](https://github.com/tiann/hapi/blob/v0.37.1/cli/src/cursor/utils/cursorAcpBackend.ts#L31-L62) · [HAPI Grok argv](https://github.com/tiann/hapi/blob/v0.37.1/cli/src/grok/utils/grokBackend.ts#L21-L37)
