@@ -29,6 +29,8 @@ tags:
 
 ## 上傳和繳交
 
+2026-12-07 錯誤更正碼 1207（course 66838、assignment 434206）用混合法 201 submitted、SHA-256 相同：內建瀏覽器同源 fetch 取 `files` 的 upload 參數（上傳主機就是 cool 自己，免 CSRF 以外認證），本機 curl multipart 上傳並只 GET 一次 302 Location 取得 uuid，再回瀏覽器 POST submissions；下載用 `/files/<id>/download?download_frd=1&verifier=<uuid>`。create_success 只能 GET 一次，要先存 uuid。
+
 1. 驗課程、作業、檔案與既有回執。Browser 缺 file chooser 時用 Canvas 官方三步檔案上傳：先 POST 至作業 `submissions/self/files` 取得 `upload_url`、`upload_params`，再用核准本機上傳介面送 multipart。Upload fields 放在 file 前，實際欄位名依回傳確認；`on_duplicate: rename` 可能在 display name 加 `-1`，不等同檔案內容改變。
 2. 若返回 302，GET `create_success` Location 才完成，拿到 file ID、大小與 `upload_status: success`。漏 GET 時，file ID 可一直 404；舊簽名 policy 重 POST 可 400，從第一步重建。本機 curl 上傳時把 302 Location 存進變數直接 GET，不要先遮蔽 uuid 印出；2026-12-04 因此漏掉 create_success，第一份成了孤兒檔，重建後即使 `on_duplicate: overwrite` 檔名仍變成 `-1`。在獲准登入的路徑完整下載對本機 SHA-256。簽名參數和重導向 URL 不落共享記憶。
 3. 上傳和繳交是不同操作。已明確要求繳交該次作業時，以 `POST /courses/<c>/assignments/<a>/submissions` 提交 `online_upload` 和 file_ids，驗 201、submitted、late 欄及回讀原附件。不要以按鈕變化或已存在 file ID 當作繳交證據。發文、寄信、發布作業或改設定依各寫入授權。
