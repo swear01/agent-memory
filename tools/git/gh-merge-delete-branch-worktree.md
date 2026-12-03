@@ -4,7 +4,7 @@ scope: tools/git
 tool: gh
 status: active
 created: 2026-09-14
-updated: 2026-09-28
+updated: 2026-12-03
 tags: [git, worktree, gh, merge]
 ---
 
@@ -36,3 +36,7 @@ cannot delete branch '<feature>' used by worktree at <task-worktree>
 
 2026-09-12 在 `deepseek-latch-gateway` PR #14 與 docs PR #15 各發生一次，
 GitHub merge 都已成功，只有本機刪分支失敗。
+
+## 有相依 PR 時先保留已合併分支
+
+若另一個 open PR 以當前 head branch 為 base，底層 PR 合併時先保留其遠端分支。把相依 PR 的 base 改到 main、確認仍開放且 diff 正確，再刪除底層分支。AIG #52 由 gh 2.103.3 用 `gh pr merge --delete-branch` 合併後，相依的 #54 被關閉。對已關閉的 PR 下 `gh pr edit --base main` 會收到 `Cannot change the base branch of a closed pull request`。可用已合併的精確 head SHA 恢復原遠端分支，依序 `gh pr reopen`、`gh pr edit --base main`，確認 PR OPEN 且正確指向 main 後再刪暫時恢復的分支。保留原 PR、head、review 與討論，並重新核對最新 head 的 CI 和合併條件。 [AIG CPU #52](https://github.com/swear01/AIG/pull/52) · [AIG GPU #54](https://github.com/swear01/AIG/pull/54)
