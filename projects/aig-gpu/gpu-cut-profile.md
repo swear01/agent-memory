@@ -35,3 +35,5 @@ CUDA 共用類別佈局改變後，若增量建置回報 `GPU cuts require analy
 把多字真值表的遞迴分解搬進 CUDA kernel 後若出現 `illegal memory access`，先用 Compute Sanitizer memcheck 跑能強制走裝置的最大葉數 fixture。AIG refactor 在 RTX 4090、CUDA 13.5 上的錯誤是 `isop_word` 堆疊溢位。提高 CUDA stack limit 可用來驗證診斷，有界的顯式工作堆疊則能保持預設 runtime 設定。完成後重跑最大 cut、run 後換指令與回讀的測例，並在量測使用的 Release 組態再跑 memcheck。
 
 中型圖若只有後段的 `rewrite -z` 突然變慢，先用逐 pass 暖跑與 Nsight 核對 `finish_unresolved`。Valkyrie 的 mem_ctrl 在相同 D 下，第二次 `rewrite -z` 的時間主要耗在兩次分組 DFS。擴大就緒佇列的適用範圍後，受回接循環阻塞的分量仍會留給 DFS。沿用平行 strash 與主機線性拓撲後，整鏈交錯複測從 101 ms 降到 46 ms，且通過 CEC、深度與 canon。比較品質時保存每個時間樣本對應的 AND，並並列多個樣本的 AND 範圍。 [AIG PR #58](https://github.com/swear01/AIG/pull/58)
+
+調整零增益排序時，同時跑固定的 resyn2 十步與 B2 的 `rewrite -z --rounds 0`。新排序可能讓後續輪多找到正增益，讓固定腳本與收斂指令的速度取捨不同。#57 的無限制原型改善 max 的整鏈 AND，但 CPU16 的 log2 和 mem_ctrl 收斂暖跑增加約 58% 和 83%。規則限於 4,096 AND 後，兩個大圖的 AND 和暖跑回到基準範圍。跨機共用 NFS 工作樹時，若量測仍出現改動前的特徵，從要測的提交用 `git archive` 建置到量測機本地的新目錄，記錄提交與執行檔 SHA-256，再用能區分舊版的案例驗證。 [AIG PR #57](https://github.com/swear01/AIG/pull/57)
