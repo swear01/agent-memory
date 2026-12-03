@@ -33,3 +33,5 @@ CUDA 共用類別佈局改變後，若增量建置回報 `GPU cuts require analy
 把週期性播種擴到中型圖時，將播種間隔和分派門檻分開試。#48 的 square 在一組四層播種暖跑由約 16,573 增到約 16,603 AND。每 16 層播種保留更多由葉向根的 cut，六次成品暖跑全部低於 95.4 ms，B2 與成品 AND 範圍重疊。用同一 GPU 鎖交錯重測，並以同步 profile 確認是 cut 耗時改變。將原走 CPU 的窄圖單輪改走裝置時，另量第一次 CUDA 初始化，並驗證同程序緊接的 `-z` 分派。若一輪完成後回讀主機，下一條指令即可用原本的 CPU 後備。 [AIG PR #48](https://github.com/swear01/AIG/pull/48)
 
 把多字真值表的遞迴分解搬進 CUDA kernel 後若出現 `illegal memory access`，先用 Compute Sanitizer memcheck 跑能強制走裝置的最大葉數 fixture。AIG refactor 在 RTX 4090、CUDA 13.5 上的錯誤是 `isop_word` 堆疊溢位。提高 CUDA stack limit 可用來驗證診斷，有界的顯式工作堆疊則能保持預設 runtime 設定。完成後重跑最大 cut、run 後換指令與回讀的測例，並在量測使用的 Release 組態再跑 memcheck。
+
+中型圖若只有後段的 `rewrite -z` 突然變慢，先用逐 pass 暖跑與 Nsight 核對 `finish_unresolved`。Valkyrie 的 mem_ctrl 在相同 D 下，第二次 `rewrite -z` 的時間主要耗在兩次分組 DFS。擴大就緒佇列的適用範圍後，受回接循環阻塞的分量仍會留給 DFS。沿用平行 strash 與主機線性拓撲後，整鏈交錯複測從 101 ms 降到 46 ms，且通過 CEC、深度與 canon。比較品質時保存每個時間樣本對應的 AND，並並列多個樣本的 AND 範圍。 [AIG PR #58](https://github.com/swear01/AIG/pull/58)
