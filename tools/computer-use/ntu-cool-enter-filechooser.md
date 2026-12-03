@@ -47,3 +47,7 @@ await tab.ax.write();
 LSV HW2 再次重現 click 未觸發 filechooser；建立等待後對最新 file input AX index 按 `Return`，立即選到正確 PDF。對目前 Submit Assignment 按 `locator.press('Enter')` 取得 `Submitted!`；`downloadMedia()` 下載回執附件，與本機最終 PDF 逐位元相同。優先搜尋並沿用此方法；多輪 click、顯示視窗或改用私人瀏覽器不是已驗證的解法。具體繳交紀錄見 `projects/ntu-lsv-course/homework-pitfalls.md`。
 
 2026-11-06 再驗證：AX／locator click 仍未觸發選檔；對最新 file input index 按 `Return` 立即成功。對繳交按鈕按 `Return` 取得回執，`downloadMedia()` 下載的 PDF 與原稿逐位元相同。第一次遇到這個症狀就先查本筆記，不要再輪流重試 click 或改用 CDP。
+
+# 2026-12-04 ECC 1204：只有 `mcp__Claude_Browser__*` 工具時
+
+這組工具沒有 `tab.ax`／`setFiles`，無法選檔。改走 Canvas 三步 API 成功：頁面 `fetch` POST `/api/v1/courses/<c>/assignments/<a>/submissions/self/files`（帶 `_csrf_token` cookie 的 `X-CSRF-Token`）取 slot → Bash `curl --form-string` 帶 upload_params（file 欄最後，取 302 的 Location）→ 頁面 GET create_success，再 POST `/submissions`（`online_upload`＋`file_ids[]`）得 201 submitted，並在頁面下載附件以 Web Crypto SHA-256 對本機。登入仍須使用者自己在面板完成；`show_pane preview` 在 session 未顯示於視窗時不會出現，需再呼叫一次。Gemini 文字審查：`gemini` 不在 PATH，用 `agy --model gemini-4-neon-high -p "$(cat prompt.txt)"`。
