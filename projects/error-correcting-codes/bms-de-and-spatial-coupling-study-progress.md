@@ -39,3 +39,7 @@ updated: 2026-11-27
   - 週五 `1127`（第 1–4 題）：`1127fri.tex`、`1127fri.pdf`（搭配 `scripts/q4_awgn_mixing.py` 以 $p=1/(1+e^t)$ 複合 Simpson 積分與 `pgfplots` 繪製 `figures/awgn_{05,08,12}.dat`）。
   - 週一 `1130`（第 5–8 題）：`1130mon.tex`、`1130mon.pdf`（經 `hw-neon` [Gemini 4 Neon (High)] 精簡至 386 字並調整第 7 題直覺順序）。
 - 已於 2026-11-27 透過內建瀏覽器繳交至 NTU COOL 課程 `錯誤更正碼 (EE5029)` 的 `1127` 與 `1130` 作業並確認顯示「已繳交！」。
+
+# w13 作業紀錄
+
+- `1204`（course 66838, assignment 434205）：2026-12-04 03:22（台北）重交精簡版並補上 Gemini 數學審查提的兩處理由，attempt 2，未遲交，附件顯示為 `1204fri-1.pdf`，下載回來與本機 SHA-256 相同。原交版本為 attempt 1。
