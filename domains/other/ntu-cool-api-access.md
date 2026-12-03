@@ -1,11 +1,15 @@
 ---
-title: "NTU COOL（Canvas）API 存取與隱藏權杖 UI"
+title: "NTU COOL 繳交作業／上傳 PDF（Canvas API 三步法）與 API 存取"
 scope: "domains/other"
 status: active
 confidence: high
 updated: 2026-11-13
 tags:
   - ntu-cool
+  - submit-homework
+  - 繳交作業
+  - 上傳PDF
+  - 回執
   - canvas
   - api
   - access-token
@@ -13,7 +17,9 @@ tags:
   - built-in-browser
 ---
 
-# NTU COOL API 和檔案操作陷阱
+# NTU COOL 繳交作業與 API 和檔案操作陷阱
+
+**要交作業先看這裡。** 使用者已授權提交時：(1) 登入由使用者在內建瀏覽器自己完成，我不輸入密碼；(2) 課程頁取 course id，`/api/v1/courses/<c>/assignments?search_term=<名稱>&include[]=submission` 找作業並確認 `unsubmitted`、截止時間；(3) 下方「上傳和繳交」三步法，任何瀏覽器工具都能用，2026-12-04 錯誤更正碼 1204 用此法 201 submitted，下載附件 SHA-256 與本機相同；(4) 只有能選檔的環境才用[Enter 開 filechooser](../../tools/computer-use/ntu-cool-enter-filechooser.md)，那是 UI 備案。回執以 submissions 的 `workflow_state`、`submitted_at`、`late` 與逐位元比對為準。
 
 - 研究所與大學部帳號、課程和 token 狀態獨立，數位系統設計用大學部帳號。先用現有授權的 `https://cool.ntu.edu.tw/api/v1` 核對 `users/self/profile`，再選課程／作業。不要假定任何主機已存 token；舊部署筆記不能當 live 憑證來源。API 不可用再走 Codex 內建瀏覽器；Brave 等外部瀏覽器只在使用者指定或授權時使用。COOL API 不靠 VPN；校內 ADFS 等入口依當時連線設定。
 - 以授權介面申請或撤銷 token，不存正文、log 或截圖。頁面同源的 API request 可使用現有登入，Canvas 的 JSON 有時以 `while(1);` 前綴。HttpOnly cookie 無法從 JS 讀取，也不應移到另一台。頁面 API helper 以 `startsWith('/api')` 判斷完整 API path，避免把課程相對 `/assignments` 打到站根路徑。SSO 的真實欄位是頂層頁面，公告 iframe 和過期 snapshot ref 勿混用。

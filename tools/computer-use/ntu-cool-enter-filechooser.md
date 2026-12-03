@@ -48,6 +48,6 @@ LSV HW2 再次重現 click 未觸發 filechooser；建立等待後對最新 file
 
 2026-11-06 再驗證：AX／locator click 仍未觸發選檔；對最新 file input index 按 `Return` 立即成功。對繳交按鈕按 `Return` 取得回執，`downloadMedia()` 下載的 PDF 與原稿逐位元相同。第一次遇到這個症狀就先查本筆記，不要再輪流重試 click 或改用 CDP。
 
-# 2026-12-04 只有 `mcp__Claude_Browser__*` 工具時
+# 2026-12-04 只有 `mcp__Claude_Browser__*` 工具時（交作業的主流程見 [COOL 繳交作業](../../domains/other/ntu-cool-api-access.md)）
 
 沒有 `tab.ax`／`setFiles`，不用試選檔，直接走 [三步 API](../../domains/other/ntu-cool-api-access.md)（頁面取 slot、`curl --form-string` 送檔、頁面 create_success 後 POST `/submissions`），ECC 1204 驗證 201 並以 SHA-256 對回本機。`show_pane preview` 在 session 未顯示於視窗時不會出現，再呼叫一次即可。Gemini 文字審查用 `agy --model gemini-4-neon-high -p "$(cat prompt.txt)"`（`gemini` 不在 PATH）。
