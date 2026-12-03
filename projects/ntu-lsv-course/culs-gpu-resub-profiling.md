@@ -2,12 +2,13 @@
 title: CULS GPU resub profiling 與開源版基準
 scope: projects/ntu-lsv-course
 status: verified
-updated: 2026-11-09
+updated: 2026-12-03
 tags: [CULS, gpuls, resub, nsight, cuda]
 ---
 
 ## 重現、容量與起點
 
+- **用 CULS-fast 的原生 `resyn2` 當 ABC 的同序列對照。** `6e858eb` 的 `gpuls` 用 `abcs resyn2`／`abcs resyn2rs` 展開 ABC 腳本，補 `rf -K 10` 並為 `rw/rf/rs` 開啟 CULS 的 `-l`。另量原生 `resyn2`／`resyn2rs` 的額外步驟和早停。兩組在 EPFL `ctrl` 都以輸出 AIG 通過 `cec -n` 驗證。牆鐘用外部計時，`time` 的 `{time} prev cmd:` 可當程序內完成標記，數字是 `clock()` 的 CPU 時間。 [AIG #49](https://github.com/swear01/AIG/pull/49)
 - **混用作者 binary、開源版、CULS-fast 的成果。** 專案入口 `outputs/PROJECT.md`、開源 baseline 在 `outputs/OSS-baseline.md`；外部作者 binary 供重現與 profiling，don't-care 的 SDCCompute／ODCCompute 未開源。舊本機工具鏈 13.3 超 README 支援範圍，用 CUDA 11.8 devel container、GCC 11.4、cmake，`print.cu` 缺 `printf` 宣告可建置傳 `-DCMAKE_CUDA_FLAGS="-include cstdio"`。新 fork 用 `GPULS_CUDA_ARCH` 明確選架構。
 - **rw 分塊變小仍 OOM 或卡在邊界。** 用 `last[]` 差分和 prefix sum 量峰值存活 cut，再算尾端 sort 暫存；已驗規則為 40 B/節點＋64 MB。資源不足走 managed spill，先 `cudaMemPoolTrimTo(pool,0)`。部分 prefetch 會把下一個 pass 擠進溢位。先修 `rwAssign` 非合併清零（每 thread 一組 cut 改成每 thread 一個 int4），再量 PCIe。rf 的大 stack limit 延到 ISOP 前、且早於量剩餘記憶體定 `vSubgTable`。
 - **rs root 被排除卻讀到前一批 queue，或空 AIG 下一個 thrust 報 invalid device ordinal。** Rs 丟 root 同時清 simSize 和 `vMFFCNumSaved[root]`。空圖或 strash 移除最後 dangling AND 後，0-grid launch 可能延遲拋錯；從 compute-sanitizer 的第一個 API 失敗查，保留 nNodes==0 early return 和正 grid 邊界測試。
