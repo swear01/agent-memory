@@ -18,3 +18,7 @@ DC 與 FIT 使用同一份合格網表時，仍要在每個新 APR 網表上用�
 這次 APR 把三個 mux 拆成帶反相回授的邏輯。mux 選擇腳為 X 且兩個資料腳同為 0 時，實際元件模型中，拆開的邏輯可能得到 X，原生 mux 則得到 0。在同一組 FF 邊界證明全部二值輸入的等價性，並用實際 cell models 從未知狀態自然 reset 檢查 D/Q。本例在原位使用一顆 MX2 與兩顆 MXI2，沿用局部資料線並驗證未改動的 fanout，恢復第 5 拍清零，保留 exact 1.610 的 r2r 裕量。另一個二值等價的做法是給三個 D 加 reset mask；直接從原本只驅動一顆鄰近 buffer 的 reset Q 跨 600 µm 拉線，造成 373 ps setup violation。遇到相同情況，先找已存在且實體鄰近的 mux 輸入，再決定 ECO。修改後須重新從實際 DB 驗證 G2、ICV、LVS 與交件檔 SDF。[SCE389 的 reset 與實體對照](https://github.com/swear01/cvsd-final-sce/blob/10446ec09bb490ba93292aa3451a4ed645e833fc/exp/goal/LEDGER.md)
 
 同一個位元再次在有效同步 reset 下保持 X 時，可在 RTL 用單一保留的標準元件把 reset 加在 FF 的 D 腳前。SCE390 J5c 沿用原本註冊的 `rq_k`，用 `NOR2BX2` 的反相輸入 AN 接 `tN_d[4]`、B 接 `rq_k`，讓 `Y = tN_d[4] & !rq_k`。在允許的 DC 區塊保留這個 gate，映射後核對 Y 直接接到該 FF 的 D。原廠四態模型在 reset 有效且 AN 為 0、1、X 或 Z 時都輸出 0。用未介入的 mapped 網表觀察正常 testbench reset，第 3–5 個下降緣 D 都等於 0，第 4–5 個下降緣 Q 都等於 0；PAT2 和 PAT5 回到原週期與完整輸出數。之後每份 reclaim 網表仍要重新查連線、reset 邊緣與逐案拍數。[SCE390 mapped 驗證](https://github.com/swear01/cvsd-final-sce/commit/a0e5c341d305a4c5c0adb6ec988941c0495a9d71)
+
+### 輸出前已被其他資料路徑讀取的暫存器
+
+比對首筆有效輸出之前的每個時脈邊緣，並在有效 reset 拍後探測實際來源 FF 的 Q。J5c 的 oR 兼作 checkpoint 資料，早在輸出階段以前就接到指標 SRAM 寫入資料 pd 的 D 端。未初始化的 mapped 網表在 PAT2、PAT5 都通過 golden，首筆輸出後各 4,993 個邊緣也全無 pd-D X，但 reset 後 oR 仍全為 X，首筆輸出前 pd[26].D 各有超過 5,000 個邊緣為 X。將未修改的網表當負對照，同時記錄 reset 後的來源 Q 和首筆輸出前後的目的 D，才看得出修正影響到哪一段。[SCE391 負對照](https://github.com/swear01/cvsd-final-sce/blob/eb49304bda2c951813fdf7084c381e23b33d10e8/exp/goal/LEDGER.md)
