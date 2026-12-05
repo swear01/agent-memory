@@ -10,3 +10,9 @@ RTL 回歸通過、閘級模擬收到輸入卻沒有輸出時，用相同 testbe
 SCE388 B 的計數器最高位 `tN[4]` 在有效同步 reset 後仍為 X。直到第 7,113 拍，低四位首次在相關控制條件下等於 4，高位才決定五位元相等比較的結果。第 7,114 拍 `slot_end` 變 X，下一拍 FSM 變 X。DC 將計數器正反相回饋合併到 reset 的組合邏輯，已知 0、1 代入都能清零，四態模擬仍可能保留 X。
 
 驗證根因時，在診斷用模擬只對該位元的 D 做一次介入，讓它跨過一個有效 reset 上升緣取 0，隨即釋放。以原網表作未介入對照，比對後續狀態、逐字輸出和完成拍數。此案在 PAT2 與 PAT5 均恢復全部預期輸出與基準拍數，原網表兩案均跑到 watchdog 且輸出為零。正式驗證沿用未強制訊號的網表與測試。[SCE388 實驗 ledger](https://github.com/swear01/cvsd-final-sce/blob/main-codex/exp/goal/LEDGER.md)
+
+### APR 後才出現的 reset X
+
+DC 與 FIT 使用同一份合格網表時，仍要在每個新 APR 網表上用自然 reset 檢查啟動。SCE389 的 98-row J1 在 1.610 與 1.660 ns 都收完 6,016 筆輸入後停住。與相同輸入的 v14b 逐拍比較，第 5 拍的 `tN[4:0]` 已經分別為 `00xxx` 與 `00000`。先比對各 bit 的 D cone、cell pin 和第一次已知值。可在完全不干預 DUT 訊號的情況下，以兩個週期的同網表及已知正常網表分辨這類 reset 問題。
+
+這次 APR 把三個 mux 拆成帶反相回授的邏輯。mux 選擇腳為 X 且兩個資料腳同為 0 時，實際元件模型中，拆開的邏輯可能得到 X，原生 mux 則得到 0。在同一組 FF 邊界證明全部二值輸入的等價性，並用實際 cell models 從未知狀態自然 reset 檢查 D/Q。本例在原位使用一顆 MX2 與兩顆 MXI2，沿用局部資料線並驗證未改動的 fanout，恢復第 5 拍清零，保留 exact 1.610 的 r2r 裕量。另一個二值等價的做法是給三個 D 加 reset mask；直接從原本只驅動一顆鄰近 buffer 的 reset Q 跨 600 µm 拉線，造成 373 ps setup violation。遇到相同情況，先找已存在且實體鄰近的 mux 輸入，再決定 ECO。修改後須重新從實際 DB 驗證 G2、ICV、LVS 與交件檔 SDF。[SCE389 的 reset 與實體對照](https://github.com/swear01/cvsd-final-sce/blob/10446ec09bb490ba93292aa3451a4ed645e833fc/exp/goal/LEDGER.md)
