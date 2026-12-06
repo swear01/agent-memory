@@ -3,8 +3,8 @@ title: 用 HAPI 派多個模型做程式審查
 scope: tools/hapi
 tool: hapi spawn-peer
 status: active
-updated: 2026-11-18
-tags: [hapi, review, codex, claude, agy, gemini, cursor, grok, dsh, permission-mode]
+updated: 2026-12-06
+tags: [hapi, review, codex, claude, agy, gemini, cursor, grok, dsh, pi, deepseek, permission-mode]
 ---
 
 # 用 HAPI 派多個模型做程式審查
