@@ -35,6 +35,8 @@ tags: [hapi, review, codex, claude, agy, gemini, cursor, grok, dsh, pi, deepseek
 - cursor-agent：2026-11-17 起各機已重新登入並驗證（舊 token 失效時 spawn 會回 HTTP 502；重登見 cursor-login-nfs-shared-device-flow）。
 - grok 只裝在 Mac 且未登入（`grok login`）。
 - dsh 在 mazu 沒有 `DEEPSEEK_API_KEY`（`dsh --profile headless` 回 MISSING_CREDENTIAL）。使用者 2026-10-30 決定不用 dsh；DeepSeek 改用 OpenCode：`--agent opencode --model deepseek/deepseek-v4-pro --permission-mode yolo`（Mac 與 mazu 的 opencode 都已綁好 DeepSeek）。
+- **DeepSeek 首選 pi**：2026-12-06 在 athena 和 swairM5 用 `agent: opencode` spawn，都回 `opencode is not installed or is not on PATH`。改用 `agent: pi`、`model: opencode-go/deepseek-flash`（DeepSeek V4.1 Flash），在 athena 成功跑完只讀分析，回報的模型是 `deepseek-flash`（provider `opencode-go`）。pi peer 結束一輪時不會回傳 reply，`waitForReply` 沒有作用，要用 `inspect_peer` 檢查 `thinking: false` 和最後一則訊息。
+- agy：2026-12-06 swairM5 正常（Gemini 4 Neon）。athena 的 OAuth token 檔被清空，連續 5 個 session 都沒有任何輸出就停止，要在 athena 上互動式執行 `agy` 重新登入，見 `tools/antigravity/`。spawn agy 前先叫它回一行 OK 做冒煙測試。
 - CLI 沒登入時 HAPI session 會無聲結束（`session_ended`）；先用 headless 一行指令測試。
 
 ## 操作細節
