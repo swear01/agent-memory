@@ -2,7 +2,7 @@
 title: AIG 深窄圖先拆 kernel 時間與 launch 次數
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-03
+updated: 2026-12-07
 tags: [AIG, CUDA, EPFL, Nsight]
 ---
 
@@ -15,6 +15,11 @@ tags: [AIG, CUDA, EPFL, Nsight]
 寬圖 cut kernel 的時間也可能在每個根內部的 cut 合併。#38 在至少 1,024 個 AND 的層以每個 warp 處理一個根，平行合併 fanin cut 對，再由單 lane 做支配過濾。multiplier ×16 的暖跑 cut 從 41.6 降到 17.1 ms，每輪都是 143 次 cut launch。 [#38 profile](https://github.com/swear01/AIG/pull/38)
 
 量暖跑時，用同一個程序先執行一次相同改寫暖機。每個樣本重新讀入同一張圖，從送出改寫指令到收到完成標記計時。讀圖、`stats`、寫檔移到計時區間外，並分開記錄冷跑和暖跑。跨程序扣掉 read-only 時間仍會把第一次 CUDA 初始化與配置攤進暖跑。共享主機記錄負載和多次樣本的最小值，GPU 與 gpuls 都逐圖取同一把鎖。
+
+
+重複 `read` 只暖檔案讀取，`refactor` 和 `refactor -z` 的 learned capacity 必須各實際執行一次才能暖起來。AIG 的 GPU `reset()` 只清除快照，保留 evaluator 的兩個密度紀錄。在 `dbdf73d` 的 twenty 雙鏈 Nsight 中，首鏈每個模式各啟動兩次 `evaluate_refactor_roots`，重讀後每個模式各一次。優化首次容量時分別報首鏈、第二鏈與 kernel 次數。 [learned capacity](https://github.com/swear01/AIG/pull/76)
+
+共用 GPU 上把 timeout 放在 flock 內，讓配額從取得鎖才開始計算。AIG 一般量測使用 `flock /tmp/aig-ge-gpu.lock timeout --kill-after=15s 180s COMMAND`，sanitizer 依預期時間延長。
 
 常駐提交出現只有深圖變慢時，先看裝置時間，並分開量 cut 和提交的依賴重建。#40 的 sqrt ×8 頂向 cut 約 0.6 ms，兩次提交的串行解依賴各逾 500 ms；將尚未解析的節點依連通分量分組後，暖跑單輪由約 1,109 ms 降到約 199 ms。更動 CUDA 共用類別或 `.cuh` 後，若增量建置出現 CPU 路徑崩潰或舊 kernel 行為，先確認每個引用它的 `.cu` 確實重編，再以乾淨建置驗證。 [AIG PR #40](https://github.com/swear01/AIG/pull/40)
 
