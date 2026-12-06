@@ -5,7 +5,7 @@ tool: Antigravity CLI (agy)
 status: active
 confidence: high
 created: 2026-09-20
-updated: 2026-11-18
+updated: 2026-12-06
 tags: [antigravity, agy, hapi, integration]
 ---
 
@@ -17,6 +17,7 @@ tags: [antigravity, agy, hapi, integration]
 - `agy -p /model --model gemini-4-argon-medium --effort high --output-format stream-json` 在 agy 1.4.10 實測回 `--model gemini-4-argon-medium conflicts with --effort=high`。讀 result 的 `error`，失敗時 `response` 可能為空。使用 base model `gemini-4-argon` 加 effort 可解析成 `gemini-4-argon-high`。用 `agy -p /effort --output-format json` 讀 `command.data.available`，不要照通用 help 猜該模型支援值。
 - HAPI #2244 將設定正規化成 base model + effort。固定版本清除 stale effort，自訂模型名不盲拆字尾，僅對至少兩個 catalog effort variants 的 family 合併選項。Config RPC 返回實際套用的 model/effort，並保留 enqueue-time snapshot。動態 catalog 選項不可拿靜態 allowlist 保存或回讀。
 - 初始化要先回報 bootstrap 與安裝 lifecycle/kill，再等 catalog。冷 cache 探測與非 Codex runner 的 startup deadline 同為 15 秒，順序顛倒會先殺 wrapper。早送訊息留在 `ApiSessionClient.pendingMessages`，取消／重送先和該 buffer 協調，避免重複執行或漏取消。
+- 症狀「HAPI agy session 只有 user 訊息、完全沒有 agent 輸出（stopped without replying）」：先在該機跑 `agy -p "reply only with OK"`。出現 `Authentication required` 就是 OAuth token 失效（2026-12 athena 實例：`antigravity-oauth-token` 只剩 14 bytes，agy 1.5.25）。HAPI 不會把登入錯誤顯示到 session，只能靠這個探測；修法是人工做瀏覽器 OAuth，Claude/Codex session 不受影響。
 
 ## 常駐 stream-json transport
 
