@@ -2,7 +2,7 @@
 title: AIG 暖跑配置峰值要追蹤工作區成長的瞬間
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-05
+updated: 2026-12-06
 tags: [AIG, CUDA, VRAM, Nsight]
 ---
 
@@ -11,3 +11,5 @@ tags: [AIG, CUDA, VRAM, Nsight]
 AIG #66 的冷跑峰值在 `refactor -z`，暖跑可在第一次 `rewrite` 建 cut 表時更高。圖的 AND 數即使只波動少量，`WordBuffer::reserve` 先配新區再釋放舊區，兩張全圖 cut 表可同時活約 40 微秒。單看 pass 結束時的保留容量會漏掉這段，毫秒級 NVML 採樣也可能錯過。另一個暖樣本的尖峰出在 claims 成長。降低配置峰值時先拿冷暖事件對照緩衝區生命週期，已失效的工作區可以在排好最後的讀取後先釋放或重用。 [AIG #66](https://github.com/swear01/AIG/pull/66) · [Nsight Systems](https://docs.nvidia.com/nsight-systems/UserGuide/index.html)
 
 即使已在同一個 stream 先排 `cudaFreeAsync`，再排較大的配置，pool 仍可能同時保留新舊兩份 backing pages。Valkyrie 的 `twenty` 在 `refactor -z` 候選區微幅成長時，pool 的保留量約是同時使用量的兩倍，持續約半秒。NVML 程序峰值高而 CUDA 存活配置低時，對照同一時點的 pool `ReservedMemCurrent` 和 `UsedMemCurrent`。對內容已失效的 scratch，只在容量成長時排入舊區釋放並同步，再請求新區。CUDA 預設 release threshold 為零，這個順序在該圖的同機冷暖重跑降低了程序峰值。評估修正時仍要重測整鏈時間。 [AIG #67](https://github.com/swear01/AIG/pull/67) · [CUDA pool 頁面回收](https://docs.nvidia.com/cuda/cuda-programming-guide/04-special-topics/stream-ordered-memory-allocation.html#physical-page-caching-behavior)
+
+NVML 比 CUPTI 高出約 1.45 GiB、且與圖大小無關時，先查 kernel 的 local memory。CUPTI 與自己包的配置紀錄都看不到 runtime 為 stack frame 常駐的區塊。AIG `evaluate_refactor_roots` 每執行緒 frame 約 8.7 KiB。#73 依 cut 葉數縮小暫存陣列，大圖 refactor 結束後同步，再把 `cudaLimitStackSize` 設回進入時的值，twenty 的 NVML 從 7710 降到 6426 MiB，暖跑不變。`cuobjdump --dump-resource-usage` 可列出各 kernel 的 frame。暫時的大圖暫存不要改用預設池的 `cudaMallocAsync`：#71 在 twenty 上試過，整鏈從約 10 秒變成一百多秒，程序 RSS 約 14 GiB；改回 `cudaMalloc`／`cudaFree` 後恢復。改配置 API 時都要重量大圖整鏈時間。 [AIG #71](https://github.com/swear01/AIG/pull/71) · [AIG #73](https://github.com/swear01/AIG/pull/73)
