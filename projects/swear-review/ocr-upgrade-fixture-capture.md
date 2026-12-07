@@ -4,7 +4,7 @@ scope: projects/swear-review
 project: swear-review
 status: active
 created: 2026-10-20
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [swear-review, ocr, open-code-review, fixtures, upgrade, gateway]
 source_refs:
   - https://github.com/swear01/swear-review/pull/11
@@ -19,6 +19,9 @@ source_refs:
 
 - **大 PR review item timeout／compression exhausted。** 先查逐 item manifest、部署版本、工具與 `code_search` 回應尺寸，再確認 gateway 獨立 inference 和精確 PR head。1.13.13 曾成功處理 #288 的兩個大項目，單一樣本不足以保證其它 PR。舊 v1.12.9 的自訂 tools file 已退役。check 綠只證明 review 執行範圍，另讀實際 findings。
 - **小 diff 也報 `file review exhausted its task deadline (--timeout)`。** 不要先歸因於檔案大。OCR 1.13.13 的每 group 期限是 `--timeout × MAX_REVIEW_ROUNDS`（`internal/agent/agent.go`；`--effort` low/medium/high = 1/2/3 輪，預設 medium），所以 `timeout_minutes: 15` 實際是 30 分鐘，內含 plan 與兩輪 main loop；改 `--effort low` 會把期限一併砍成 15 分鐘，要同時把 `--timeout` 調到 30。2026-12-07 hapi fork PR #76／#77：逾時的是 400–500 行的 Swift 檔（同 PR 1,719 行的檔案完成），單一 item 的 job 剛好跑 30 分鐘；同時段 gateway 全為 200。當日 live session 量到 `deepseek-flash` 約 80 tok/s，`plan_task` 每 group 約 200 秒且 4 個裡 3 個頂到 `MAX_COMPLETION_TOKENS` 16384，main loop 每輪 10–50 秒。失敗 job 的 session 隨 workspace 刪除，這段是由 live job、原始碼與 gateway log 推得，沒有該次 item 的逐輪紀錄。
+  處置（swear-review PR #24，2026-12-07 部署）：設定 `ocr.effort` 會傳給 `--effort`，schema 要求 `timeout_minutes` × 輪數小於 `hard_timeout_minutes`，否則啟動失敗；prod 用 `effort: low` + `timeout_minutes: 30`。想保留兩輪就改 `timeout_minutes: 30` + `hard_timeout_minutes: 70`、不設 effort。
+  不要改模型的 reasoning effort 來加速或加強：經 CLIProxyAPI 打 `deepseek-flash`，`reasoning_effort` none 到 max、模型名後綴 `(high)`／`(low)` 的 reasoning token 與延遲都在雜訊內（小 prompt、每種 4 次）；`thinking: {"type":"disabled"}` 只在部分上游路由生效。
+- **Review 排很久。** 主機負載不是指標（跑滿時 load 仍接近 0）。查 `review_jobs` 的等待與執行時間，依 status 加總執行分鐘：瓶頸是 `workers.max_review_jobs: 2` 乘上每個 job 的模型時間，而且新 push 取消的 job 與逾時失敗的 job 可以吃掉一半槽位時間。
   量測方法：job 執行中讀 `workspaces/job-N/ocr-home/.opencodereview/sessions/*/*.jsonl`，依 `filePath`／`taskType` 加總 `llm_response.duration_ms` 與 `usage`；gateway 延遲看 `~/.local/log/deepseek-gateway.log` 的 gin 行（35001 現為 `cli-proxy-api`，`/status` 回 404）。
 
 [合併來源](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/swear-review/ocr-large-pr-recovery.md)
