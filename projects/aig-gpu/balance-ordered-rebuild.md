@@ -21,3 +21,5 @@ RTX 4090 上測完整 `resyn2` 時，至少在同一 CLI 程序重讀輸入做�
 只放寬 AIG 面積資格會讓重疊候選沿 ID 單向競爭，三輪各只提交臨界路徑前端的一筆。先排序縮短型零增益並以可重現的 ID 置換打散平手，同快照能由 1,220 到 1,042 層，再 balance 到 936。評估此類變更要看完整鏈。6s163 的快照交叉對照顯示第 3 步改形使後續 `rewrite -z` 的共享收益退步。oski 降到既有 1,024 層分派界線下之後，rewrite 改走層序 cut、balance 在部分輪次多做一次重建，成本會在 refactor 之後出現。分別量同快照算子與暖跑整鏈。 追蹤與量測見 Athena 的 `~/aig-round4/refactor-depth/REPORT.md`。
 
 在 `e69f743` 的實際層排程規則下，oski 約 1,209 → 751 層的深度原型仍在四次 rewrite 使用逐根獨立 cut。匯出的輸入有 469–664 個連續窄層，超過分層排程可接受的 256 層。這版暖跑 0.377 → 0.452 秒，成本集中在仍會再做一輪的第 7、10 步 balance，兩步中位耗時合計從 88.5 到 153.8 ms。遇到跨基準比較時，先從各步輸入快照重算實際 cut 決策，再檢查 balance 的第二輪。舊版的 rewrite 深度門檻解釋不了新版的主要開銷。 [分派消融 PR](https://github.com/swear01/AIG/pull/89) · [refactor PR](https://github.com/swear01/AIG/pull/90)
+
+在 `0abcda0`，oski 暖鏈第 7、10 步的第二次 ordered rebuild 在追蹤樣本沒有減少 AND 或 PO 深度。Ridecore 第一輪追加重建省 12–31 AND。6s163 的第 10 步曾因此再少兩層，而且移除 ordered 重訪可透過第 8 步 refactor 的輸入結構，把整鏈深度從 554 推到 586。判斷是否保留重訪時，同時記首輪與追加輪的輸出指標、接下來三步的深度，以及局部規劃器的勝出和超容量樹數。oski 的短樹規劃沒有勝出，6s163 則同時有局部改善與超容量樹。用這兩個訊號保留後者的有序重建，oski 的兩趟額外 kernel 在 profile 消失。深度應看重測的分布，不能只看單輪中位數。 [AIG PR #91](https://github.com/swear01/AIG/pull/91)
