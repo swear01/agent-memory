@@ -27,4 +27,4 @@ Cursor session 的回合中途停住，Web 顯示標題只有 "Model error"，�
 
 ## 2026-12 的案例
 
-`Error: RetriableError: Stream ended without turnEnded — connection likely dropped mid-stream`：cursor-agent 與 Cursor 後端的串流中途斷線。athena 兩天內 5 次，9 月在 mazu 也有 2 次。修正在 [tiann/hapi#2821](https://github.com/tiann/hapi/pull/2821)（issue #2820），歸類為 `connection_stalled`。維護版 v0.37.2.1 與上游 v0.37.3 都不含；要確認某台機器是否已修，照 [installed-fix-membership](installed-fix-membership.md) 查實際安裝的版本，不要只看 PR 狀態。串流斷線無法人為觸發，驗證只能靠單元測試和下次實際發生時的行為。
+`Error: RetriableError: Stream ended without turnEnded — connection likely dropped mid-stream`：cursor-agent 與 Cursor 後端的串流中途斷線。athena 兩天內 5 次，9 月在 mazu 也有 2 次。修正在 [tiann/hapi#2821](https://github.com/tiann/hapi/pull/2821)（issue #2820），歸類為 `connection_stalled`。維護版從 v0.37.3.2 起帶入（2026-12-08 部署），v0.37.2.1、v0.37.3.1 與上游 v0.37.3 都不含；升級前就在跑的 session 仍用舊 binary，要等 inactive 後 resume 才會有重試；要確認某台機器是否已修，照 [installed-fix-membership](installed-fix-membership.md) 查實際安裝的版本，不要只看 PR 狀態。串流斷線無法人為觸發，驗證只能靠單元測試和下次實際發生時的行為。
