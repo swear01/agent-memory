@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: Audited patch replays, exact-head reviews, release gates, and live rollout checks.
 created: 2026-08-18
-updated: 2026-11-30
+updated: 2026-12-08
 tags: [hapi, fork, upstream, release, permissions, rehearsal]
 ---
 
@@ -14,6 +14,7 @@ tags: [hapi, fork, upstream, release, permissions, rehearsal]
 
 - 更新既有 `tiann/hapi` PR 的授權限於該 PR 的 head 分支。搜尋、重現、開 issue、實作和發 PR 各有範圍。合併、auto-merge、關閉 PR、改 fork main、發版和部署均須依各自的明確授權。綠燈和 `MERGEABLE` 只代表可交給維護者。
 - 先查 upstream main、既有 PR、實際維護版 tree。功能可能已被後繼 PR 或 squash 納入，即使原 PR 仍顯示 OPEN。維護版的 overlay bug 優先修造成問題的 PR 或 fork overlay，避免對不存在該 bug 的 upstream main 開 issue。向別人的 feature branch 提交補修不會更新原 upstream PR；從該 feature 的實際 head 建 publication branch，再測它的 exact tree，可避免夾帶驗證用的 upstream merge。
+- 把修正帶進 fork main 前，先確認有沒有別的 session 正在出版：`origin/main` 的 `cli/package.json` 版本比最新四段式 tag 新，或有開著的 release／`Review only` PR，就是有人出到一半。用 `list_peers`、`inspect_peer` 找到擁有者，把 carry 交給它，自己不推 main、tag，也不再推該 PR 的 head（head 一動，對方的 rehearsal 會 `PR_AUDIT_HEAD_STALE`）。2026-12-08 的 #2821 就是這樣交給 v0.37.3.1 的擁有者；`audit-release.sh` 需要 main 上有可達的四段式 tag，所以未打 tag 的 main 不能再加 carry 重產同一版紀錄，改出下一個四段式版本，機群仍只升級一次。
 - 更新自己的 upstream PR 時，先比對 PR head 和遠端 branch SHA。用新的 upstream worktree merge 既有 head，可保留 ancestor 並 fast-forward push。既有使用者 worktree 不 reset。對 `base.ref=main` 仍 checkout 到舊 trusted workflow 的情況，檢查 `base.sha`。對同一 PR PATCH `{"base":"main"}` 曾刷新 base SHA 且不改 head；需要新的 review 時，用提交具體維護說明觸發 `edited` 或由有權限的 maintainer rerun。
 
 ## Carry、manifest 和 rehearsal
@@ -31,6 +32,7 @@ tags: [hapi, fork, upstream, release, permissions, rehearsal]
 
 - 使用者要求先在 fork 審查上游補修時，每個上游 PR 指定一位推送者。用該上游 PR 的實際 base SHA 建 fork 比對分支，候選 commit 推到該 PR 專用的審查分支，開 fork-only PR。對該 head 取得可用 provider 的明確通過結果並驗證功能 CI，再核對上游既有 head，把同一候選 SHA fast-forward 到原分支。保留 fork main 的維護版歷史。 [同 SHA 審查收據](https://github.com/swear01/hapi/pull/42#pullrequestreview-6104088227) · [上游提交](https://github.com/tiann/hapi/pull/2099/commits/40e9a75819369a006c1c9f2b40e1a6bc581190f0)
 - Fork review PR 的 base 要用指向 upstream main 的 `review-base/upstream-main`（每次用前先更新到最新 upstream main）。用過時的 fork main 當 base，曾讓 115 行的 PR 顯示 +8822、234 個檔案，review 也跟著審錯範圍。
+- 上游 PR 的 bot review（`github-actions[bot]`）靠排程跑，#2821 開出後約 5.5 小時才出現，期間 `Codex PR Review` 的 run 都是 `startup_failure`。要早點拿到同 SHA 的審查，就開 fork 鏡像 PR；Swear Review 約 15 分鐘回來。`/swear-review incremental` 曾排了 job 卻始終不貼摘要（check 仍是綠的），這時改觸發完整審查，以摘要留言裡的 `Commit:` 為準。
 - 多個 PR 同時在等時，Swear Review 曾排隊超過 1 小時。在 swear01/hapi 的 fork PR 留言 `@codex review`，約 20 秒就開始，審完沒意見會按 👍，有意見會留 inline 評論，同時也會跑 security review。使用者同意後，兩個並行，誰先在最新 head 上通過就算數。只有 P0/P1 擋，P2 寫進 Not covered。
 - Codex 寫的上游 PR 超過 300 行，又每輪 review 都冒出新的邊界狀況時，不要再修，改從 upstream/main 重寫最小版，上限約 500 行，超過就拆。2026-11-29 用這個方法重寫了 17 個 PR，行數大多少了 80–98%，例如 #2635 從 +2342 縮到 +47、#2623 從 +4444 拆成 5 個各約 300 行的 PR，review 都在一兩輪內通過。功能 PR 保留使用者看得到的行為。iOS、Android 版的 PR 要等對應的 Web 或 Hub 版重寫好，再照它的設計做。
 - 同時開約 9 個 Claude 重寫 session，幾個小時內就用完 5 小時額度，所有 session 一起停下來。並行數量控制在 6–7 個以內，等 review 時就把做完的 session 關掉；要收尾時改成一個 session 接手所有 PR 的等待和推送。peer session 執行 `gh pr create -R tiann/hapi` 曾被 auto-mode 判成 Sensitive Information Leakage 擋下，由父 session 檢查描述後代開成功。
