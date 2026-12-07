@@ -2,7 +2,7 @@
 title: AIG GPU balance 的動態到達層數與暖跑顯存
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [AIG, CUDA, balance, profiling]
 ---
 
@@ -27,3 +27,5 @@ RTX 4090 上測完整 `resyn2` 時，至少在同一 CLI 程序重讀輸入做�
 在 AIG #92 追 oski 的深度時，先單獨切換兩次 `rewrite -z` 的 cut 列舉。只在這兩步保留分層 bottom-up cut 的試驗得到 546–549 層，所有 rewrite 強制分層的試驗為 643–646 層。正式規則按實際層寬算批次，`-z` 可把連續窄層拆成多個有界批次。查舊原型差距時逐步比較 cut 路徑和重建輸出，分別量 `rewrite` 與 `rewrite -z`。同輪嘗試把 balance 改為每 warp 領取工作，改善不穩。先探查編號最大的邊界葉，並在長樹 heap 內重用已讀到達層數，才把 oski 首步的 169–173 ms 降到 134–137 ms。 [AIG PR #92](https://github.com/swear01/AIG/pull/92)
 
 移除窄深圖分派時，`hyp` 和 `div` 能檢出只在長型相依圖上發生的分析與提交成本。用單個 tile 的輪詢次數判定整批停滯，會在 6s299 還有其他 tile 前進時提前回到主機，暖鏈由約 0.43 秒變為 0.85–0.89 秒。輪詢時一併檢查裝置是否持續領取新 tile，可讓 6s299 回到約 0.45 秒，hyp 和 div 仍可分別維持約 0.040、0.013 秒。把主機圖和主機分析的 revision 分開，避免將僅回讀的快照誤作已分析。 [AIG PR #92](https://github.com/swear01/AIG/pull/92)
+
+在 `0755c08`／RTX 4090 移除窄深圖主機路徑時，512 個節點一組的裝置共用記憶體輪詢與順序掃描，完整 hyp 暖鏈分別約 679、605 ms，主線約 74 ms。順序掃描加上裝置 ready queue 拓撲重排後，hyp 約 1.31 秒、div 約 0.92–1.08 秒。把主機的順序掃描直接搬進 GPU block，仍受跨組相依與路徑序列限制。hyp 一條最長路徑只有 35% 節點為單 fanout，div 約 6%，只壓縮單 fanout 鏈不足以涵蓋兩圖。追這條路時先分開量層數分析、成環檢查和提交後重編號，並以每圖暖鏈確認品質。原始樣本及原型在 `~/aig-round4/all-gpu/`。
