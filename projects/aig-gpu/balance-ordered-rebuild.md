@@ -23,3 +23,7 @@ RTX 4090 上測完整 `resyn2` 時，至少在同一 CLI 程序重讀輸入做�
 在 `e69f743` 的實際層排程規則下，oski 約 1,209 → 751 層的深度原型仍在四次 rewrite 使用逐根獨立 cut。匯出的輸入有 469–664 個連續窄層，超過分層排程可接受的 256 層。這版暖跑 0.377 → 0.452 秒，成本集中在仍會再做一輪的第 7、10 步 balance，兩步中位耗時合計從 88.5 到 153.8 ms。遇到跨基準比較時，先從各步輸入快照重算實際 cut 決策，再檢查 balance 的第二輪。舊版的 rewrite 深度門檻解釋不了新版的主要開銷。 [分派消融 PR](https://github.com/swear01/AIG/pull/89) · [refactor PR](https://github.com/swear01/AIG/pull/90)
 
 在 `0abcda0`，oski 暖鏈第 7、10 步的第二次 ordered rebuild 在追蹤樣本沒有減少 AND 或 PO 深度。Ridecore 第一輪追加重建省 12–31 AND。6s163 的第 10 步曾因此再少兩層，而且移除 ordered 重訪可透過第 8 步 refactor 的輸入結構，把整鏈深度從 554 推到 586。判斷是否保留重訪時，同時記首輪與追加輪的輸出指標、接下來三步的深度，以及局部規劃器的勝出和超容量樹數。oski 的短樹規劃沒有勝出，6s163 則同時有局部改善與超容量樹。用這兩個訊號保留後者的有序重建，oski 的兩趟額外 kernel 在 profile 消失。深度應看重測的分布，不能只看單輪中位數。 [AIG PR #91](https://github.com/swear01/AIG/pull/91)
+
+在 AIG #92 追 oski 的深度時，先單獨切換兩次 `rewrite -z` 的 cut 列舉。只在這兩步保留分層 bottom-up cut 的試驗得到 546–549 層，所有 rewrite 強制分層的試驗為 643–646 層。正式規則按實際層寬算批次，`-z` 可把連續窄層拆成多個有界批次。查舊原型差距時逐步比較 cut 路徑和重建輸出，分別量 `rewrite` 與 `rewrite -z`。同輪嘗試把 balance 改為每 warp 領取工作，改善不穩。先探查編號最大的邊界葉，並在長樹 heap 內重用已讀到達層數，才把 oski 首步的 169–173 ms 降到 134–137 ms。 [AIG PR #92](https://github.com/swear01/AIG/pull/92)
+
+移除窄深圖分派時，`hyp` 和 `div` 能檢出只在長型相依圖上發生的分析與提交成本。用單個 tile 的輪詢次數判定整批停滯，會在 6s299 還有其他 tile 前進時提前回到主機，暖鏈由約 0.43 秒變為 0.85–0.89 秒。輪詢時一併檢查裝置是否持續領取新 tile，可讓 6s299 回到約 0.45 秒，hyp 和 div 仍可分別維持約 0.040、0.013 秒。把主機圖和主機分析的 revision 分開，避免將僅回讀的快照誤作已分析。 [AIG PR #92](https://github.com/swear01/AIG/pull/92)
