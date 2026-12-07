@@ -19,6 +19,8 @@ tags: [AIG, CUDA, EPFL, Nsight]
 
 重複 `read` 只暖檔案讀取，`refactor` 和 `refactor -z` 的 learned capacity 必須各實際執行一次才能暖起來。AIG 的 GPU `reset()` 只清除快照，保留 evaluator 的兩個密度紀錄。在 `dbdf73d` 的 twenty 雙鏈 Nsight 中，首鏈每個模式各啟動兩次 `evaluate_refactor_roots`，重讀後每個模式各一次。優化首次容量時分別報首鏈、第二鏈與 kernel 次數。 [learned capacity](https://github.com/swear01/AIG/pull/76)
 
+Nsight Compute 回報 `ERR_NVGPUCTRPERM` 時，可用原版 Nsight Systems 定位暖鏈最慢 launch，再用另外建置的診斷版針對該層取樣。AIG 5d3e40c 的 `enumerate_wide<16>` 每 257 個 block 取第一個 warp，用 `clock64()` 拆階段週期，以軟體計數判斷各 lane 是否真的合併或比對 subset。拿未插樁版量實際效能，因為取樣會改 register 數。這方法能定位程式路徑，L1／L2 hit rate 與實際 occupancy 仍要用硬體計數器。twenty 最慢四層的樣本中，合併約佔 44%，平行 subset 檢查約 19%，lane 0 重播約 6%。支配幾乎沒有刪掉候選，signature 已擋掉 77%，優先按實際配對形狀看合併熱點。細節見 athena `~/aig-round4/enum-ncu/REPORT.md`。
+
 共用 GPU 上把 timeout 放在 flock 內，讓配額從取得鎖才開始計算。AIG 一般量測使用 `flock /tmp/aig-ge-gpu.lock timeout --kill-after=15s 180s COMMAND`，sanitizer 依預期時間延長。
 
 常駐提交出現只有深圖變慢時，先看裝置時間，並分開量 cut 和提交的依賴重建。#40 的 sqrt ×8 頂向 cut 約 0.6 ms，兩次提交的串行解依賴各逾 500 ms；將尚未解析的節點依連通分量分組後，暖跑單輪由約 1,109 ms 降到約 199 ms。更動 CUDA 共用類別或 `.cuh` 後，若增量建置出現 CPU 路徑崩潰或舊 kernel 行為，先確認每個引用它的 `.cu` 確實重編，再以乾淨建置驗證。 [AIG PR #40](https://github.com/swear01/AIG/pull/40)
