@@ -2,7 +2,7 @@
 title: GitHub PR review 與 CI 診斷的證據邊界
 scope: tools/github
 status: verified
-updated: 2026-10-22
+updated: 2026-12-07
 ---
 
 Swear CheckRun SUCCESS 不一定代表檔案被審查。CPAchecker PR214 的 Markdown-only
@@ -50,3 +50,12 @@ Swear Review 可能回報 finding 卻不公開內容（Verto PR #12，2026-10-22
 `bug: 1`。看不到內容就無法驗證或修正，不能當成乾淨通過；照 OR 流程改請下一個
 provider（該 repo 已裝 Claude Code Action，`@claude review this PR` 約 20 秒回覆並
 明確寫出 verdict）。
+
+已觸發的 review 還在跑時不要合併，即使另一個 provider 的意見都已判定不成立。
+swear01/kAIhoot PR #1：子 session 婉拒 Gemini 對最新 head 的意見後就合併，Swear Review
+incremental 的結果在合併後 36 秒才貼出，其中一項是可重現的 bug（含 `-` 選項的排序題
+不作答），只好再開 PR #2 補修。被婉拒的意見不算 terminal pass；等不到結果就停下來回報。
+判斷「還沒回來」前先查該 head 的 check-run：Swear Review 0 findings 時不會產生 PR review
+物件，只有 check-run `Swear Review`（summary 為 `Review completed with 0 finding(s)`）和
+一則 issue comment，用 `gh api repos/<owner>/<repo>/commits/<sha>/check-runs` 核對完成時間
+早於合併時間。交辦給子 session 時把這條寫進 brief。
