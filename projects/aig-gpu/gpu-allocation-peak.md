@@ -2,7 +2,7 @@
 title: AIG 暖跑配置峰值要追蹤工作區成長的瞬間
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-06
+updated: 2026-12-07
 tags: [AIG, CUDA, VRAM, Nsight]
 ---
 
@@ -15,3 +15,7 @@ AIG #66 的冷跑峰值在 `refactor -z`，暖跑可在第一次 `rewrite` 建 c
 NVML 比 CUPTI 高出約 1.45 GiB、且與圖大小無關時，先查 kernel 的 local memory。CUPTI 與自己包的配置紀錄都看不到 runtime 為 stack frame 常駐的區塊。AIG `evaluate_refactor_roots` 每執行緒 frame 約 8.7 KiB。#73 依 cut 葉數縮小暫存陣列，大圖 refactor 結束後同步，再把 `cudaLimitStackSize` 設回進入時的值，twenty 的 NVML 從 7710 降到 6426 MiB，暖跑不變。`cuobjdump --dump-resource-usage` 可列出各 kernel 的 frame。暫時的大圖暫存不要改用預設池的 `cudaMallocAsync`：#71 在 twenty 上試過，整鏈從約 10 秒變成一百多秒，程序 RSS 約 14 GiB；改回 `cudaMalloc`／`cudaFree` 後恢復。改配置 API 時都要重量大圖整鏈時間。 [AIG #71](https://github.com/swear01/AIG/pull/71) · [AIG #73](https://github.com/swear01/AIG/pull/73)
 
 GPU rewrite 的 compact claim 要把 own/prot 容量和候選資格分開。無條件把每筆 claim 從 6 own／14 prot 擴到完整上限，twenty 與 twentythree 的 NVML 峰值各多約 1.7 與 1.9 GiB。先照原容量寫入，若這一批有 claim 放不下，從原 match 重建完整候選再做相同的衝突選擇。這樣典型批次仍只配置 compact claim。把 prot 容量降到 2 並讓 b19 進 compact 路徑，可重現溢位，重評後的輸出通過 ABC 位置式 CEC。量測這種變更時要將額外的裝置讀回也計入暖鏈。 [AIG PR #89](https://github.com/swear01/AIG/pull/89)
+
+在 `0abcda0` 的 6s299b685-comb，常駐非 sparse refactor 成長 `CandidateEvaluator::results_` 時會讓兩份候選表並存。把 refactor 與 resub 的候選工作區統一改為 `reserve_released`，12 輪交錯的 RTX 4090 峰值從 5470–6686 MiB 收斂到 5470–5472 MiB。故障注入可攔截特定大小的 `cudaMalloc`，先回傳 OOM 再讓重試失敗，並比對兩次 `write` 的已發布 AIG 是否逐位元相同。已發布圖的儲存和候選工作區分開，只有工作區可先退休。
+
+三張 MtM 圖的 `rewrite -z` match 實數約為 AND 的 59–66%，正增益首輪約 2%。即使較早的 pass 已把實體 match 表擴大，`0abcda0` 仍會在每次評估把邏輯容量重設為 AND/4，因而重跑整個 kernel。診斷時一起記錄實數、傳入 kernel 的容量和已配置 bytes。修正沿用已配置的 slots，零增益從 2/3 起配，保留溢位時的實數重評。一般 match 把 gain 與 cut slot 存在同一個 word，可從 20 減到 16 bytes，帶特殊標記的 factoring match 則用固定 gain。重測時看 NVML 樣本上緣和中位數。量測與故障腳本在 `~/aig-round4/speed-mem/`。
