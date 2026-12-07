@@ -5,7 +5,7 @@ project: hapi
 status: active
 confidence: high
 created: 2026-08-22
-updated: 2026-12-06
+updated: 2026-12-07
 tags:
   - ubuntu
   - nvidia
@@ -37,3 +37,4 @@ tags:
 - 2026-12-01 使用者決定 Ada 四主機改用 driver 620：Canonical 只到 615（CUDA 13.4；`cuda-compat-13-5` 對應 620），620 只有 NVIDIA repo 的 `nvidia-open`（DKMS），要拿掉 `/etc/apt/preferences.d/cuda-toolkit-only`。開 Secure Boot 的主機（當時只有 Mazu，`/var/lib/shim-signed/mok/MOK.der` 未登錄）DKMS 模組會被拒載，需現場 MOK 登錄或關 SB；使用者選擇關 Mazu SB。排程為各機 `nvidia620-upgrade.timer`（2026-12-06 06:00）＋`/usr/local/sbin/nvidia620-upgrade.sh`，SB 開／GPU 忙／dpkg 不乾淨時跳過，失敗回退 595 不重開，結果在 `/var/lib/nvidia620-upgrade/`。回退清單用 `dpkg-query` 萬用字元時要篩 `db:Status-Abbrev` 為 `ii`，否則 `un` 條目讓 apt 報 `Version '' ... not found`。
 - 2026-12-06 四台 `nvidia620-upgrade.sh` 都在 06:00:00 以 `SKIP apt-running` 結束，沒動套件也沒重開。守門的 `pgrep '^(apt-get|apt|dpkg|unattended-upgr)$'` 永遠命中常駐的 `unattended-upgrade-shutdown --wait-for-signal`（comm 截斷成 `unattended-upgr`）。判斷 apt/dpkg 忙碌要測它們實際用的 fcntl 鎖：`python3 -c 'import fcntl,sys; fcntl.lockf(open(sys.argv[1],"a"), fcntl.LOCK_EX|fcntl.LOCK_NB)' /var/lib/dpkg/lock-frontend`（及 `/var/lib/dpkg/lock`）；`flock(1)` 是另一種鎖，看不到 apt 持有的鎖，不能用。apt 指令另加 `-o DPkg::Lock::Timeout=600` 吸收競態。
 - 無人值守的重開維護腳本：守門條件不過只跳過這一輪（不寫終態），timer 在窗口內每 15 分鐘重試（`OnCalendar=<date> 05..07:00/15 Asia/Taipei`，用 `systemd-analyze calendar` 驗）；只有真的嘗試（重開／FAIL 回退）才寫終態。提供 `--check` 模式一次列出所有擋住的原因並用 `apt-get -s -o Dir::Etc::PreferencesParts=<空目錄>` 模擬實際安裝；排程前在每台跑 `--check`，並人為佔住 dpkg 鎖確認會 BLOCKED。2026-12-06 依此改寫並改排 2026-12-07 05:00–07:45，四台 `--check` 皆 READY。
+- 2026-12-07 起 Ada 四主機（athena、cthulhu、valkyrie、mazu）改用 NVIDIA repo `nvidia-open=620.70.10-1ubuntu1` DKMS open module，不再用 Canonical 預編 `linux-modules-nvidia-*`；`/etc/apt/preferences.d/cuda-toolkit-only` 已移除（備份在各機 `/var/lib/nvidia620-upgrade/`）。新 kernel 要等 DKMS 編完才能重開（`dkms status` 核對）；Secure Boot 主機需登錄 MOK 或關閉（四台目前皆 disabled）。05:00 第一輪即過守門，重開後 loaded 620.70.10、`cudaDriverGetVersion` 13050、`sm_89` static／shared smoke 皆過。安裝後重開前 `nvidia-smi` 必然 `Driver/library version mismatch`，屬預期。四台同時重開時 hub（mazu）先下線，其他機重開前的第二次 `hapi-reboot-resume snapshot` 會 hub unreachable 而略過（沿用 05:00 的 snapshot）；要完整 snapshot 就讓 hub 主機最後重開。
