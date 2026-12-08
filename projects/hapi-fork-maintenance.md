@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: Audited patch replays, exact-head reviews, release gates, and live rollout checks.
 created: 2026-08-18
-updated: 2026-12-08
+updated: 2026-12-09
 tags: [hapi, fork, upstream, release, permissions, rehearsal]
 ---
 
@@ -33,6 +33,7 @@ tags: [hapi, fork, upstream, release, permissions, rehearsal]
 - 使用者要求先在 fork 審查上游補修時，每個上游 PR 指定一位推送者。用該上游 PR 的實際 base SHA 建 fork 比對分支，候選 commit 推到該 PR 專用的審查分支，開 fork-only PR。對該 head 取得可用 provider 的明確通過結果並驗證功能 CI，再核對上游既有 head，把同一候選 SHA fast-forward 到原分支。保留 fork main 的維護版歷史。 [同 SHA 審查收據](https://github.com/swear01/hapi/pull/42#pullrequestreview-6104088227) · [上游提交](https://github.com/tiann/hapi/pull/2099/commits/40e9a75819369a006c1c9f2b40e1a6bc581190f0)
 - Fork review PR 的 base 要用指向 upstream main 的 `review-base/upstream-main`（每次用前先更新到最新 upstream main）。用過時的 fork main 當 base，曾讓 115 行的 PR 顯示 +8822、234 個檔案，review 也跟著審錯範圍。
 - 上游 PR 的 bot review（`github-actions[bot]`）靠排程跑，#2821 開出後約 5.5 小時才出現，期間 `Codex PR Review` 的 run 都是 `startup_failure`。要早點拿到同 SHA 的審查，就開 fork 鏡像 PR；Swear Review 約 15 分鐘回來。`/swear-review incremental` 曾排了 job 卻始終不貼摘要（check 仍是綠的），這時改觸發完整審查，以摘要留言裡的 `Commit:` 為準。
+- 上游 bot 等不到審查時，先查兩件事再等：PR 是否和 main 衝突（衝突時 CI 和 bot 都不跑，merge `upstream/main` 即可），以及 PR 是否有 `codex-review:error` 標籤（某次審查失敗後貼上，排程掃描之後一律跳過，換新 head 也不會清掉）。fork 貢獻者沒有權限移除標籤或手動觸發 workflow，只能在 PR 留言請維護者移除標籤，或用 `pr_number` 跑 `Codex PR Review`。2026-12-08 [#2644](https://github.com/tiann/hapi/pull/2644) 因此空等兩輪共 80 分鐘。查法：`gh pr view <n> -R tiann/hapi --json mergeable,labels`；規則在上游 `.github/scripts/pr-review.cjs` 的 `skipReason`。fork 鏡像審查通過不代表上游 bot 通過，上游 bot 以它自己在最新 head 上的結論為準。
 - 多個 PR 同時在等時，Swear Review 曾排隊超過 1 小時。在 swear01/hapi 的 fork PR 留言 `@codex review`，約 20 秒就開始，審完沒意見會按 👍，有意見會留 inline 評論，同時也會跑 security review。使用者同意後，兩個並行，誰先在最新 head 上通過就算數。只有 P0/P1 擋，P2 寫進 Not covered。
 - Codex 寫的上游 PR 超過 300 行，又每輪 review 都冒出新的邊界狀況時，不要再修，改從 upstream/main 重寫最小版，上限約 500 行，超過就拆。2026-11-29 用這個方法重寫了 17 個 PR，行數大多少了 80–98%，例如 #2635 從 +2342 縮到 +47、#2623 從 +4444 拆成 5 個各約 300 行的 PR，review 都在一兩輪內通過。功能 PR 保留使用者看得到的行為。iOS、Android 版的 PR 要等對應的 Web 或 Hub 版重寫好，再照它的設計做。
 - 同時開約 9 個 Claude 重寫 session，幾個小時內就用完 5 小時額度，所有 session 一起停下來。並行數量控制在 6–7 個以內，等 review 時就把做完的 session 關掉；要收尾時改成一個 session 接手所有 PR 的等待和推送。peer session 執行 `gh pr create -R tiann/hapi` 曾被 auto-mode 判成 Sensitive Information Leakage 擋下，由父 session 檢查描述後代開成功。
