@@ -2,7 +2,7 @@
 title: AIG 暖跑配置峰值要追蹤工作區成長的瞬間
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-07
+updated: 2026-12-08
 tags: [AIG, CUDA, VRAM, Nsight]
 ---
 
@@ -19,3 +19,7 @@ GPU rewrite 的 compact claim 要把 own/prot 容量和候選資格分開。無�
 在 `0abcda0` 的 6s299b685-comb，常駐非 sparse refactor 成長 `CandidateEvaluator::results_` 時會讓兩份候選表並存。把 refactor 與 resub 的候選工作區統一改為 `reserve_released`，12 輪交錯的 RTX 4090 峰值從 5470–6686 MiB 收斂到 5470–5472 MiB。故障注入可攔截特定大小的 `cudaMalloc`，先回傳 OOM 再讓重試失敗，並比對兩次 `write` 的已發布 AIG 是否逐位元相同。已發布圖的儲存和候選工作區分開，只有工作區可先退休。
 
 三張 MtM 圖的 `rewrite -z` match 實數約為 AND 的 59–66%，正增益首輪約 2%。即使較早的 pass 已把實體 match 表擴大，`0abcda0` 仍會在每次評估把邏輯容量重設為 AND/4，因而重跑整個 kernel。診斷時一起記錄實數、傳入 kernel 的容量和已配置 bytes。修正沿用已配置的 slots，零增益從 2/3 起配，保留溢位時的實數重評。一般 match 把 gain 與 cut slot 存在同一個 word，可從 20 減到 16 bytes，帶特殊標記的 factoring match 則用固定 gain。重測時看 NVML 樣本上緣和中位數。量測與故障腳本在 `~/aig-round4/speed-mem/`。
+
+想把「大圖才釋放」的緩衝規則改成每張圖都適用時，先逐項分開量。把每個大小判斷換成環境變數可調的門檻，一個執行檔就能逐項測兩個方向（全走大圖路徑、全走小圖路徑），再測組合。AIG #102 在 RTX 4090 的結果：共用候選區做提交暫存、cut 表先放再配、rewrite 的 compact claim 與不保留 ALAP 緩衝可以全圖適用，中圖峰值少 118–694 MiB、每個 rewrite 步驟多 1.3–3.4 ms；每次提交後放掉候選與勝者緩衝則讓 0.5M–4M AND 的圖慢 7–17%，不放又讓 15M AND 的圖多 0.5–0.8 GiB，兩個方向都要付代價。`cudaDeviceSetLimit(cudaLimitStackSize)` 即使設回相同的值也要約 8 ms，下一次 launch 還會再長一次；與其事後還原上限，不如把最大的 kernel frame 縮到其他 kernel 已保留的大小以下（`cuobjdump --dump-resource-usage` 列 frame）。放掉 270 MiB 的 refactor 工作區後，下一個 rewrite 步驟會慢 1–5 ms，單看 refactor 步驟會低估成本。netcard、leon3_opt 的 balance 步驟本身在 20–45 ms 間跳動，整鏈中位數要 12 對以上才分得出 3% 的差異，判斷時看逐步時間。 [AIG #102](https://github.com/swear01/AIG/pull/102)
+
+改掉大小門檻後，原本只有大圖會走的路徑會遇到退化輸入。#102 把 balance 的預取上傳改成全圖適用時，沒有 AND 的圖因為沒有 parent 可連結，裝置陣列從未寫入，輸出被寫成常數 0；零 AND 的圖要走一般上傳。這類變更要補零 AND 與極小圖的測試。
