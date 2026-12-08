@@ -2,7 +2,7 @@
 title: "原生協定有方法不等於 HAPI 已接通"
 scope: tools/hapi
 status: active
-updated: 2026-12-03
+updated: 2026-12-08
 evidence_digest: ab18c800cf25225331da4e6c2078f7529fe14ceda0d7e427acd6f494823f130e
 ---
 
@@ -26,6 +26,7 @@ evidence_digest: ab18c800cf25225331da4e6c2078f7529fe14ceda0d7e427acd6f494823f130
 
 - `agent acp`、`grok --cwd <dir> agent stdio` 都回 ACP `initialize` protocolVersion 1。
 - HAPI 的 `--cursor-add-dir` 和 `--cursor-worktree` 會轉成 `agent --add-dir <dir> acp` 和 `agent --worktree <name> acp`。兩組 argv 都在握手前以 exit 2 結束，CLI 回報 ACP 不支援該旗標。
+- 2026-12-08 以官方 unified `2.0.15`（`f5c6f2a85b5a`，macOS arm64，隔離 `HOME`）重測，這兩組 argv 仍是 exit 2；`--auto-review`、`--model` 可握手。官方 `install.sh` 會把 `~/.local/bin/agent` 改指向 unified，而 HAPI 的 Cursor flavor 就是執行 `agent`，所以相容前只在 Cursor channel 內更新（`agent update`，不加 `--channel grok`）。
 - `grok --cwd <dir> agent --model grok-4.5 --reasoning-effort low stdio` 可握手，但 CLI 警告 `--reasoning-effort` 對背景服務無效。要確認有效值，需在登入後讀回 ACP session 設定。既有 session 恢復與權限流程也待端到端驗證。
 
 [官方遷移指南](https://docs.grok.com/build/whats-new) · [官方 unified feed](https://x.ai/cli/unified/latest) · [HAPI Cursor argv](https://github.com/tiann/hapi/blob/v0.37.1/cli/src/cursor/utils/cursorAcpBackend.ts#L31-L62) · [HAPI Grok argv](https://github.com/tiann/hapi/blob/v0.37.1/cli/src/grok/utils/grokBackend.ts#L21-L37)
