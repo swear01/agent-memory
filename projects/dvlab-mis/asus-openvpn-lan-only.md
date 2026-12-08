@@ -2,7 +2,7 @@
 title: DVLab ASUS OpenVPN on a LAN-only uplink
 scope: projects/dvlab-mis
 status: active
-updated: 2026-12-08
+updated: 2026-12-09
 ---
 
 The TUF-AX6000 is in ASUS router mode with DHCP disabled, a LAN uplink and disconnected WAN. The OpenVPN server supports TCP, even though the device acts as the Wi-Fi AP. Set a LAN default route via the perimeter firewall for return traffic. A public TCP 443 virtual server on the Zyxel can map to ASUS TCP 1194; the WAN-to-LAN policy matches the translated internal port. Leave existing IKEv2 UDP services alone.
@@ -25,4 +25,6 @@ The stock generator filtered OpenVPN lifecycle hooks from the generated server c
 - appGet masks the OpenVPN passwords in `vpn_serverx_clientlist`. Resubmitting the list requires every password. To change a password, send `action_mode=apply`, `vpn_server_unit=1`, `vpn_serverx_clientlist=<user>pass`, `rc_service=restart_chpass;`. Verified 2026-12-08: this alone works, needs no OpenVPN restart, and does not disconnect connected users.
 - The ASUS web token is bound to the User-Agent. Use the same UA for login and later requests. The 388 GUI is `/VPN/vpns.html` plus `/VPN/vpns_openvpn.js`.
 - Since 2026-12-08, `DVLAB.ovpn` embeds the `dvlab-pilot` credentials in `<auth-user-pass>` (vault item `DVLAB OpenVPN dvlab-pilot`) and drops `auth-nocache`. The pre-change copy is in `archive/2026-12-08-before-embedded-auth-b38e0f67/`. Publishing needs `su_mazu` (swear02, sudo).
-- On 2026-12-08, the tunnel came up but the LAN (and even ASUS tun 10.208.53.1) was unreachable. The non-persistent FORWARD/SNAT rules had evidently been lost. They need re-adding or a durable fix.
+- LAN forwarding (2026-12-09). Testing from a mazu container: the pushed `192.168.1.0/24` route captures the tunnel's own packets to 192.168.1.10. Add `ip route add 192.168.1.10/32 via <container default gw>` first, or the LAN wrongly looks unreachable. That artifact caused the false "LAN broken" report on 12-08.
+- After `service restart_firewall`, stock 388 builds `FORWARD -j OVPNSF` / `OVPNSF -i|-o tun21 ACCEPT` itself. Earlier the FORWARD chain was minimal and missing these. The only non-stock rule needed is `POSTROUTING -s 10.208.53.0/24 -d 192.168.1.0/24 -o br0 -j SNAT --to 192.168.1.10`, because Zyxel, not ASUS, is the LAN gateway.
+- Stock 388 does not run `/jffs/scripts`. The only boot-time nvram hooks are `script_usbmount`, `script_usbumount` and `script_usbhotplug`, and they fire only when USB storage is mounted. Since 2026-12-09, idempotent `/jffs/dvlab-vpnfw.sh` holds the FORWARD+SNAT rules. `script_usbmount` runs it and adds a `cru` job (`dvlabvpnfw`) that re-runs it every minute. This survives a reboot **only if a USB storage stick is plugged into the ASUS**. The pre-change iptables dump is `/jffs/.dvlab-iptables-before-20261209.txt`. ASUS SSH is enabled via applyapp `sshd_enable=2` (LAN only) + `restart_sshd;` and is now back to `0`. Paramiko is available on mazu for password SSH (no sshpass).
