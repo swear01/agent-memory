@@ -6,7 +6,7 @@ tool: pi
 status: active
 confidence: high
 created: 2026-09-11
-updated: 2026-09-12
+updated: 2026-12-09
 tags: [pi, deepseek, gateway, model-filter, fleet, swop]
 ---
 
@@ -31,8 +31,10 @@ tags: [pi, deepseek, gateway, model-filter, fleet, swop]
 - Pi 會以 `Model "..." is blocked by strict-model-allowlist` 拒絕新啟動時明確指定的舊 ID。已啟動的 session 持有 model 物件，續跑前不用換。重新 resume 如果無法 resolve 舊 ID，可能選用 `currentModel`、預設或第一個可用模型。
 - 讀回備份的 mtime、`enabledModels` 與 filter rules，再決定是否還原。當時 `~/.config/deepseek-gateway/backup-<timestamp>-pre-deepseek-rename/` 的部分 `agent__*.json` 雖然名稱寫 pre-rename，實際已含被砍成兩筆的 allowlist。Mac 上確認有效的副本是 Pi 原檔旁的 `.backup-deepseek-rename-20260911-113603`，還原時仍須逐機核對。
 
-## Windows swop 待驗
+## Windows swop 已驗（2026-12-09）
 
-使用者要求保留待辦。重試前先查 runner／SSH 可達性，並對照當下 gateway 與 upstream 設定。Pi 位於 Windows 使用者 home，gateway 由 SYSTEM Scheduled Task `DeepSeek Gateway (SWOP)` 管理，設定在 `<program-data>/DeepSeekGateway`。若 runner 仍未註冊，須在 Windows 本機核對 registry，並測兩個 gateway model 的實際請求，不宜以 hub 讀取失敗推斷設定。
+`GET /api/machines/:id/pi-models` 讀回 swop 有兩個新 DeepSeek ID 和 Codex、Meta 模型；另外各開一個 HAPI Pi session 指定 `opencode-go/deepseek-flash`、`opencode-go/deepseek-pro`，兩個都有回覆。gateway 仍由 SYSTEM Scheduled Task `DeepSeek Gateway (SWOP)` 管理，設定在 `<program-data>/DeepSeekGateway`。
+
+swop 離線時錯過的 model ID 改名不會自己補上：2026-09-28 的 `meta/muse-spark-1.2-contributor` → `1.3` 到這天才補，要改 `settings.json` 的 `enabledModels`、`model-filter.json`、`extensions/strict-model-allowlist.ts` 三處。swop 的 picker 沒有 `valkyrie-ninfer/qwen3.8-27b`，雖然三處設定都有它；原因未查。
 
 部署明細、當時的 Windows 步驟、備份與驗證可由 `git show 54da0f0adfdb3dacb3bca59a729b12975d44ec9b:tools/pi/deepseek-model-id-migration.md` 追溯。設定來源修正見 transfer_MAC PR #46、#47。

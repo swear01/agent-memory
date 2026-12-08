@@ -5,7 +5,7 @@ machine: swop
 status: active
 confidence: high
 created: 2026-09-04
-updated: 2026-11-28
+updated: 2026-12-09
 tags:
   - windows
   - path
@@ -31,6 +31,16 @@ generated_by: openai-codex/gpt-5.6-sol
 - PowerShell 5.1 native stderr redirect 搭 `$ErrorActionPreference = 'Stop'` 會把 provider 訊息當 NativeCommandError，Gateway 可在第一次失敗輸出就退出。DPAPI/secret 前置驗證保留 Stop，僅 native invocation 改 Continue 並保留 `exit $LASTEXITCODE`。需送實際請求後查同一 listener PID，startup health 成功不足。
 - 運行中的 HAPI exe 被鎖不能直接 Copy-Item 覆蓋；NTFS 可重新命名已核准舊檔，再放同名新檔。換 runner 前依 runbook 保留已知 backup、查 active session/PID，透過原 `HAPI Runner (SWOP)` Scheduled Task 恢復，確認 machine identity、Hub heartbeat 和實際 Agent canary。SSH 或 HAPI 可見性分別驗；不同 NAT 網段的歷史 LAN IP 不可直接當當前路由。
 - GitHub fetch 卡住時，若 LAN SSH 可達，來源可製作以對方 commit 為 prerequisite 的增量 bundle。兩端驗 bundle，目標 source clean 才 fetch/fast-forward，再 skillshare sync。不終止別人的 pull。SSH PowerShell 讀 junction 失敗時，以同機真實 HAPI Runner principal 的 list-directory RPC 核對；source 可讀或 SSH 單獨失敗不證明技能是否於 Runner 看得到。
+
+## 久未開機後的補同步（2026-12-09）
+
+swop 常關機，fleet 的批次作業會跳過它。開機後別只看 HAPI 版本，逐項讀 live 狀態再補：HAPI Runner、`agent-memory`、Skillshare source、`Documents\transfer_MAC`、agy、QMD 索引、Pi 的 model ID、Codex 登入政策。這次同時落後的有 HAPI 兩個版本、記憶 206 個 commit、shared-skills 19 個 commit，Pi 的 Meta model ID 還停在 2026-09-28 那次漏掉的舊值。
+
+- **QMD 索引會整個不見。** 索引放在 `%LOCALAPPDATA%\Temp`，久未開機後 `index.yml` 只剩 `collections: {}`、0 份文件，lexical search 直接沒結果。先看 `qmd status` 的文件數；歸零就把 `memory` collection（`path: C:/Users/<user>/agent-memory`、`pattern: "**/*.md"`）寫回 `index.yml`，跑 `qmd update` 和 `qmd embed -c memory`（837 份、GPU 約 1 分鐘），再用 `qmd search` 讀回。
+- **Skillshare source 不在 `main`。** 本機 `main` 與 `origin/main` 分歧（各幾百個 commit），source 停在本機分支。確認 `git rev-list --count origin/main..HEAD` 為 0、工作樹乾淨後，用 `git merge --ff-only origin/main` 再 `skillshare sync`。
+- **transfer_MAC 在這台 fetch 不了。** Remote 是 HTTPS，SSH session 和 HAPI 桌面 session 都回 `Unable to persist credentials with the 'wincredman' credential store`；這台的 GitHub SSH key 也沒有該 repo 權限（`Permission denied (publickey)`）。照上面的增量 bundle 做法：Mac `git bundle create x.bundle <swop-HEAD>..origin/main`，scp 過去，`git bundle verify`、`git fetch x.bundle refs/remotes/origin/main:refs/remotes/origin/main`、`git merge --ff-only origin/main`。`.skillshare/skills` submodule 指標差異不影響 fast-forward。
+- **HAPI 升級在沒有 child session 時可以一次做完。** 核對 SHA-256、把舊 exe 改名、放入新 exe、`Stop-ScheduledTask`、只停 cmdline 是 `runner start-sync` 且沒有 `--started-by` 的 PID、`Start-ScheduledTask`，等 `runner.state.json` 的版本與 PID 對上。之後才刪舊 exe 與 `.hapi\runtime\<舊版>`。
+- PowerShell 腳本裡別把輔助函式取名 `H`，那是 `Get-History` 的別名，每次呼叫都會噴 binding 錯誤。
 
 ## Git fetch／Skillshare pull 卡住
 
