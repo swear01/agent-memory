@@ -19,3 +19,10 @@ tags: [vpn, ikev2, windows, powershell, certificate, eap, psk, archive, dvlab-mi
 - **RasClient 20226／828，五分鐘附近斷線。** 啟用管理員後用 `Get-NetIPsecQuickModeSA` 讀新連線的實際 `IdleDurationSeconds`，分開看 profile、ActiveStore、PersistentStore 和事件時間。舊 EAP 實測把全局與 RRAS 值設為 3600，重連及重啟 RasMan／IKEEXT 後 SA 仍 300；Windows 11 Home 的 `netsh ras set ikev2connection idletimeout=60` 亦回參數錯誤。仍無重新開機與長閒置對照，不能把這些操作當成功修法。
 
 [原始紀錄](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/projects/dvlab-mis/ikev2-vpn-dual-mode-and-windows-client.md)
+
+## 防火牆唯讀登入與 VPN 出口（2026-12-08）
+
+- 登入帳號 `admin`，密碼在私有網管文件 `353 network setup manual(private)` 的 `[firewall]` 區塊。vault 的 `http://192.168.1.1` 不是防火牆帳密（帳號欄是瀏覽器誤存的「繁體中文」），不要用它。從 Mac 用 `ssh -tt -o ProxyJump=zeus admin@192.168.1.1` 加 expect 可行，密碼只放 env。
+- 可用的唯讀指令還有 `show interface-group SYSTEM_DEFAULT_WAN_TRUNK`、`show policy-route`、`show ip route`、`show interface all`、`show system default-snat`；`show trunk` 會 parse error。
+- `.145` 同時是 `wan2` 本身的介面 IP 和 mazu 1:1 NAT 的位址。所以「出口是 .145」只代表走了 wan2，不代表套到 mazu 的 NAT。
+- 預設 trunk 是 LLF（wan1 加 wan2），而且只有一條 policy route：L2TP 位址池 → trunk。IKEv2 位址池（50.x、53.x）沒有 policy route，所以 VPN 出口會在 .141 和 .145 之間浮動。
