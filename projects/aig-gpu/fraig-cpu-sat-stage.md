@@ -1,16 +1,32 @@
 ---
-title: AIG GPU fraig 的 CPU SAT 階段在 EPFL MtM 大圖不可行
+title: AIG GPU fraig 的 CPU SAT 階段：GPU 先反駁，剩下才交給 SAT
 scope: projects/aig-gpu
 status: active
 updated: 2026-12-09
-tags: [AIG, fraig, SAT, citten, CaDiCaL]
+tags: [AIG, fraig, SAT, citten, CaDiCaL, justification]
 ---
 
-要替 GPU `fraig` 加「剩下的對交給 CPU SAT」前，先數 window proof 之後還開著的對數：sixteen、twenty、twentythree 有 4.5–6.8M 對，不是幾百對。`-W 4096`（262k 組 pattern）後 twenty 仍有 5.0M。這些幾乎全是假候選：twenty 上 3.3M 次 SAT 全部 SAT、0 個新證明，每個反例只分開約一個其他候選。每波之後對 15M 節點整圖重模擬佔 62 s（GPU 部分 0.76 s）。oski15a08b00s-comb 的 cone 深約 550 層，8.4k 次呼叫要 10 s。中型圖則有效，能接近 ABC `&fraig -x` 品質：6s163 690,846 → 678,565（ABC 677,853）。
+要替 GPU `fraig` 加「剩下的對交給 CPU SAT」前，先數 window proof 之後還開著的對數。sixteen、twenty、twentythree 有 4.5–6.8M 對，幾乎全是假候選。twenty 上有 5.1M 對是在跟常數比，多數在 level 8 以下，是 PI 組成的寬 AND，random 和 `-W 4096` 都分不開。
 
-做法上的教訓：
-- 編碼時把已證明的節點代換成代表點，再按 (level, ID) 分波求解。6s163 的 UNSAT 從 5.2k 升到 12.9k，時間從 6.2 s 降到 0.6 s。
-- 每對新建一個 CaDiCaL `Solver` 太重（b19 每次約 350 µs，大半花在建構和加子句；3.1.0 又比 2.1.3 慢）。改用 CaDiCaL 3.1.0 內附的 `citten`（每個 thread 一個，`citten_clear` 重用），快 3–4 倍。它只有 ticks limit，conflict limit 要自己補 patch。
-- 在 CMake 啟用 C 語言時，C 編譯器會被選成 clang，導致 libstdc++ 連結失敗。要把 gcc-16 一起指定。
+有效的做法（第二輪，2026-12-09）：
+- **GPU justification 做到 PI，取代 SAT 反駁**：從兩根往下要求「不相等」。AND=1 時兩個 fanin 都要 1；AND=0 時選一個 fanin 為 0，優先選在第 k 組模擬 pattern 下為 0 的那個（第 k 次 attempt 用第 k 組）。依 node ID 由高往低處理，每個 thread 用 hash 加 max-heap，上限 512 個節點。只要沒有衝突，被要求的那些 PI 值本身就是反例。
+  - twenty：6.16M 個開著的對，GPU 處理完只剩約 100 對進 SAT，fraig 總時間是純 GPU 的 1.7 倍。
+- **每輪存的 window 反例從 2,048 組加到 16,384 組**，並以「還開著的對數」為上限。netcard 的 SAT 呼叫從 46k 降到幾百。
+- **SAT 用 dataflow 排程**：一條依 (level, ID) 排序的佇列，不設 wave barrier；編碼時不等還沒做完的較低 job，因為 UNSAT 一定是證明，SAT 一定是真反例。撞到 limit、而且編碼時跳過了未完成的 job，才放到第二輪重試。
+  - 用 level wave 或在編碼時等待，6s163 要 1.1 s；dataflow 只要 0.23 s。
+- **每次呼叫的工作量上限要把編碼算進去**：子句 literal 數和 citten ticks 都限制在 conflicts×1000。oski 有 770k 變數的 cone，每次要 2–4 s；加上限後 oski 從 9.6 s 降到 0.46 s，AND 數不變。
 
-在大圖找到 GPU 端的大量反駁方法（把 justification 一路做到 PI）之前，不要把這個 SAT 階段設成預設開啟。報告與數據：`~/aig-round4/fraig-sat/REPORT.md`；WIP 分支 `feat/fraig-sat` commit 5e5644a（未 push）。
+仍然不行的部分：
+- leon3_opt：`en ? d : q` 對 `q` 這類對，greedy justification 會衝突，結果約 22 倍於純 GPU。
+- oski：大 cone 的反駁也一樣，約 11 倍。
+- 試過但沒效的：
+  - run-ahead gate：SAT 次數從 33k 降到 8k，但時間翻倍，因為每次 refine 循環約 1.9 ms。
+  - 一層 implication lookahead。
+  - 把 justification pattern 拿去模擬。
+- 下一步要做的是 GPU 上能 backtrack 的反駁器，以及 1 ms 以內的 cone 限定 refine。
+
+舊教訓：
+- 每對新建一個 CaDiCaL `Solver` 太重。改用 CaDiCaL 3.1.0 內附的 `citten`，每個 thread 一個並重用；conflict limit 要自己補 patch。
+- 在 CMake 啟用 C 語言時，C 編譯器會被選成 clang，要把 gcc-16 一起指定。
+
+報告：`~/aig-round4/fraig-sat/REPORT.md`；WIP 分支 `feat/fraig-sat` commit 8fbd2ff（未 push，stage 預設關閉）。
