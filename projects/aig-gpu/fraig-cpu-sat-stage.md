@@ -29,4 +29,7 @@ tags: [AIG, fraig, SAT, citten, CaDiCaL, justification]
 - 每對新建一個 CaDiCaL `Solver` 太重。改用 CaDiCaL 3.1.0 內附的 `citten`，每個 thread 一個並重用；conflict limit 要自己補 patch。
 - 在 CMake 啟用 C 語言時，C 編譯器會被選成 clang，要把 gcc-16 一起指定。
 
-報告：`~/aig-round4/fraig-sat/REPORT.md`；WIP 分支 `feat/fraig-sat` commit 8fbd2ff（未 push，stage 預設關閉）。
+- justification 找到的反例目前只用來在本輪標記否證，沒有存成下一輪的 pattern。`--rounds 0` 時，每一輪都會重新否證同一批對。要讓多輪變便宜，要先把這些反例存下來。
+- 結果不隨執行緒數改變，只在沒有對撞到 conflict limit 時才成立。測試要驗執行緒數不影響結果，就要同時檢查 `sat_open == 0`。
+
+報告：`~/aig-round4/fraig-sat/REPORT.md`。SAT 預設開啟（`-C 1000`）的版本在 PR #113（2026-12-09，head 6e564a1）。
