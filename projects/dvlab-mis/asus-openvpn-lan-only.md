@@ -1,9 +1,24 @@
 ---
-title: DVLab ASUS OpenVPN on a LAN-only uplink
+title: DVLab ASUS OpenVPN on a LAN-only uplink (retired)
 scope: projects/dvlab-mis
-status: active
+status: retired
 updated: 2026-12-09
 ---
+
+## Retired 2026-12-09
+
+OpenVPN moved to zeus (192.168.1.201:1194, pool 10.208.54.0/24, full tunnel). The Zyxel `.141:443` forward and policy now point at zeus, and the published `DVLAB.ovpn` is the zeus profile. The old ASUS profile is archived as `archive/DVLAB-asus-20261209.ovpn` in the shared dvlab-vpn directory. The rest of this note is history.
+
+ASUS side, done over LAN SSH:
+- Set `VPNServer_enable=0` and `vpn_serverx_eas=` (previously `1` and `1,`), ran `nvram commit` and `service stop_vpnserver1`. Verified tun21 is gone, nothing listens on 1194, and no vpnserver process runs. The stock stop also emptied `OVPNSF`.
+- Removed the `cru dvlabvpnfw` job and set `script_usbmount=` back to its original empty value (committed). Deleted the running FORWARD tun21→br0 ACCEPT and the nat SNAT rule.
+- `/jffs/dvlab-vpnfw*.sh*` and `/jffs/.dvlab-*.txt` are kept as records only. Nothing calls them.
+- The pre-retire nvram, cru and iptables state is in `/jffs/.dvlab-pre-retire-20261209.txt`.
+- Wi-Fi radios, LAN IP, `sw_mode=1` and the web UI were unchanged afterwards. sshd is back at `0`.
+- Rollback: `nvram set VPNServer_enable=1 vpn_serverx_eas=1,`, commit, then `service start_vpnserver1`. Restore `script_usbmount` from the pre-retire file and run `/jffs/dvlab-vpnfw.sh`. The Zyxel forward would also have to point back at ASUS.
+- Lesson: a login.cgi attempt with empty credentials, for example when stdin was redirected away from the vault pipe, counts as a failed login. After two failures ASUS returns `error_status=10` and `captcha_on=1`, and scripted logins fail until a browser login with the captcha succeeds or the lock expires. Never send `</dev/null` to the credential pipe. Do not write credentials to temp files to reuse them; open a separate `vault run` per call.
+
+## History
 
 The TUF-AX6000 is in ASUS router mode with DHCP disabled, a LAN uplink and disconnected WAN. The OpenVPN server supports TCP, even though the device acts as the Wi-Fi AP. Set a LAN default route via the perimeter firewall for return traffic. A public TCP 443 virtual server on the Zyxel can map to ASUS TCP 1194; the WAN-to-LAN policy matches the translated internal port. Leave existing IKEv2 UDP services alone.
 
