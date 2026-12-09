@@ -22,3 +22,5 @@ updated: 2026-12-09
 
 - 2026-12-09 發布「DVLab 連線 MTK 的方法」<https://hackmd.io/@DVLAB/B1_fXIUgXx>（noteId `_JIp_iwHTKS14VvReWq_rw`）：MTK 只收 .141，依位置分三種做法（主機用共用出口位址、實驗室 Wi-Fi 用 OpenVPN、外部任一 VPN）。「MTK 的連線位址與帳號」一行仍是 TODO，待計畫負責人提供。
 - 同日更新「DVLab VPN 安裝指南」<https://hackmd.io/@DVLAB/B1g4qXw4zg>（noteId `M0dOKCF-QUyqdJBxf5nnCg`）的 OpenVPN 段：免帳密、全通道走 .141、內網可用、12-09 前的 `DVLAB.ovpn` 失效，並連到 MTK 文件；開頭提示改為三種 VPN 都是全通道。
+- 2026-12-09 L2TP 手動設定（伺服器、類型、PSK、帳密）改放 mazu 發布目錄 `<remote-home>/dvlab-vpn/DVLab-L2TP-manual.txt`（root:admin 664，一般成員可讀）。公開安裝指南的 L2TP 表格不再含 PSK／帳密，改寫「私訊網管索取，或登入實驗室主機 cat 該檔」；「網管」處留有 `<!-- TODO: 網管私訊連結 -->` 待補連結。開頭提示改為三種 VPN 對外 IP 都是 .141（2026-12-08 校外實測 L2TP 24/24、IKEv2 72/72、OpenVPN 20/20）。
+- HackMD 修訂歷史仍保有舊 PSK／密碼；使用者已知悉，決定不輪換 L2TP 帳密。
