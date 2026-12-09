@@ -17,3 +17,8 @@ updated: 2026-12-09
 - 已發布的 OpenVPN 設定檔 `DVLAB.ovpn` 有兩行 remote，順序固定：先 `140.112.171.141 443`，再 `192.168.1.201 1194`。原因是 Zyxel 不支援 NAT hairpin，從實驗室內網（含 Wi-Fi）連 .141:443 會被拒絕，用戶端會自動改連內網的 .201。
 - 未驗證：所有主機重開機後次要位址與 NAT 是否自動恢復只做過 unit 靜態檢查。
 - 代價：內網任何主機自行設成 .240–.249 就不受 IP/MAC binding 管制且出口為 .141。
+
+## 成員文件（HackMD，DVLAB 個人空間，guest 可讀、owner 可寫）
+
+- 2026-12-09 發布「DVLab 連線 MTK 的方法」<https://hackmd.io/@DVLAB/B1_fXIUgXx>（noteId `_JIp_iwHTKS14VvReWq_rw`）：MTK 只收 .141，依位置分三種做法（主機用共用出口位址、實驗室 Wi-Fi 用 OpenVPN、外部任一 VPN）。「MTK 的連線位址與帳號」一行仍是 TODO，待計畫負責人提供。
+- 同日更新「DVLab VPN 安裝指南」<https://hackmd.io/@DVLAB/B1g4qXw4zg>（noteId `M0dOKCF-QUyqdJBxf5nnCg`）的 OpenVPN 段：免帳密、全通道走 .141、內網可用、12-09 前的 `DVLAB.ovpn` 失效，並連到 MTK 文件；開頭提示改為三種 VPN 都是全通道。
