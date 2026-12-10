@@ -2,7 +2,7 @@
 title: Swear Review 的 OCR 規格背景與不完整結果處理
 scope: tools/review swear-review and Open Code Review
 status: backend fix merged and deployed; Spec2RTL integration canceled
-updated: 2026-12-01
+updated: 2026-12-11
 ---
 
 - Swear Review backend 使用 Alibaba Open Code Review（OCR）；本次查驗的版本為 `1.12.9`；2026-10-21 起 Oracle 部署為 `1.13.2`（升級與 rollback 見 `projects/swear-review/ocr-upgrade-fixture-capture.md`）。OCR 支援 `--background-file`，Swear 原本沒有傳入，不能因此推斷 OCR 本身沒有規格背景能力。
@@ -36,3 +36,6 @@ updated: 2026-12-01
 - 上游：alibaba/open-code-review#1827（minified 單行檔造成數 MB 的 tool 結果），由 #2144（literal 搜尋）與 #2258（regex 搜尋）修正，改成只回傳命中點前後最多 512 B。兩者最早出現在 **v1.14.11**（2026-12-10）；PR #1833 沒有合併。
 - Repo 端緩解：game_per_week PR #72（merge `1a72c28`）新增 `.opencodereview/rule.json`，排除 `compression-is-intelligence/tools/stars/**`；preview 的選入檔案從 138 降到 42。rule.json 只影響選檔，`code_search` 仍然 grep 整個 repo，所以審 `.py` 時還是可能撞到。完整修法是把 Oracle 的 OCR 升到 v1.14.11 以上。
 - 診斷方法：失敗清單從 `journalctl -u swear-review` 的 `coverage.failures` 讀取。workspace 會被清掉，事後拿不到 session。可以用 `git grep -n --max-count 101 -F <key> <sha> | head -100 | wc -c` 估計 `code_search` 回傳的大小。
+- 2026-12-11 Oracle 已升到 **v1.14.11**（`3e206f47`，npm 全域套件）。驗證：`healthz`／`readyz` 200、startup log `"ocr":"1.14.11"`；`swear-review-e2e` PR #1 的 job 2363（run 2295）selected 3／completed 3／failed 0。回歸：在 Oracle 隔離 checkout 重播 #68 的 `52c4cf3..8e38c9e`（無 `.opencodereview/rule.json`、concurrency 4、timeout 30、deepseek-flash），28 分鐘，selected 138／completed 138／failed 0，96 個 `tools/stars` 項目全完成，沒有 `context compression exceeded`。
+- 1.13.13→1.14.11 的相容性：manifest 與 retry_report schema、app 用到的 CLI flag 都沒變，app 的 `parseOcrOutput` 直接解析實際輸出成功。行為差異：C/C++、Rust 的測試與 benchmark 路徑改為預設排除；`.mts/.cts/.cu/.cuh/.hip/.dhall` 原生支援；新增 cuda_hip／ruby／sql／dhall 內建規則。
+- 尚未處理（2026-12-11）：swear-review repo 的 OCR 版本 pin 仍是 1.13.13（Dockerfile、schema、CI、docs、fixtures）；`src/review/ocr-rules.ts` 的 CUDA workaround 在 1.14.11 上多餘，`ocr rules check` 會出現兩份「CUDA and HIP Kernel Review Principles」，`tests/helpers/verify-cuda-rules.mjs` 的 `reviewable_count` 基準 1 也會變 5。
