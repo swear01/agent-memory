@@ -16,4 +16,4 @@ metadata:
 
 **Why:** Carbon 很快耗盡；使用者要每個 agent 有自己的預設，存在後端即可。
 
-**How to apply:** Settings → General → Agents 只有一個 model 欄位，只改「目前預設 agent」那格，其他 agent 要用 API：`PUT $HAPI_API_URL/api/hub-settings`，body `{"peerSpawnDefaults":{"models":{"<flavor>":"<id>"}}}`（只合併 models，空字串＝清除該 flavor）。JWT 用 `~/.hapi/settings.json` 的 cliApiToken 打 `POST /api/auth`。新 model 推出時這些釘死的 ID 會過時，查 `agy --output-format=json models`、`grok models`、`~/.codex/models_cache.json` 再更新。設定頁改成每個 agent 一列的 UI 尚未做。
+**How to apply:** Settings → General → Agents 只有一個 model 欄位，只改「目前預設 agent」那格，其他 agent 要用 API：`PUT $HAPI_API_URL/api/hub-settings`，body `{"peerSpawnDefaults":{"models":{"<flavor>":"<id>"}}}`（只合併 models，空字串＝清除該 flavor）。JWT 用 `~/.hapi/settings.json` 的 cliApiToken 打 `POST /api/auth`。新 model 推出時這些釘死的 ID 會過時，查 `agy --output-format=json models`、`grok models`、`~/.codex/models_cache.json` 再更新。設定頁只露出預設 agent 那格是 upstream bug：tiann/hapi#2871。
