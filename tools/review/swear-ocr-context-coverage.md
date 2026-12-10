@@ -28,3 +28,8 @@ updated: 2026-12-01
 - 真實無 LLM 的 `ocr review --preview` probe：DUT＋TB 起初 selected 1，加入 include 後 selected 2。這只證明選檔覆蓋，沒有模型準確率、RTL 正確性或合成結果的證據。
 - 官方來源：[Verilog 規則](https://github.com/alibaba/open-code-review/blob/v1.13.5/internal/config/rules/rule_docs/verilog.md)、[規則覆寫與選檔](https://github.com/alibaba/open-code-review/blob/v1.13.5/pages/src/content/docs/en/review-rules.md)、[背景文字限制](https://github.com/alibaba/open-code-review/blob/v1.13.5/cmd/opencodereview/background_file.go)。
 - 只改 `.gd`／`.md` 的 Godot PR（game_per_week #60，2026-12-01）也是整份 skipped；這類 PR 直接用 `/gemini review`。
+
+## 單行大型生成 JSON 撐爆 context（2026-12-11）
+
+- game_per_week PR #68 的 job 2345／2350 都是 `partial`，各有 18／24 個失敗項，全部都是 `compression-is-intelligence/tools/stars/*/N.json`，原因是 `stopped because context compression exceeded its threshold`，分類為 `unknown`。這些檔案是單行的生成資料，最大 160 KB。OCR 會選入 `.json`，但 `too_large` 只擋多行的大檔，這種單行檔擋不到。服務、gateway 與模型額度都正常。
+- 修法：在 repo 根加入 `.opencodereview/rule.json` 的 `{"exclude": ["**/tools/stars/**"]}`，或使用 CLI 的 `--exclude`，兩者會合併。本機 `ocr review --preview --from 52c4cf3 --to 8e38c9e` 驗證後，選入檔案從 138 降到 42。失敗清單要從 `journalctl -u swear-review` 的 `coverage.failures` 讀取；check run 只顯示 failed 數量。
