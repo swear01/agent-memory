@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: Audited patch replays, exact-head reviews, release gates, and live rollout checks.
 created: 2026-08-18
-updated: 2026-12-09
+updated: 2026-12-11
 tags: [hapi, fork, upstream, release, permissions, rehearsal]
 ---
 
@@ -38,6 +38,7 @@ tags: [hapi, fork, upstream, release, permissions, rehearsal]
 - 多個 PR 同時在等時，Swear Review 曾排隊超過 1 小時。在 swear01/hapi 的 fork PR 留言 `@codex review`，約 20 秒就開始，審完沒意見會按 👍，有意見會留 inline 評論，同時也會跑 security review。使用者同意後，兩個並行，誰先在最新 head 上通過就算數。只有 P0/P1 擋，P2 寫進 Not covered。
 - Codex 寫的上游 PR 超過 300 行，又每輪 review 都冒出新的邊界狀況時，不要再修，改從 upstream/main 重寫最小版，上限約 500 行，超過就拆。2026-11-29 用這個方法重寫了 17 個 PR，行數大多少了 80–98%，例如 #2635 從 +2342 縮到 +47、#2623 從 +4444 拆成 5 個各約 300 行的 PR，review 都在一兩輪內通過。功能 PR 保留使用者看得到的行為。iOS、Android 版的 PR 要等對應的 Web 或 Hub 版重寫好，再照它的設計做。
 - 同時開約 9 個 Claude 重寫 session，幾個小時內就用完 5 小時額度，所有 session 一起停下來。並行數量控制在 6–7 個以內，等 review 時就把做完的 session 關掉；要收尾時改成一個 session 接手所有 PR 的等待和推送。peer session 執行 `gh pr create -R tiann/hapi` 曾被 auto-mode 判成 Sensitive Information Leakage 擋下，由父 session 檢查描述後代開成功。
+- 查 bot 最新結論一定要翻頁：`gh api repos/tiann/hapi/pulls/<n>/reviews` 預設只回前 30 筆，review 輪數多的 PR（inline review 也各算一筆）會讀到舊結論。用 `--paginate | jq -s add` 取最後一筆有 body 的 review。2026-12-11 因此把 #2629 誤判為「最新 head 未審」、把 #2628 舊輪的 Major 當成最新的。
 - 分開讀同一 SHA 的 functional CI 和 bot verdict。需求、推送及核准各自對應要發的 head；沒有 verdict、timeout、模型通道 503、Codex server-info 不足或 `Review skipped: no items were selected` 都沒有 clean review 證據。沒有 rollup checks 時另查精確 SHA 的 Actions runs，fork 的 `action_required` 可能尚未建立 job。另一個 fork PR 的 clean verdict 只適用它自己的 head。大 diff 可能讓 Swear Review 或 Bugbot 逾時，依當前 review policy 取得可用 provider 的 exact-head verdict；對 finding 用 base/head diff 確認是新引入還是原本就有。
 - HAPI iOS CI 紅燈要核對失敗 step、測例與斷言，再比對同版測試和相關程式碼。`ComposerMentionPresentationTests.testProgrammaticPrefillAndSlashCommandKeepTheCaretAtTheEnd` 第 133 行是選取 slash command 後的 `isFirstResponder`，在兩個 PR 和上游 `09a61b3d` 都失敗過；較新 `main` 有通過。`TranscriptRefreshTests` 和 `TranscriptTypographyTests` 的五個案例也在上游祖先 `7c5ebbc7` 重現過。只有對上的案例可列為基線失敗，其他失敗的 step 仍須個別查。保留 GitHub 的紅燈狀態。 [焦點斷言基線](https://github.com/tiann/hapi/actions/runs/44251334925/job/134623052864) · [轉錄排版基線](https://github.com/tiann/hapi/actions/runs/46139078765/job/140962855144) · [PR 對照](https://github.com/tiann/hapi/actions/runs/46272531826/job/141377870570)
 - 2026-11-28 的例子是 [upstream #2168](https://github.com/tiann/hapi/pull/2168) 在 `d17463aa` functional CI 通過，但 [Codex review 高需求退出](https://github.com/tiann/hapi/actions/runs/45743777177/job/139654817108)。維護版 v0.36.7.1 帶了 [#2564](https://github.com/tiann/hapi/pull/2564) 的手動收合記憶，完整展開與收合修正仍 defer。四個 Chromium desktop/mobile cases 只證明該 #2168 head 的行為。下次重查 live review 與要發布的 tree。
