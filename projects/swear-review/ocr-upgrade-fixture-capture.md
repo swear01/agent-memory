@@ -30,6 +30,8 @@ source_refs:
   - 同時跑 2 個 review 時，CPU 有 97.5% 閒置。service cgroup 的 `memory.peak` 是 448 MB，每個 OCR 程序約 75 MB，systemd 的 MemoryMax 是 5 GB，所以 RAM 不是限制。
   - gateway（CLIProxyAPI）用 round-robin 搭配 1 小時的 session affinity，在 5 個 priority 0 的來源之間分流（opencode-1/2、command-code-1/2/3）；另有 3 個 priority -1 的備援來源（nvidia-nim、openrouter、amd-radeon），出錯的來源會冷卻 60 秒。12/8–12/10 共 10,102 個 200，沒有 429，各來源 1,500–2,500 次，所以 gateway 設定沒有改。
   - 設定備份在 `config.yaml.bak-pre-workers8-20261210T193952Z`，是在佇列清空後才重啟的，healthz/readyz 回 200。如果開始出現 429 或 review 變慢，就退回 4。
+  - **調到 8 之後撞上 systemd `TasksMax=64`（unit 第 21 行，repo 的 `deploy/swear-review.service` 也是 64）。** cgroup 的 pids 會把執行緒一起算進去，所以 node、OCR（Go）和 git 的執行緒加總很快就超過 64。`pids.events` 記到 max 84 次，job 2385–2388 失敗，錯誤是 `OCR output is not valid JSON: Unexpected end`；job 2395 失敗，錯誤是 `git: unable to create thread: Resource temporarily unavailable`。用 `sudo systemctl set-property swear-review.service TasksMax=512` 即時改成 512，不需要重啟，會寫入 `/etc/systemd/system.control/.../50-TasksMax.conf`。之後 7 個 job 同時跑，pids 是 77/512。
+- **重啟時被中斷的 job 不會自動恢復（app 的 bug，2026-12-10）。** `recoverStaleJobs` 會把 running 的 job 改回 queued，但不會清掉 `workspaces/job-N`，重跑時 `git clone` 會失敗，錯誤是 `destination path ... already exists`。重啟之後要對受影響的 PR 重新留 `/swear-review`。同一天 app 部署到 `adb63e2`（PR #25）；備份在 `dist.bak-pre-adb63e2-20261210T205938Z`，DB 在 `data/backup-pre-adb63e2-20261210T205938Z.db`。
   量測方法：job 執行中讀 `workspaces/job-N/ocr-home/.opencodereview/sessions/*/*.jsonl`，依 `filePath`／`taskType` 加總 `llm_response.duration_ms` 與 `usage`；gateway 延遲看 `~/.local/log/deepseek-gateway.log` 的 gin 行（35001 現為 `cli-proxy-api`，`/status` 回 404）。
 
 [合併來源](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/swear-review/ocr-large-pr-recovery.md)
