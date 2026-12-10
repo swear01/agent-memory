@@ -29,7 +29,10 @@ updated: 2026-12-01
 - 官方來源：[Verilog 規則](https://github.com/alibaba/open-code-review/blob/v1.13.5/internal/config/rules/rule_docs/verilog.md)、[規則覆寫與選檔](https://github.com/alibaba/open-code-review/blob/v1.13.5/pages/src/content/docs/en/review-rules.md)、[背景文字限制](https://github.com/alibaba/open-code-review/blob/v1.13.5/cmd/opencodereview/background_file.go)。
 - 只改 `.gd`／`.md` 的 Godot PR（game_per_week #60，2026-12-01）也是整份 skipped；這類 PR 直接用 `/gemini review`。
 
-## 單行大型生成 JSON 撐爆 context（2026-12-11）
+## code_search 回傳整行生成 JSON 撐爆 context（2026-12-11）
 
-- game_per_week PR #68 的 job 2345／2350 都是 `partial`，各有 18／24 個失敗項，全部都是 `compression-is-intelligence/tools/stars/*/N.json`，原因是 `stopped because context compression exceeded its threshold`，分類為 `unknown`。這些檔案是單行的生成資料，最大 160 KB。OCR 會選入 `.json`，但 `too_large` 只擋多行的大檔，這種單行檔擋不到。服務、gateway 與模型額度都正常。
-- 修法：在 repo 根加入 `.opencodereview/rule.json` 的 `{"exclude": ["**/tools/stars/**"]}`，或使用 CLI 的 `--exclude`，兩者會合併。本機 `ocr review --preview --from 52c4cf3 --to 8e38c9e` 驗證後，選入檔案從 138 降到 42。失敗清單要從 `journalctl -u swear-review` 的 `coverage.failures` 讀取；check run 只顯示 failed 數量。
+- game_per_week PR #68 的 job 2345／2350 都是 `partial`，失敗的項目全部是 `tools/stars/*/N.json`，原因是 `stopped because context compression exceeded its threshold`。失敗的檔案本身很小，有的只有 590 B，反而 163 KB 的那個審成功了。所以重點不在被審的檔案大小，而在審查過程中 tool 回傳的內容太大。
+- 機制（OCR 1.13.13）：`code_search` 只限制最多 100 個 match，每行的長度完全不截。這些 JSON 都是單行生成檔，搜尋 `decoder` 會回傳約 1.6 MB。結果加進對話後超過 `MAX_TOKENS 200000 × 0.8`，壓縮也降不下來，於是 `addNextMessage` 回 false，觸發 StopCompression。`file_read` 有每行 2 KB 與每次 256 KB 的上限，不是它造成的。
+- 上游：alibaba/open-code-review#1827（minified 單行檔造成數 MB 的 tool 結果），由 #2144（literal 搜尋）與 #2258（regex 搜尋）修正，改成只回傳命中點前後最多 512 B。兩者最早出現在 **v1.14.11**（2026-12-10）；PR #1833 沒有合併。
+- Repo 端緩解：game_per_week PR #72（merge `1a72c28`）新增 `.opencodereview/rule.json`，排除 `compression-is-intelligence/tools/stars/**`；preview 的選入檔案從 138 降到 42。rule.json 只影響選檔，`code_search` 仍然 grep 整個 repo，所以審 `.py` 時還是可能撞到。完整修法是把 Oracle 的 OCR 升到 v1.14.11 以上。
+- 診斷方法：失敗清單從 `journalctl -u swear-review` 的 `coverage.failures` 讀取。workspace 會被清掉，事後拿不到 session。可以用 `git grep -n --max-count 101 -F <key> <sha> | head -100 | wc -c` 估計 `code_search` 回傳的大小。
