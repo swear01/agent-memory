@@ -2,10 +2,10 @@
 title: DVLab monitoring dashboard deploy and PR review
 scope: projects/dvlab-mis
 status: active
-updated: 2026-11-30
+updated: 2026-12-11
 ---
 
-- Dashboard `DVLab-NTU/dvlab-dashboard` 合併後須部署並讀回。以 checkout owner 執行 `ssh su_zeus 'cd /opt/dvlab-dashboard && git pull --ff-only'`，核對 Zeus LAN/VPN URL `http://192.168.1.201/`。一般 SSH 帳號遇 dubious ownership 時，勿用全域 `safe.directory` 跳過，否則檔案可能留下錯 owner。靜態檔案立即生效，改 `config.env` 或 NGINX template 才處理服務設定。
+- Dashboard `DVLab-NTU/dvlab-dashboard` 合併後直接部署並讀回，不必再問使用者（2026-12-11 使用者授權）。以 checkout owner 執行 `ssh su_zeus 'cd /opt/dvlab-dashboard && git pull --ff-only'`，核對 Zeus LAN/VPN URL `http://192.168.1.201/`。一般 SSH 帳號遇 dubious ownership 時，勿用全域 `safe.directory` 跳過，否則檔案可能留下錯 owner。靜態檔案立即生效，改 `config.env` 或 NGINX template 才處理服務設定。
 - 查 repo 現行 review/CI。Codex `@codex review` 曾回傳 review commit 收據，須和最新 head 一致。先前 Gemini／Swear Review 未回應，當時無 CI。
 - 本機預覽由 production 取 `usage.json`、`detail.json`、`localusage.json`、`overview.json` 放進 gitignored `web/`，在該處 `python3 -m http.server`。
 - Storage 用 CSS subgrid 對齊每台第 N 顆磁碟，`grid-row: span 1+maxDisks`、`grid-template-rows: subgrid`，間距放 padding 以收合空 track。Per-owner bar 的 `min-width` 會讓多 owner 的 bar 溢出。Overview／Storage 共用 `web/common.js` 的 `nfsTiles()`。
@@ -13,5 +13,6 @@ updated: 2026-11-30
 - 收集帳號（zeus 的 swear02）SSH 不進 inari 與 utux（publickey denied），所以 macOS 專屬數值要走 Glances：在 agent 的 conf 加 `[amp_*]`（不設 regex、`command=` 單一指令），收集程式讀 `/api/4/amps` 的 `result`。2026-11-30 記憶體壓力即如此（PR #14）；改 conf 後 inari 的 LaunchDaemon 要帶 `-C` 重啟才生效。此 repo 的 `/swear-review` 兩次都無回應，直接用 `@codex review`，並等 `codex-review-state` 的 status 變 completed。
 - 記憶體口徑：整機 `mem_pct`/`mem_used` 是 Glances 的 total − available，已含 tmpfs `/tmp`（Shmem 不算 available）。每人／每程序原本加總 RSS，fork 出的 EDA worker 共用頁會重複計（2026-11-30 mazu swear01 顯示 115.8%，整機才 70.4%）；Glances 的 `shared` 欄抓不到 fork 共用頁。PR #18 改用 PSS：Linux agent 以 root 跑 `[amp_pss]`（`/opt/glances-venv/dvlab-pss.sh`，讀 `/proc/*/smaps_rollup`，refresh 30s，mazu 一次約 0.39s sys），收集程式優先用 PSS、缺 AMP 時退回 RSS。驗證：每人數值不超過整機。
 - Linux agent 用 `ssh su_zeus 'cat /opt/dvlab-dashboard/deploy-glances-agent.sh' | ssh su_<host> 'sudo bash'` 重裝；utux 用 `ssh utux`、inari 用 `ssh inari`（Mac 走 macOS 腳本，`launchctl kickstart -k system/tw.dvlab.glances`），兩者帳號皆 sudo NOPASSWD。部署腳本的 `pip install` 不會升級既有 venv，統一版本要 `sudo /opt/glances-venv/bin/pip install --upgrade 'glances[web]'` 再重啟；2026-11-30 七台統一為 4.5.9。
+- CPU 拓撲（PR #22）：收集程式經 SSH 讀 `thread_siblings_list` 產生 `topo`（每顆實體核心的邏輯核心），`phys` 取 Glances `/api/4/core`。inari、utux 因 SSH 不通沒有 `topo`，主機頁退回一格一核，但「N 核 · M 緒」仍正確。部署後讀回：`detail.json` 各台有 `phys`，SSH 可達的台有 `topo`。
 
 [原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/dvlab-mis/monitoring-dashboard-deploy-and-review.md)
