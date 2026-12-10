@@ -32,6 +32,7 @@ HAPI #2248 驗證的是 PR 分支與 agy 1.4.11。截至當時讀回仍 open，�
 
 - 原生 `agy mcp add/remove/list/enable/disable` 管理 stdio／HTTP。CLI 使用 `~/.gemini/config/mcp_config.json` 或 workspace 的 `.agents/mcp_config.json`。IDE 使用另一份 `~/.gemini/antigravity/mcp_config.json`。看到 `No MCP servers configured` 先查 CLI 的實際檔案。
 - HAPI v0.37.3.4（main 62ac5581a，2026-12-09 讀原始碼）的 ACP launcher 會注入 HAPI MCP bridge，但 `enabledTools` 只開 `change_title`、`session_job`、`skill_lookup`（`cli/src/agy/utils/systemPrompt.ts` 的 `AGY_SAFE_HAPI_MCP_TOOLS`）。peer 工具（`list_peers`／`ping_peer`／`inspect_peer`／`spawn_peer`）、`link_pr`、`display_*` 刻意排除，原因是 agy 預設模式會不經確認自動執行 ACP 提供的 MCP 工具。ACP 失敗退回 legacy stream-json 時完全沒有 MCP。其他 flavor（claude、codex、copilot、cursor、dsh、grok、kimi、opencode、pi）呼叫 bridge 時沒傳 `enabledTools`，拿到完整工具。agy 若要跨 session 協調，走 shell CLI，路徑見 [HAPI 0.35 指令差異](../hapi/peer-cli-0-35-command-changes.md)。遠端不能用 TUI 的 `/mcp`，須預先設定 server 與 agy allow rule。
+- 2026-12-10：agy#1450（ACP 提供的 MCP 不送 `session/request_permission`）在 agy 1.5.26（ACP `agentInfo` 1.5.27，Windows／swop）已無法重現，`reject_once` 會擋下執行；已在 issue 留言。上游 PR tiann/hapi#2858 改成依每次 `initialize` 回報的 ACP 版本決定：≥1.5.27 才加 peer 工具（不自動核准，走 permission mode），較舊／未知只給 3 個 self-session 工具，relaunch 版本變了會重建 bridge。HAPI Bot 已在 50c700a 通過，待 tiann 合併；合併前 HAPI 仍是上面那個 3 工具行為。
 - agy 的權限由原生 allow/deny `settings.json` 與 CLI mode 控制。沒有 allow rule 時可能自動拒絕；不能從其他 HAPI flavor 的 hook 行為推論 agy。
 - 2026-09 查核時，agy CLI 無 ACP 模式，但 Google 另有 registry `antigravity-acp` 與 `agy_acp_server.par`。該版本 HAPI 未接獨立 server，ACP early RC 觀察不能代替對現行 release 的查核。
 
