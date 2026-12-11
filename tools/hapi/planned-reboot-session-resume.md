@@ -3,7 +3,7 @@ title: 計畫性重開後自動續跑 HAPI session
 scope: tools/hapi
 status: active
 created: 2026-12-06
-updated: 2026-12-07
+updated: 2026-12-11
 tags: [hapi, reboot, resume, maintenance]
 ---
 
@@ -21,4 +21,5 @@ tags: [hapi, reboot, resume, maintenance]
 - 事後找「被重開打斷的 session」不要用 hub 的 `activeAt` 篩時間：它不是最後心跳，長時間活著的 session 會停在好幾天前（cthulhu 那個因此漏掉）。改看該機 `machineId`、`active:false` 且 `lifecycleState` 不是 `archived`，再用 `$HAPI_HOME/logs/` 裡關機當下還在寫的 session log 對照。
 - 部署要 root：檔案在 `/usr/local/sbin`，`swear01` 沒有 sudo，用 SSH alias `su_<host>`（`swear02`，免密碼 sudo）`sudo install`。
 - 各機 `/tmp` 是 tmpfs，重開就清空；session 留在 `/tmp` 的 trace、build 產物不會回來。
+- 主機重開後沒回來、要把 session 換到另一台繼續：見 [[tools/hapi/session-machine-migration]]。
 - 相關：[[machines/hapi-fleet/ubuntu-gpu-maintenance-plan]]、[[tools/hapi/peer-cli-0-35-command-changes]]。
