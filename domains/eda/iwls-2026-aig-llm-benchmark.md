@@ -2,7 +2,7 @@
 title: IWLS 2026 AIG benchmark for direct LLM circuit synthesis
 scope: domains/eda
 status: active
-updated: 2026-11-30
+updated: 2026-12-12
 ---
 
 # IWLS 2026 AIG：評估 LLM 直接設計電路
@@ -11,4 +11,5 @@ IWLS Programming Contest 的 2026 任務給完整多輸出 truth table，提交�
 
 - 快速驗證先選 `ex275`（公開最少 32 AND、7 層）或 `ex265`（37 AND、13 層）。這些是公開前緣上的解，最優性的證明另需精確合成。從 truth table 構造與從既有 AIG 改寫所需輸入不同，兩種實驗各自固定起點。可用 ABC 固定流程、高預算 `&deepsyn` 或 mockturtle 做對照，標明如何計入生成、搜尋和驗證時間。 [逐題 Pareto 表](https://github.com/alanminko/iwls2026-ls-contest/tree/main/results/pareto_tables)
 - 2026 在每個 VBS 深度 (L) 取隊伍深度 ≤ (L) 的最小 AND 數，以 `floor(100 × VBS_AND / team_AND)` 計分，無合格解得 0。先平均同題 VBS 計分點，再平均 100 題。若要比較歷史改進，凍結公開 VBS 並記錄新增的非支配點。 [官方評分程式](https://github.com/alanminko/iwls2026-ls-contest/blob/main/score_iwls2026.py)
+- Yosys `write_aiger` 產生的 binary AIG 可能在 ABC 讀回時合併同構 AND，造成 header 的 AND 數與官方成績不同。在 IWLS 2026 計分與選 seed 時以 `abc -q "read_aiger <aig>; print_stats"` 的 `and` 和 `lev` 為準；等價性仍用真值表的 `&cec -t`。以 Yosys 0.69+post 與 ABC 1.01 驗證過，這個差異足以改變同分 seed 的選擇。 [固定版本官方 scorer](https://github.com/alanminko/iwls2026-ls-contest/blob/91ad493f4b7732fcbf5384c24c18baef3e07a0c2/score_iwls2026.py)
 - 查隊伍方法優先用參賽簡報、原始碼或 AIG 註解中的實際命令。前三名都在參賽流程用 ABC。冠軍用 LLM 輔助構造部分電路，再做 ABC Pareto 搜尋。台大 ALCom 的成品也記有 `rewire`、`r2rs`、`dc2` 等命令。其餘九隊的公開成品都可找到 ABC 寫檔標記。該標記只證明檔案曾由 ABC 產出或匯出。路徑中的方法名稱只是線索。同一成品可能跨隊重用，因此不能據此確認由哪隊執行，或推斷完整流程與 LLM 的個別增益。主辦方使用 ABC 驗收也需獨立看待。 [冠軍簡報](https://github.com/alanminko/iwls2026-ls-contest/blob/main/presentations/IWLS_2026_Contest_Presentation_Team_NUP.pdf) · [各隊公開 AIG](https://github.com/alanminko/iwls2026-ls-contest/tree/main/submissions)
