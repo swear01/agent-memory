@@ -1,24 +1,33 @@
 ---
-title: GPU 卡死（Xid 119/154）時 process 連 root SIGKILL 都殺不掉，GeForce 只能重開機
+title: valkyrie GPU 重置失敗與 NVIDIA UVM 程序卡死
 scope: machines/hapi-fleet
 tags: [gpu, nvidia, xid, sudo, reboot, valkyrie]
 status: active
 created: 2026-11-12
-updated: 2026-11-13
+updated: 2026-12-11
 ---
+
+valkyrie 的 RTX 4090 若顯示 `GPU Recovery Action: Reset`，且 CUDA 程序同時卡在 `uvm_tracker_wait` 並有待處理的 SIGKILL，先停止派新 GPU 工作，由管理員保留故障日誌和程序堆疊。若官方單卡重置回 `Not Supported`，安排能看現場主控台、能切整機電源的維護時段。以新 boot ID、GPU `Recovery Action: None`、小型 CUDA 運算和 HAPI runner 狀態驗證復原。
 
 2026-11-11 valkyrie（RTX 4090）上一個 CULS 實驗程式（swear01 的 `g7`）觸發 `Xid 119`（GSP RPC timeout）接著 `Xid 154`（GPU Reset Required）。之後那個 process 卡在 `nvidia_uvm` 的 `uvm_tracker_wait` 自旋，CPU 100%、狀態 `R`，campaign 的 `gpu.lock` 被它佔住超過 30 小時。
 
 辨識：
 
-- `nvidia-smi --query-gpu=pstate --format=csv` 回 `[GPU requires reset]`。
+- 查 `nvidia-smi -q` 的 `GPU Recovery Action`。2026-12-11 即使需要重置，pstate 仍回 `P0`。
 - `/proc/<pid>/status` 的 `SigPnd` 顯示 SIGKILL 已送達但一直待處理；`sudo cat /proc/<pid>/stack` 停在 `uvm_*`。
-- `journalctl -k | grep -E 'Xid'` 有 119/154。注意：swear01 不在 `adm`/`systemd-journal` 群組，`journalctl -k` 只會顯示自己的訊息（有 "not seeing messages from other users and the system" 提示），`dmesg` 也被 `dmesg_restrict=1` 擋住，所以用一般權限查到「0 Xid」不代表真的沒有。要看 Xid 用 `ssh su_<host>` 跑 `journalctl -k`；一般權限下只能用 `nvidia-smi` 的 pstate（`[GPU requires reset]`）和 job 是否照常結束來判斷。
+- 本機核心日誌曾出現 Xid 119/154（2026-11-11）與 175/154（2026-12-11）。注意：swear01 不在 `adm`/`systemd-journal` 群組，`journalctl -k` 只會顯示自己的訊息（有 "not seeing messages from other users and the system" 提示），`dmesg` 也被 `dmesg_restrict=1` 擋住，所以用一般權限查到「0 Xid」不代表真的沒有。要看 Xid 用 `ssh su_<host>` 跑 `journalctl -k`；一般權限下可查 `nvidia-smi` 的 `GPU Recovery Action` 和 job 是否照常結束。
 
 處理：
 
 - 需要 root 時用 `ssh su_<host>`（見 [[machines/hapi-fleet/system-install-via-admin]]），不要因為 swear01 沒有 sudo 就停下來等使用者。
-- root `kill -KILL` 一樣殺不掉；`sudo nvidia-smi --gpu-reset -i 0` 在 GeForce 上回 `Not Supported`。唯一解法是重開機。
+- 在 valkyrie 這類 UVM 卡住的案例中，root SIGKILL 也無法讓程序退出。2026-12-11 經 SwairM5 的 `ssh su_valkyrie` 和 `sudo -n` 確認，驅動 620.70.10 的 `nvidia-smi --gpu-reset -i 0000:01:00.0` 與 `nvidia-smi -r bus -i 0000:01:00.0` 都回 `Not Supported`。
 - 重開前先看 `who` 和 `ps -eo user | sort | uniq -c`，有其他使用者的 process 就先問使用者。
-- 2026-11-12 15:57 在 valkyrie 下 `sudo systemctl reboot` 後，10 分鐘以上 ping 和 SSH 都沒有回應（同網段其他主機正常），多半是關機時卡在這個殺不掉的 process。fleet 沒有 IPMI/BMC 這類遠端電源控制，只能到現場按電源強制重開。下次可以先試 `sudo systemctl reboot --force --force`，跳過 unit 的停止流程。這次是現場人工斷電後 17:16 開機，GPU 回到 `P8`、本次開機 0 個 Xid、`gpu.lock` 沒有持有者、hapi runner 自動起來。
+- 2026-11-12 15:57 在 valkyrie 下 `sudo systemctl reboot` 後，10 分鐘以上 ping 和 SSH 都沒有回應（同網段其他主機正常）。同日 17:16 經現場人工斷電後開機，GPU 回到 `P8`、本次開機 0 個 Xid、`gpu.lock` 沒有持有者、HAPI runner 自動起來。
+- 2026-12-11 先完成同步寫回再執行一次 `systemctl reboot --force`，命令回 0 後逾 10 分鐘仍讀不到新 boot ID。重開命令被接受後，仍需靠新 boot ID 判定是否完成。
 - 使用者規則（2026-11-12）：自己的 job 卡住太久就主動處理，不要一直排隊等 lock。
+
+## 2026-12-11 後續交接
+
+- 這次在 AIG 實驗版 `rewrite` 跑 `oski` 時，核心先報 Xid 175（GPU memory subsystem timeout），接著是 Xid 154。AIG 卡在 `uvm_tracker_wait` 並持有 GPU 鎖。尚未定位到觸發錯誤的特定 kernel。新 kernel 先檢查裝置端迴圈的終止條件及 warp 同步，再以小圖跑 `memcheck`、`synccheck`，對照原版結果後逐步放大。 [NVIDIA R620 錯誤說明](https://docs.nvidia.com/deploy/gpu-operational-events/620/event-catalog.html)
+- ASUS PRIME Z790-A WIFI 的 4090 插槽實測為 `PwrCtrl-`、`HotPlug-`，ACPI 的 PEG1/PEGP 無 `_PR3`，也沒有板上 BMC/IPMI 介面。Linux 列出的 `flr bus` 是重置能力。PCIe `remove/rescan` 只改變核心的裝置辨識。Wake-on-LAN 已啟用 Magic Packet，仍需事先記下正確的網卡 MAC 並在維護時段驗證關機後能喚回。 [Linux PCIe 文件](https://docs.kernel.org/PCI/sysfs-pci.html)
+- 當時待現場確認電源狀態。重開前已記下 9 個在跑的 HAPI session，原 ID 和恢復監看都留在當次問答 session。主機回來後核對新 boot ID、GPU/CUDA、舊開機的故障與關機日誌，並逐一確認原 session 已在 runner 上線。
