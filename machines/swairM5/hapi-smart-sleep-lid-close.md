@@ -22,7 +22,8 @@ updated: 2026-12-11
 ## 闔蓋背光
 
 - `xyz.hapi.auto-virtual-display` 已在 SwairM5 啟用內建面板的硬體亮度控制。面板在線時，闔蓋先將亮度存入 HAPI 目錄的 `lid-backlight-restore`，再用 macOS DisplayServices 調到 0。開蓋後讀回確認恢復原值才刪除暫存檔，讓程序重啟後仍可恢復。虛擬螢幕切換有獨立的收斂檢查。
-- 排查時先比對 `auto-virtual-display.log` 的闔蓋、開蓋亮度紀錄。用 `betterdisplaycli get '-originalName=Color LCD' -appleBrightnessReport` 看 `Display / Nits Physical`。2026-12-11 在電池供電下實測兩次開闔蓋，闔蓋取樣皆為 0 nits，開蓋恢復原值，虛擬螢幕正常切換。當時面板的 `Display Power State` 仍顯示 3，因此要用亮度讀值判斷背光。整機長時間耗電未量測。
+- 排查時先比對 `auto-virtual-display.log` 的闔蓋、開蓋亮度紀錄。用 `betterdisplaycli get '-originalName=Color LCD' -appleBrightnessReport` 看 `Display / Nits Physical`。2026-12-11 在電池供電下實測兩次開闔蓋，闔蓋取樣皆為 0 nits，開蓋恢復原值，虛擬螢幕正常切換。當時面板的 `Display Power State` 仍顯示 3，因此要用亮度讀值判斷背光。
+- 同次闔蓋 A/B/A 短測用 `AppleSmartBattery` 的 `Voltage × InstantAmperage` 估算整機電池放電功率。背光為 0 時約 2.2 W，短暫調回當時保存的亮度（約 385 nits）時約 7.0 W，再調回 0 後約 2.1 W。電池遙測延遲刷新，要等新讀值再比對。約 4.8–4.9 W 是本次亮度與背景負載下的短測差值，長時續航未量測。
 - Mac 重建用的來源、還原文件與測試見 [transfer_MAC PR #120](https://github.com/swear01/transfer_MAC/pull/120)。
 
 ## 虛擬螢幕切換加固
