@@ -30,4 +30,12 @@ valkyrie 的 RTX 4090 若顯示 `GPU Recovery Action: Reset`，且 CUDA 程序�
 
 - 這次在 AIG 實驗版 `rewrite` 跑 `oski` 時，核心先報 Xid 175（GPU memory subsystem timeout），接著是 Xid 154。AIG 卡在 `uvm_tracker_wait` 並持有 GPU 鎖。尚未定位到觸發錯誤的特定 kernel。新 kernel 先檢查裝置端迴圈的終止條件及 warp 同步，再以小圖跑 `memcheck`、`synccheck`，對照原版結果後逐步放大。 [NVIDIA R620 錯誤說明](https://docs.nvidia.com/deploy/gpu-operational-events/620/event-catalog.html)
 - ASUS PRIME Z790-A WIFI 的 4090 插槽實測為 `PwrCtrl-`、`HotPlug-`，ACPI 的 PEG1/PEGP 無 `_PR3`，也沒有板上 BMC/IPMI 介面。Linux 列出的 `flr bus` 是重置能力。PCIe `remove/rescan` 只改變核心的裝置辨識。Wake-on-LAN 已啟用 Magic Packet，仍需事先記下正確的網卡 MAC 並在維護時段驗證關機後能喚回。 [Linux PCIe 文件](https://docs.kernel.org/PCI/sysfs-pci.html)
-- 當時待現場確認電源狀態。重開前已記下 9 個在跑的 HAPI session，原 ID 和恢復監看都留在當次問答 session。主機回來後核對新 boot ID、GPU/CUDA、舊開機的故障與關機日誌，並逐一確認原 session 已在 runner 上線。
+- 05:16 下達軟體重啟後，日誌停在關機流程。14:28 由使用者手動重開。已核對新 boot、GPU Recovery Action 為 None 及 HAPI runner 運作。關機、韌體或下一輪開機究竟卡在哪一步仍未知。
+
+## Valkyrie 核心日誌送往 Zeus
+
+- Valkyrie 失聯或重開卡住時，從 Zeus 讀 `ssh su_zeus 'sudo -n tail -n 100 /var/log/netconsole-valkyrie.log'`，再與 Valkyrie 的上一輪 journal 對照。Netconsole 需要來源網卡仍能送出 UDP，韌體 POST 和網卡停止後的訊息仍可能缺失。
+- Valkyrie 的 `netconsole-zeus.service` 等既有區網別名就緒再載入模組，`/etc/sysctl.d/90-netconsole-zeus.conf` 讓 INFO 級核心訊息也能送出。Zeus 的 `/etc/rsyslog.d/35-netconsole-valkyrie.conf` 在固定區網位址的 UDP 6666 收件，只寫入來自 Valkyrie 固定位址的訊息。獨立日誌由 `/etc/logrotate.d/netconsole-valkyrie` 每日輪替，保留 14 份。
+- 已用 Valkyrie 的 `/dev/kmsg` INFO 測試訊息驗證 Zeus 寫檔，開機啟用設定已確認。尚未實測重開後收件或故障關機最後一段的涵蓋範圍。若日後調整靜態目的端，已載入的模組不會因重跑 `modprobe` 就重讀參數。
+
+[Linux netconsole 文件](https://docs.kernel.org/networking/netconsole.html)
