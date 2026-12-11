@@ -26,6 +26,11 @@ updated: 2026-12-11
 - 同次闔蓋 A/B/A 短測用 `AppleSmartBattery` 的 `Voltage × InstantAmperage` 估算整機電池放電功率。背光為 0 時約 2.2 W，短暫調回當時保存的亮度（約 385 nits）時約 7.0 W，再調回 0 後約 2.1 W。電池遙測延遲刷新，要等新讀值再比對。約 4.8–4.9 W 是本次亮度與背景負載下的短測差值，長時續航未量測。
 - Mac 重建用的來源、還原文件與測試見 [transfer_MAC PR #120](https://github.com/swear01/transfer_MAC/pull/120)。
 
+## 闔蓋耗電分項
+
+- SwairM5（M5、macOS 27）已驗證可用 [macmon v0.12.2](https://github.com/vladkens/macmon/releases/tag/v0.12.2) 免管理員權限取樣，例如 `macmon pipe -i 3000 -s 34`，同時用 `AppleSmartBattery` 的電壓與電流量整機電池放電。用時間戳對齊，兼看中位數與尖峰。電池遙測重複回傳同值時，留意其更新速度可能漏掉短尖峰。
+- `chip_power` 已涵蓋 CPU、GPU、DRAM 和記憶體控制器等晶片功耗。整機功率與晶片功率的差額只記為未歸因。此機 `wiPm` 在 30 秒、11 筆樣本皆為 0.05 W，僅記感測欄位讀值，實際 Wi-Fi 功耗未獨立驗證。
+
 ## 虛擬螢幕切換加固
 
 - 記憶體壓力、BetterDisplay 無回應和重試重疊曾伴隨 WindowServer 溢位與 `ap_panic`。
