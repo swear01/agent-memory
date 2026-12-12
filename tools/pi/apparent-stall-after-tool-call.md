@@ -27,6 +27,9 @@ updated: 2026-12-13
 - DeepSeek 下這種指令前，思考內容幾乎都是「不知道東西在哪，搜一下檔案系統」，而且常常是猜一個可能根本不存在的名字（`LM100`、`*router*`、`*epfl*`）。它 93% 會加 `| head`，但 `head` 只限制輸出行數，不會限制搜尋量。目標不存在時，`find`/`grep` 還是會把整棵目錄樹掃完。
 - DeepSeek 91% 的 tool 呼叫都是 bash（GPT 65%，另外 19% 用 read），而且一次常串 4～5 段指令，其中一段卡住，整個呼叫就卡住。
 - 使用者不想替每一個 bash 都加預設 timeout。
+- Pi 的 system prompt 和 bash tool 說明都沒有提到 timeout。Pi 內建的 `grep`/`find`/`ls` tool 預設是關的，這時 system prompt 會寫「Use bash for file operations like ls, rg, find」。
+- 實驗：任務是「在這台機器上找 epfl 目錄」，用 `--append-system-prompt` 比較，每組跑 6 次、每次取前 3 個 bash 呼叫。不加提示時 18 次只有 5 次設 timeout。加上 4 個字的 `Always pass bash timeout.` 之後 18/18 都有設，值多半是 60 或 120 秒。加 9 個字的版本是 16/18。樣本小，只有一種任務。
+- 社群做法：`@cad0p/pi-bash-timeout` 和 `@mrclrchtr/supi-bash-timeout`（設定檔 `~/.pi/agent/supi/config.json`）會在模型沒給 timeout 時補 120 秒，模型自己給的值不動。Claude Code 的 bash 預設 2 分鐘（`BASH_DEFAULT_TIMEOUT_MS`），Codex 在 issue #4775 之後也加了預設 timeout。
 
 ## DeepSeek 專用防護（2026-12-13 已部署）
 
