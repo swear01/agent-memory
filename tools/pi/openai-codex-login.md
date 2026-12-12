@@ -42,7 +42,7 @@ pi auth check --provider openai-codex --json
 不足以證明模型可用；再執行一次最小端到端呼叫：
 
 ```bash
-pi --provider openai-codex --model gpt-5.6-luna --no-session -p 'Reply with exactly: OK'
+pi --provider openai-codex --model gpt-6-luna --no-session -p 'Reply with exactly: OK'
 ```
 
 2026-08-30 實測修復前 `pi auth check` 回報 `invalid_state`；重新執行上述登入後，
