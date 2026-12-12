@@ -31,9 +31,17 @@ updated: 2026-12-13
 - 實驗：任務是「在這台機器上找 epfl 目錄」，用 `--append-system-prompt` 比較，每組跑 6 次、每次取前 3 個 bash 呼叫。不加提示時 18 次只有 5 次設 timeout。加上 4 個字的 `Always pass bash timeout.` 之後 18/18 都有設，值多半是 60 或 120 秒。加 9 個字的版本是 16/18。樣本小，只有一種任務。
 - 社群做法：`@cad0p/pi-bash-timeout` 和 `@mrclrchtr/supi-bash-timeout`（設定檔 `~/.pi/agent/supi/config.json`）會在模型沒給 timeout 時補 120 秒，模型自己給的值不動。Claude Code 的 bash 預設 2 分鐘（`BASH_DEFAULT_TIMEOUT_MS`），Codex 在 issue #4775 之後也加了預設 timeout。
 
-## DeepSeek 專用防護（2026-12-13 已部署）
+## 目前部署狀態（2026-12-13）
 
-`~/.pi/agent/extensions/deepseek-home-scan-guard.ts` 掛在 `tool_call` 上。只要 `ctx.model` 符合 `/deepseek/i`，就擋下根目錄是 `~`、`/home/<user>`、`/home` 或 `/` 的遞迴搜尋，包括 `grep -r`、`rg`、`ag`、`find`、`fd`、`du`、`tree`、`ls -R`、`~/*` glob，以及 `ssh host "..."` 裡的同類指令。`find`/`fd`/`tree` 深度在 2 以內的放行。被擋下時，DeepSeek 會收到原因並被引導去縮小範圍。也認得 macOS 和 Windows 的 home 路徑（含 Git Bash 的 `/c/...` 寫法）。整個 fleet 都裝了，sha256 `93b6341d…7f74`，每台都實際用 DeepSeek 驗證過會被擋下：mazu/athena/zeus 一份 home、cthulhu/valkyrie 一份 home、Mac、oracle、su_zeus、swop。Mac 連不到的機器可以從 Mac 推送。原始碼和 node 測試（`node --test --experimental-strip-types guard.test.ts`）放在 mazu 的 `~/playground/pi-home-scan-guard/`。使用者決定目前只擋 DeepSeek。從 session 紀錄看，Qwen 也有同樣習慣；要擴大範圍就改檔案裡的 `MODEL_PATTERN`。已開著的 Pi session 要重開才會載入。
+- **guard v2**（sha256 `689928be…ecb0c0`）：在原本擋 home 掃描的功能之外，`before_agent_start` 只對 DeepSeek 在 system prompt 加上 `Always pass bash timeout.`。統一的 AGENTS.md 是 Claude、Codex、Gemini、Pi 共用的捷徑，所以 Pi 專用的提示放在擴充裡（另一個選項是 `~/.pi/agent/APPEND_SYSTEM.md`，但會套用到所有模型）。`sync-ai-agent-configs.py` 不管 Pi 的擴充和套件，transfer_MAC 裡的 `config/snapshot/home/.pi/` 是舊的快照，不會被套用回機器上。
+- **`npm:@cad0p/pi-bash-timeout@0.1.1`**：使用者選的，裝在 `settings.json` 的 `packages`。它把 Pi 的 bash tool 包一層，模型沒給 timeout 時補 120 秒，模型自己給的值不動。原始碼 124 行，沒有依賴。
+- **已部署並驗證**：Linux 共用 home（mazu、athena、zeus、cthulhu、valkyrie，`settings.json` 的 inode 完全相同）、Mac、oracle、su_zeus。每台都驗證了三件事：DeepSeek 掃 home 被擋、DeepSeek 自己設 timeout、模型不給 timeout 的 `sleep 140` 在 120 秒被砍。
+- **swop 還沒裝**：部署時離線（Tailscale 顯示 52 分鐘沒上線），上面還是 v1 guard、沒有套件。等它上線後要補裝。
+- 修改前都有備份，檔名是 `.backup-bash-timeout-<timestamp>`。
+
+## DeepSeek 專用防護
+
+`~/.pi/agent/extensions/deepseek-home-scan-guard.ts` 掛在 `tool_call` 上。只要 `ctx.model` 符合 `/deepseek/i`，就擋下根目錄是 `~`、`/home/<user>`、`/home` 或 `/` 的遞迴搜尋，包括 `grep -r`、`rg`、`ag`、`find`、`fd`、`du`、`tree`、`ls -R`、`~/*` glob，以及 `ssh host "..."` 裡的同類指令。`find`/`fd`/`tree` 深度在 2 以內的放行。被擋下時，DeepSeek 會收到原因並被引導去縮小範圍。也認得 macOS 和 Windows 的 home 路徑（含 Git Bash 的 `/c/...` 寫法）。v1 的 sha256 是 `93b6341d…7f74`，目前版本見上一節。Mac 連不到的機器可以從 Mac 推送。原始碼和 node 測試（`node --test --experimental-strip-types guard.test.ts`）放在 mazu 的 `~/playground/pi-home-scan-guard/`。使用者決定目前只擋 DeepSeek。從 session 紀錄看，Qwen 也有同樣習慣；要擴大範圍就改檔案裡的 `MODEL_PATTERN`。已開著的 Pi session 要重開才會載入。
 
 ## 診斷
 
