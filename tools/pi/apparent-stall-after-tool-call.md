@@ -17,6 +17,17 @@ updated: 2026-12-13
 1. **掃描整個 home 的 bash 指令。** athena 的 `/home` 是 NAS 的 NFS4（`192.168.1.200:/volume1/nfs-home`，已用 14T）。DeepSeek 常常下 `grep -r … ~` 或 `find ~ …`，一次要跑 8～20 分鐘，有一次 `grep` 卡在 `D` 狀態超過 40 分鐘。Pi 的 bash tool 沒有預設 timeout，HAPI 上只會一直顯示 thinking。
 2. **peer tool 的確認卡。** HAPI 的 Pi extension（`cli/src/pi/hapiExtension.ts` 的 `PEER_TOOL_APPROVALS`）在 `inspect_peer`、`ping_peer`、`spawn_peer` 執行前會呼叫 `ctx.ui.confirm`，HAPI 會跳出 `PiExtensionConfirm` 權限卡，而且沒有 timeout。log 裡會看到 `tool_execution_start` 後緊接 `extension_ui_request`，然後就一直沒有動靜，直到使用者按下核准。當次 `inspect_peer` 等了 911 秒，前一個 session 裡 `ping_peer` 等了 1231 秒、`spawn_peer` 等了 591 秒。`list_peers` 不需要確認。
 
+## 為什麼特別常是 DeepSeek（2026-12-13 統計）
+
+資料是 fleet 共用 NFS home 裡所有 Pi session 的 bash 呼叫：DeepSeek 4551 次、GPT 1055 次、Qwen 522 次。
+
+- 掃整個 home 的比例其實差不多：DeepSeek 1.3%、GPT 1.1%。
+- 差別在 bash tool 的 `timeout` 參數。Pi 的 bash tool 寫的是「optional, no default timeout」。GPT 99.9% 的呼叫都會設，DeepSeek 只有 38%，Qwen 22%。所有意外卡超過 20 分鐘的 DeepSeek 呼叫都沒有設 timeout。
+- 大範圍掃描：DeepSeek 84 次，只有 10 次設了 timeout，9 次超過 5 分鐘，最長約 2 小時。GPT 12 次全都設了 timeout，最長 60 秒，其中 3 次逾時後就換別的方法。
+- DeepSeek 下這種指令前，思考內容幾乎都是「不知道東西在哪，搜一下檔案系統」，而且常常是猜一個可能根本不存在的名字（`LM100`、`*router*`、`*epfl*`）。它 93% 會加 `| head`，但 `head` 只限制輸出行數，不會限制搜尋量。目標不存在時，`find`/`grep` 還是會把整棵目錄樹掃完。
+- DeepSeek 91% 的 tool 呼叫都是 bash（GPT 65%，另外 19% 用 read），而且一次常串 4～5 段指令，其中一段卡住，整個呼叫就卡住。
+- 使用者不想替每一個 bash 都加預設 timeout。
+
 ## DeepSeek 專用防護（2026-12-13 已部署）
 
 `~/.pi/agent/extensions/deepseek-home-scan-guard.ts` 掛在 `tool_call` 上。只要 `ctx.model` 符合 `/deepseek/i`，就擋下根目錄是 `~`、`/home/<user>`、`/home` 或 `/` 的遞迴搜尋，包括 `grep -r`、`rg`、`ag`、`find`、`fd`、`du`、`tree`、`ls -R`、`~/*` glob，以及 `ssh host "..."` 裡的同類指令。`find`/`fd`/`tree` 深度在 2 以內的放行。被擋下時，DeepSeek 會收到原因並被引導去縮小範圍。也認得 macOS 和 Windows 的 home 路徑（含 Git Bash 的 `/c/...` 寫法）。整個 fleet 都裝了，sha256 `93b6341d…7f74`，每台都實際用 DeepSeek 驗證過會被擋下：mazu/athena/zeus 一份 home、cthulhu/valkyrie 一份 home、Mac、oracle、su_zeus、swop。Mac 連不到的機器可以從 Mac 推送。原始碼和 node 測試（`node --test --experimental-strip-types guard.test.ts`）放在 mazu 的 `~/playground/pi-home-scan-guard/`。使用者決定目前只擋 DeepSeek。從 session 紀錄看，Qwen 也有同樣習慣；要擴大範圍就改檔案裡的 `MODEL_PATTERN`。已開著的 Pi session 要重開才會載入。
