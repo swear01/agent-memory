@@ -19,7 +19,7 @@ updated: 2026-12-13
 
 ## DeepSeek 專用防護（2026-12-13 已部署）
 
-`~/.pi/agent/extensions/deepseek-home-scan-guard.ts` 掛在 `tool_call` 上。只要 `ctx.model` 符合 `/deepseek/i`，就擋下根目錄是 `~`、`/home/<user>`、`/home` 或 `/` 的遞迴搜尋，包括 `grep -r`、`rg`、`ag`、`find`、`fd`、`du`、`tree`、`ls -R`、`~/*` glob，以及 `ssh host "..."` 裡的同類指令。`find`/`fd`/`tree` 深度在 2 以內的放行。被擋下時，DeepSeek 會收到原因並被引導去縮小範圍。已裝在兩份 NFS home：mazu/athena/zeus 一份、cthulhu/valkyrie 一份。Mac、oracle、swop 沒有裝。原始碼和 node 測試放在 mazu 的 `~/playground/pi-home-scan-guard/`。從 session 紀錄看，Qwen 也有同樣習慣；要擴大範圍就改檔案裡的 `MODEL_PATTERN`。已開著的 Pi session 要重開才會載入。
+`~/.pi/agent/extensions/deepseek-home-scan-guard.ts` 掛在 `tool_call` 上。只要 `ctx.model` 符合 `/deepseek/i`，就擋下根目錄是 `~`、`/home/<user>`、`/home` 或 `/` 的遞迴搜尋，包括 `grep -r`、`rg`、`ag`、`find`、`fd`、`du`、`tree`、`ls -R`、`~/*` glob，以及 `ssh host "..."` 裡的同類指令。`find`/`fd`/`tree` 深度在 2 以內的放行。被擋下時，DeepSeek 會收到原因並被引導去縮小範圍。也認得 macOS 和 Windows 的 home 路徑（含 Git Bash 的 `/c/...` 寫法）。整個 fleet 都裝了，sha256 `93b6341d…7f74`，每台都實際用 DeepSeek 驗證過會被擋下：mazu/athena/zeus 一份 home、cthulhu/valkyrie 一份 home、Mac、oracle、su_zeus、swop。Mac 連不到的機器可以從 Mac 推送。原始碼和 node 測試（`node --test --experimental-strip-types guard.test.ts`）放在 mazu 的 `~/playground/pi-home-scan-guard/`。使用者決定目前只擋 DeepSeek。從 session 紀錄看，Qwen 也有同樣習慣；要擴大範圍就改檔案裡的 `MODEL_PATTERN`。已開著的 Pi session 要重開才會載入。
 
 ## 診斷
 

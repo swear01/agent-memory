@@ -23,6 +23,10 @@ Pi 把 `opencode-go/deepseek-flash` 打到本機 gateway 時，若 agent auth �
 - 修法：從 Pi auth 檔移除 `opencode-go` 這一筆，讓 `models.json` 的 marker 生效。Upstream key 繼續只放在 gateway 讀的 secrets 檔。已啟動的 Pi 會把 auth 檔讀進記憶體，改檔後要重開該 session 才會生效。
 - 重開後對該 Pi session 送一句確認，它回了正確的 401 原因，沒有再報 Invalid API key。
 
+## 2026-12-13 su_zeus 同樣問題
+
+部署 guard 時發現的。gateway 在 `127.0.0.1:35002/v1`，用 marker 打回 200。備份 auth.json 後只移除 `opencode-go`，`openai-codex` 和 `meta` 都留著，之後 DeepSeek 呼叫就正常了。
+
 ## 2026-12-01 cthulhu 同樣問題
 
 - 症狀、驗證結果（stored key 401、`local-gateway` 200）與修法都和 swever 相同；移除 `opencode-go` 前已備份 auth 檔。其他機器若報同樣錯，先查這一筆。
