@@ -15,8 +15,7 @@ tags:
 
 ## 權威位置與隱私邊界
 
-- **主要文件**：Google Docs `點子紀錄`（位於 Google Drive `vital docs` 資料夾內）的 **`新點子`** 分頁。
-- **歷史參考位置**：Google Drive `Obsidian/Ideas` 資料夾內存有較早期的獨立 `.md` 點子草稿。
+- **唯一權威文件**：Google Docs `點子紀錄`（位於 Google Drive `vital docs` 資料夾內）的 **`新點子`** 分頁（原 `Obsidian/Ideas` 的遊戲點子已整併至此）。
 - 本 repository 為公開庫，**禁止**將私人的遊戲點子內容、Google Docs/Drive file ID 或連結寫入本筆記；每次需要時透過 `gws` 動態查詢。
 
 ## `gws` 查詢、讀取與新增方式
