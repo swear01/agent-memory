@@ -3,8 +3,8 @@ title: Grok Bot GIF 頭像的原生設定入口與 Mac 播放驗證
 scope: tools/grok-bot
 status: verified
 created: 2026-10-09
-updated: 2026-11-19
-tags: [grok-bot, gif, avatar, macos]
+updated: 2026-12-13
+tags: [grok-bot, gif, avatar, macos, jxl, sprite-sheet]
 ---
 
 ## 匯入與驗證
@@ -28,5 +28,11 @@ tags: [grok-bot, gif, avatar, macos]
 `grok-bot-cli` 0.12.4 的 `doctor` 曾找不到 `gateway-descriptor.json`。App 已登入與 CLI 已安裝不代表 gateway session 可用。原生介面可建立 Bot 並交接摘要及教材；Bot 自述雲端 hash 不能代替獨立讀回。
 
 AXPress 或 `NSRunningApplication.activate` 回報成功後仍要讀回實際視窗。啟用後保留 run loop，確認新前景與角色名稱。在同一程序檢查前景 App、精確角色標題及空白輸入框，輸入後再查一次才送出。若 OCR 把聊天文字連到標題，縮小標題區域；避免改用任意子字串命中。更新時也可比對其他角色的 version/hash，確認操作只落在目標。
+
+## 原圖封存
+
+- 使用者確認 Grok Bot 頭像原圖只封存 **4×4 原始 sprite sheet**，扁平放在 Google Drive `Media/My Draw/Grok Bot Icon/`（`<nn>-<bot>.jxl`），不存 GIF（256 色調色盤會壓縮色彩）也不存分幀圖。
+- 封存格式採用 **JPEG XL** 高品質視覺無損 `cjxl <src> <dst> -d 0.8 -e 8 --patches=1`（保留 24-bit 全彩與二次元細線、`--patches=1` 可對 4×4 重複區塊去重）。Google Drive 網頁端不原生預覽 `.jxl`，但 macOS Finder／QuickLook 與現代瀏覽器可看。轉檔後以 `djxl` 與 `magick identify` 確認可解碼回 `1254×1254` `TrueColor` RGB，上傳後用 `rclone check` 驗證。
+- 取原圖前先用 `magick identify` 確認為高解析 `TrueColor`，避開 `decoded/`（從 GIF 解回的 256 色 PNG）與縮小預覽（例如好康 Bot 的 `work/bighead-sheet.png` 僅 800×800，真正的 1254×1254 原圖在 `~/.codex/generated_images/`）。
 
 歷代成品路徑、各角色規格、播放樣本與教材交接見 `git show 54da0f0adfdb3dacb3bca59a729b12975d44ec9b:tools/grok-bot/animated-avatar-file-import.md`。
