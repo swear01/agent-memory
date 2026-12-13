@@ -10,3 +10,7 @@ tags: [Correct2026, ExamAI, UI, android, webview]
 - **回報也要短。** 使用者不想聽額外解釋（例如連線細節），只講結果。
 - **APK 裡 worker 不能從 file:///android_asset 載入。** WebView 讀不到該路徑的 worker 腳本（fetch/XHR 也失敗），onerror 無訊息→「沙盒錯誤」。改用 Blob URL（`calcWorker` 函式原始碼），頁面 CSP 需 `worker-src blob:` 與 `'unsafe-eval'`。e2e 用 http 載入測不到這類問題。
 - **真機除錯法。** 本機有 SDK（/opt/homebrew/share/android-commandlinetools）與 `~/.android/correct2026-release.keystore`（密碼 vault 項目「Correct2026-final-solution Android Keystore」）；暫時加 `WebView.setWebContentsDebuggingEnabled(true)` 自建、同簽章 `adb install -r -d` 不丟資料，`adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>` 後用 Playwright `connectOverCDP` 在手機 WebView 內跑 JS。
+
+- The user's name (for exam name questions) is stored only on the phone (the 姓名 field, localStorage `eai_sname`) because the repo is public; never put it in the code.
+- Answer board: no "我寫的" column. Wrong answers show in red text; confidence shows as the row tint (yellow = medium, red = low).
+- Phone providers (2026-12-14): claude-haiku-5-5, gpt-6-luna (gpt-6.1-luna doesn't exist), gemini-4-hydrogen, OpenCode hy4-flash, all enabled.
