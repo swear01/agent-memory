@@ -2,7 +2,7 @@
 title: IWLS 2026 AIG benchmark for direct LLM circuit synthesis
 scope: domains/eda
 status: active
-updated: 2026-12-13
+updated: 2026-12-14
 ---
 
 # IWLS 2026 AIG：評估 LLM 直接設計電路
@@ -16,3 +16,4 @@ IWLS Programming Contest 的 2026 任務給完整多輸出 truth table，提交�
 - 補深度覆蓋時，淺段（低於語意結構 dmin）先用通用平面 SOP，不要先調結構旋鈕。乘法與平方器的壓縮樹、前綴加法器、Booth 等結構旋鈕合計只能移動 dmin 1–2 層。逐輸出 ISOP 加上依到達層平衡的 AND 與 Huffman OR 合併，在 7 題達到 VBS 最小深度，比 ABC `collapse; sop; fx` 淺 1 層。ring CA（ex295–299）的逐輪結構量到約 5 層/輪的下限：(p,v) 編碼、多輪塌縮、`&if -g -K 6..12`、`&sopb`、`&dsdb` 都無法突破，平面 collapse 面積是 VBS 中段的 1.5–7 倍。VBS 中段 AIG 的內部節點對不上任何輪狀態，所以下一步應找非逐輪分解，不要再調輪結構。用 `abc -q` 時不會載入 abc.rc，`resyn2`、`b`、`rw`、`rf`、`rs`、`rwz` 等 alias 會靜默失敗且不產生輸出，要寫完整命令名（`balance`、`rewrite -z`、`resub -K 8` 等）。
 
 凍結公開 VBS 時以 `virtual_best_solver.tar.gz` 內電路的 ABC 座標為準。官方 commit 91ad493f 的壓縮檔有 2,186 個 Pareto 點，逐題文字表有 2,185 個，且 ex211、ex253 深度 15 的 AND 數各差 1。ex216 的深度 15 只在壓縮檔中。 [固定版本資料](https://github.com/alanminko/iwls2026-ls-contest/tree/91ad493f4b7732fcbf5384c24c18baef3e07a0c2)
+- 使用者的 IWLS 比賽工作 session 開在 `~/iwls-contest`（repo `swear01/iwls-contest`，`main`），不是 `~/AIG`（GPU 優化器 repo）或 `aig-round6/iwls-*` 子資料夾；實驗檔仍用絕對路徑寫進 `aig-round6/iwls-ladder/` 等。使用者要平行時，用 HAPI `spawn_peer` 每題組開一個 session（DeepSeek 選 `agent: pi`、`permissionMode: yolo`；題組互不重疊、各自 NOTES 檔、每 session ≤3 process），不要在自己 session 裡開 in-process subagent。2026-12-14 的多族生成器分四組：FP8 ex240–249、dot/FMA 250–254、udiv 265–269、isqrt 275–279。
