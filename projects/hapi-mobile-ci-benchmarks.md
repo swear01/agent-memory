@@ -4,7 +4,7 @@ scope: projects/hapi-mobile-ci-benchmarks
 project: hapi
 status: active
 created: 2026-12-11
-updated: 2026-12-12
+updated: 2026-12-13
 tags: [hapi, ci, github-actions, xcode, gradle]
 ---
 
@@ -29,3 +29,11 @@ tags: [hapi, ci, github-actions, xcode, gradle]
 - Swift 6 遞迴搜尋樹狀子節點若用 `children.lazy.compactMap(search).first`，成功分支可能在尋找索引和讀值時重算，成本會隨深度加倍。改用單次迴圈，依原順序找到第一個 match 就返回。用多個符合值、隱藏子樹、無匹配及深層單一路徑核對物件身分與呼叫次數。Xcode 27.1 的 Debug 與最佳化組態都能重現。不能用合成樹的倍數推算 CI 收益。[量測](https://github.com/swear01/hapi/actions/runs/48955011731/job/150570874184)
 - Swift AsyncStream 的 yield 與接收側完成寫入是兩個事件。SSE 測試需要驗證消費者收到的資料時，同時等待游標和收件條件，停止後等 idle 再檢查順序、內容與重複收件。用故意延遲最後一筆和注入額外一筆作正反驗證，保留原本的時限與斷言。[同版觀察](https://github.com/swear01/hapi/actions/runs/48955011731)
 - 多台 Android runner 造成快取擠壓時，從每個 setup-gradle 的 Saved/Restored cache entry 實際鍵與分支，對回 Actions 快取清單的 ID 和大小。除 gradle-home 外須分別統計 gradle-transforms 等分層項目。名稱相同但分支不同的項目要分開計算。驗證唯讀效果時逐 job 檢查還原與回存，不能從總用量反推是否污染。[寫入與後續重跑](https://github.com/swear01/hapi/actions/runs/48935540266/attempts/1)
+- 要省模擬器首次開機的資料遷移（57–78 秒），可以把「開機過一次」的裝置目錄做成快取。做法是開機、靜置 60 秒、關機，再用 `cp -cR` 複製出來存檔；之後每輪用 `mv` 放回 `~/Library/Developer/CoreSimulator/Devices`。放回的時機必須早於任何會啟動 CoreSimulatorService 的步驟，iPad 的 build-for-testing 也算在內，否則該台會顯示 `SIMULATOR created`，快照形同沒用。實測開機從約 100 秒降到約 50 秒，整輪約省 35–40 秒。代價：Actions 快取按分支隔離，換 image 或換分支後的第一輪要重新播種，每台約多 4.5–5 分鐘；要讓 PR 用得到，播種得在 main 上做。用 log 裡的 `SIMULATOR existing` 確認快照真的被用上，不要只看 restore 是否命中。[v3 交錯](https://github.com/swear01/hapi/actions/runs/49019714722) · [新分支播種](https://github.com/swear01/hapi/actions/runs/49048067406/attempts/1)
+- 計時輪次裡，任何占用 macOS runner 的工作都會讓其他 job 排隊，包括自己開的 probe 和 main 上的 release。fork 的 macOS 並行約 5 台。每輪都要檢查關鍵 job 的 queue，並列出同一時段 fork 裡所有在跑的 run；被汙染的輪次作廢或另外標示。查找 series 程序時不要用 `pgrep -f`／`pkill -f` 比對字串，否則可能比對到自己的 shell 命令列，把自己殺掉（exit 144）。[汙染例](https://github.com/swear01/hapi/actions/runs/49019714722/attempts/10)
+- 在 xcode-27 image 20261123.0387.2 上已排除幾個方向：
+  - runner-images #14946 的 tvOS／watchOS 重複 runtime 循環確實存在，但和慢段沒有關聯。`simctl runtime delete --unusable` 能擋住複製；tvOS 即使刪除成功也會重新出現。
+  - 模擬器內的 diagnosticd 停不掉：runtime 裡沒有 killall，從主機 kill 後 launchd 會立刻重啟。
+  - `OS_ACTIVITY_MODE=disable` 會把 App 的 os_log 從 xcresult 裡清空，牆鐘差異落在雜訊內。
+  - 關掉 Spotlight 沒有收益。
+  遇到 `xcodebuild` 第一行輸出前的空白，用 pty 確認不是緩衝造成，再用 `sample` 判斷它在等哪個服務。[重複 runtime 探針](https://github.com/swear01/hapi/actions/runs/49032942356) · [v4 因子實驗](https://github.com/swear01/hapi/actions/runs/49039821338)
