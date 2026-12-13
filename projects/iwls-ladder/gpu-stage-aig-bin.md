@@ -6,7 +6,7 @@ updated: 2026-12-14
 tags: [IWLS, AIG, GPU, polish_compare, AIG_BIN, athena]
 ---
 
-`iwls-ladder` 的 GPU 階段 `scripts/polish_compare.py` 只從 `$AIG_BIN` 找引擎，預設值是 PATH 上的 `aig`。athena 有 CUDA 建置的引擎 `$HOME/AIG/build/aig`，但 PATH 上沒有 `aig`，於是沒有設 `AIG_BIN` 時子程序直接 `[Errno 2] No such file or directory: PosixPath('aig')`，`jobs.tsv` 記成 `gpu_error`、0 candidates。2026-12-14 的 udiv session 因此寫下「athena 無 GPU、腳本拒收非 GPU 主機」——兩句都不成立：腳本沒有任何主機檢查，athena 是 RTX 4090（driver 620.70.10、CUDA 13.5、24 GB）。
+`iwls-ladder` 的 GPU 階段 `scripts/polish_compare.py` 有兩份副本，行為不同，先確認跑的是哪一份：`~/iwls-contest/scripts/` 這份從 `$AIG_BIN` 找引擎（預設 PATH 上的 `aig`）、沒有主機檢查；`~/aig-round6/iwls-sem/scripts/` 那份是舊版，`DEFAULT_AIG` 指向 valkyrie 的 worktree build，而且第 167 行有硬寫的主機白名單 `("valkyrie", "cthulhu", "mazu")`，在 athena 會直接 `parser.error("GPU runs need a GPU host ...")`。athena 有 CUDA 建置的引擎 `$HOME/AIG/build/aig` 但 PATH 上沒有 `aig`，所以用新版副本但沒設 `AIG_BIN` 時，子程序直接 `[Errno 2] No such file or directory: PosixPath('aig')`，`jobs.tsv` 記成 `gpu_error`、0 candidates。2026-12-14 的 udiv session 因此寫下「athena 無 GPU、腳本拒收非 GPU 主機」——athena 其實是 RTX 4090（driver 620.70.10、CUDA 13.5、24 GB），「拒收」只發生在舊副本。
 
 正確跑法，並在 `gpu_error` 時先檢查這行再下結論：
 
@@ -16,6 +16,8 @@ AIG_BIN=$HOME/AIG/build/aig python3 scripts/polish_compare.py run/sel.tsv run/gp
 
 驗證方式：`jobs.tsv` 的 status 要是 `ok`、`verified` 等於 `candidates`；`nvidia-smi` 應看得到 RTX 4090；引擎的 CUDA 連結用 `ldd $HOME/AIG/build/aig | grep cudart` 確認。實測 udiv 的 ex265/267/269 三個前緣種子，3.4 GPU 秒就讓 ex267 前緣 381@10→356@10、ex269 2424@14→2256@14。
 
+每個家族收工前都該把前緣最淺幾階丟進 `--caps plus` 與 `vbs6` 各掃一次，不要因為產生器已經做完就跳過：2026-12-14 補跑 fp8、dot/矩陣/FMA、isqrt 共 20 題（每題前緣最淺 4 階、78 個種子），只花 193 GPU 秒、1850 個候選全數 `&cec` 通過，家族平均就從 60.95/74.37/77.05 升到 64.71/79.59/77.52（合計 +66.12）。增益集中在淺段已經是手工解、中深段還沒 GPU 收面積的題（ex251 +13.61）；淺段本身就在下限的家族（isqrt 的 cofactor）只有 +0.47。
+
 GPU 主機是 valkyrie / mazu / cthulhu / athena；鎖 `/tmp/aig-ge-gpu.lock` 是每台機器各自的檔案，只互斥同一台機器上的 worker，跨主機不互斥。`PLAYBOOK.md` 原本只列前三台，這是誤判的另一個來源；已補上 athena 與 `AIG_BIN` 說明。
 
-前緣記錄用 `scripts/front_report.py`（只讀已登記的 `points.tsv`，不寫入），產出 `FRONTS.md` / `FRONTS.tsv`：每題每個深度上的最小 AND、是哪個 `src`（家族/旋鈕/GPU 分支）做的，分數與 `fam_gap.py` 同一算法。
+前緣記錄用 `scripts/front_report.py`（只讀已登記的 `points.tsv`，不寫入），產出 `FRONTS.md` / `FRONTS.tsv`：每題每個深度上的最小 AND、是哪個 `src`（家族/旋鈕/GPU 分支）做的，分數與 `fam_gap.py` 同一算法。收 GPU 點用 `scripts/import_gpu.py <rundir> [--prefix P]`：預設把 `src` 記成 `P/<分支>`，P 取自 run 目錄名（`run/gpu-udiv` → `gpu-udiv`），已存在的檔案會跳過；修掉之前硬寫 `gpu-mulsq/` 的來源標記錯誤。
