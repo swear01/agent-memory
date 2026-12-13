@@ -1,0 +1,24 @@
+---
+title: Gemini key：免費 AI Studio key 與 Vertex 付費 key 分開放
+scope: tools/llm
+status: verified
+updated: 2026-12-13
+tags:
+  - gemini
+  - vertex
+  - billing
+  - secrets
+---
+
+`~/.secrets`（本機與 fleet 的 Linux 機器）有兩把 key：
+
+- `GEMINI_API_KEY`：免費層。AI Studio project ICCAD2026B（`gen-lang-client-0302041038`），**不綁 billing**，key `devKEY1` 只限 `generativelanguage`。模型寫 `gemini-flash-latest`；`gemini-2.5-flash` 對新用戶已 404。
+- `VERTEX_API_KEY`：付費，吃每月 $10 Cloud 額度。project `antigravity-credit-test-517415`，key `vertex-paid` 只限 `aiplatform.googleapis.com`，綁 service account `vertex-key`（`roles/aiplatform.user`）。用 express 端點 `https://aiplatform.googleapis.com/v1/publishers/google/models/<model>:generateContent`，header `x-goog-api-key`。Vertex 沒有 `gemini-flash-latest` 這種別名（回 404），要寫具體版本，例如 `gemini-3.5-flash-lite`（2026-12-13 實測 200）。
+
+踩過的坑：
+
+- billing 帳號 `013C9E-…` 對 Gemini API 是 **Prepay**；餘額 0 時該帳號下所有 project 的 AI Studio key 都回 402 `prepayment credits are depleted`。Cloud 的 $10 額度只走後付費那側（Vertex），所以付費 key 要用 Vertex，不能在 AI Studio 另建。舊 key 所在的「Swear Paid」project 就是這樣廢掉的。
+- Vertex API key 沒綁 service account 時回 401 `API keys are not supported by this API`；`--service-account` 只能在 `api-keys create` 時給，不能 update。新綁的 IAM 角色要等幾分鐘才生效，之前回 403 `aiplatform.endpoints.predict denied`。
+- 變數不要叫 `GOOGLE_API_KEY`：google-genai SDK 兩者都在時優先用它，會蓋掉免費 key。要用 Vertex 時在指令裡給 `GOOGLE_GENAI_USE_VERTEXAI=true GOOGLE_API_KEY=$VERTEX_API_KEY`。
+- agy 走 Pay As You Go 時日誌是 `authMethod=gcp, quotaProject=antigravity-credit-test-517415`，跟這兩把 key 無關。
+- fleet 同步：zeus/mazu/athena 與 cthulhu/valkyrie 是 NFS 共用 home，oracle 獨立；swop、inari、utux 沒有 `.secrets`。各機改前備份 `~/.secrets.bak-20261213-gemini`。zsh 裡 URL 寫 `${m}:generateContent`，`$m:g…` 會被當成修飾符。
