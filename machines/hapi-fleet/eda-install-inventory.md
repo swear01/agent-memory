@@ -5,7 +5,7 @@ project: dvlab-mis
 status: active
 confidence: high
 created: 2026-09-11
-updated: 2026-11-28
+updated: 2026-12-14
 tags:
   - eda
   - abc
@@ -36,6 +36,10 @@ tags:
 - 共享 `/apps` 只變更一次。以一般帳號、新的 `env -i` Bash 走正式 `source /apps/eda/synopsys/primetime.sh 2026.03`，核對相符 DB、mapped netlist/SDF/VCD、真正的 link 與 timing/power 完成 marker，再查 Error。PT 的 Tcl error 可能仍 exit 0；漏傳 smoke harness `PT_CHECK_*` 不能算通過。四台原生 VCD、Mazu 原生 FSDB／Rocky 容器的驗證分開；當時未連 Athena、未驗 GUI／分散式／大型 signoff。
 - VCS＋Verdi 2026.03 走 `-debug_access+all`、`VERDI_HOME` 自動 PLI；舊 `-P novas.tab pli.a` 已拒絕。FSDB 用絕對路徑 `read_fsdb`，time_based 讀 header 不等同讀完整 events。再跑 `update_power` 和 `report_power`，核對是否落回 regular power analysis，保留 PTE-066/PTE-003 警告。
 - 用 `<pt-root>/.dvlab-backups/20261112-pt-libsasl/` 中 `ROLLBACK.md`、manifest 和原檔。先查沒有 job 使用 compat lib 且核對 live env SHA；只有完全符合當時修補版才整檔原子回復。若另有修改，只撤該分支的 `libs=lib/compat-rocky8`，再移走 compat 目錄並用新 Bash 驗；恢復原生缺 libsasl 時用已驗的 Rocky 容器。
+
+# Innovus 25.10.000：Ubuntu 26.04 原生相容 wrapper
+
+- `/apps/eda/env.sh` 的 `cadence/innovus` 在 Ubuntu 上把 `/apps/eda/.compat/innovus/bin`（symlink 至 `/apps/bin/innovus`）插到 `PATH` 最前。`/apps/bin/innovus` 只在執行 `innovus` 時於子行程掛入 `virtuoso-native`（`libXp.so.6`）、`ncurses5`、`ubuntu`、`INNOVUS*/tools.lnx86/lib/64bit/RHEL/RHEL9`、`CDS_SKIP_OS_CHECK_ON_STARTUP=1` 與系統 `libstdc++.so.6` `LD_PRELOAD`，不汙染父 shell。備份在 `/apps/eda/.admin/innovus-entry-20261214/`。已於 `mazu` 一般帳號 `env -i` 驗證 `innovus -version` 與 `innovus -nowin -no_gui`（license checkout 通過、0 error），並於 `cthulhu` 驗證 NFS 同步。
 
 # 舊版 DC：glibc 不相容與正式入口
 
