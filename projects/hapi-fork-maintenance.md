@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: Audited patch replays, exact-head reviews, release gates, and live rollout checks.
 created: 2026-08-18
-updated: 2026-12-11
+updated: 2026-12-13
 tags: [hapi, fork, upstream, release, permissions, rehearsal]
 ---
 
@@ -78,6 +78,7 @@ tags: [hapi, fork, upstream, release, permissions, rehearsal]
 - Composer 的語音 send 將 live 空 draft 和 unmounted composer 分開。清掉又打相同文字屬新 draft，靠 session revision 與文字比對；drop 後需新的全域 revision，避免舊 token 再匹配。Delayed transcript delivery 前查最新 session 及 permissionMode，離線才走現有 resume，失敗保留 recovery；`useScribe` 某些版本自行在 unmount 關連線，需讓 Scribe finalization 有明確擁有者和 timeout。對 capture stale deps 的測試用穩定 assistant-ui API identity，以 production 的 `onSend()` 形式呼叫並測 attachment hydration 前後。Wide primary 和 compact toolbar 都要接 direct-send；drag handler 留在 `RichComposerInput`。Mock 證據與真實語音供應商連線分開回報。
 - React 比對 `getSnapshot` 需要參考穩定。上次發生 `Maximum update depth exceeded` 時，`@assistant-ui/tap` lock drift 暴露舊 core 訂閱錯 `_core` 而非 `_stateBinding`，未連線狀態反覆配置新物件。先核 lockfile 與 audited patch，測真實快速 scroll。
 - assistant-ui 0.15.21 的 `addAttachment()` resolve 時，底層 composer runtime 已更新，`useAui` 的 TAP snapshot 仍可能是 `running`。上傳成功後若要立即改草稿，從同一 composer runtime 核對 `File`、狀態及非空 `path`。空的 `flushTapSync` 無法刷新先前排入的更新。瀏覽器測試用暫停的上傳回應，分別驗證回應前的原文、成功後的轉換和拒絕後的草稿。[HAPI #2645 的 browser CI](https://github.com/swear01/hapi/actions/runs/48653634680/job/149535433385)
+- **Windows 切 session 時聊天欄左右抖。** 只在佔寬的傳統捲軸上出現（Windows，或 Linux Chromium 啟動時拿掉 `--hide-scrollbars`），Mac 和手機用浮動捲軸，看不到。原因是 upstream #2461（miuiadmin）把 `cancelResidualScrollMomentum` 放進 `scrollToBottomInstant()`，會把 viewport 設成 `overflow:hidden` 一格畫面：捲軸消失、寬度變，觸發 ResizeObserver，又捲到底，無限循環，閒置時也一直跑。fork 從 v0.37.3.7 開始 carry 它（`2e290f329`），單獨 revert 就好了。**使用者 2026-12-13 決定：下一版 drop #2461**，[原因已留言給上游](https://github.com/tiann/hapi/pull/2461#issuecomment-7677521446)。要再 carry，得先在傳統捲軸上量到 viewport 的 inline style 不會一直變。凡是會改 `overflow` 或捲軸的 carry，都要在傳統捲軸下量過，因為 bot review 和手機測試都抓不到這類問題。
 - iOS 回收 fixture 用實際回收／重建訊號、保留高度和閱讀 anchor assertions。iOS 15 起 prepared-cell cache 會讓 `cellForItem(at:)` 回傳非顯示 cell，應只在測試停 prefetch，模擬拖曳通知 renderer，等待實際 cell 寬度和置中。Preferred-height invalidation 用 `prepare()` 後的 indexed frames 做 anchor compensation，避免使用舊 `originalAttributes.frame`。只延長 sleep 或放寬誤差會掩蓋錯誤。
 - ACP advertised effort 可在 startup 被 provider 拒絕。報錯、發布 discovered effort，再繼續 prompt；startup 與 queued send 分開測。Cursor Auto toolbar 和 picker 需共享 flavor-aware normalization；切換模型時的內部 `/auto-review` 只應帶 permission intent，避免舊 model snapshot 在 backend restart 後覆寫 Auto。測實際 dispatch 與最終 model，不只 enqueue。
 - Bun compiled child 的 `process.cwd()` 會解析 symlink。目錄 guard 仍需區分 logical path，編譯分支有明確 cwd 時用既有 `HAPI_INVOKED_CWD`，不要放寬 Hub 匹配。
