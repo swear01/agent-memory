@@ -14,3 +14,5 @@ tags: [Correct2026, ExamAI, UI, android, webview]
 - The user's name (for exam name questions) is stored only on the phone (the 姓名 field, localStorage `eai_sname`) because the repo is public; never put it in the code.
 - Answer board: no "我寫的" column. Wrong answers show in red text; confidence shows as the row tint (yellow = medium, red = low).
 - Phone providers (2026-12-14): claude-haiku-5-5, gpt-6-luna (gpt-6.1-luna doesn't exist), gemini-4-hydrogen, OpenCode hy4-flash, all enabled.
+- Computer viewer: columns read top to bottom so consecutive questions can be copied in order. A left-to-right masonry grid was tried and rejected. A wide answer stays in its column, shrunk to as small as 55%, then scrolls sideways.
+- Reply to the user in Chinese, briefly.
