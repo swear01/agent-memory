@@ -38,7 +38,8 @@ AXPress 或 `NSRunningApplication.activate` 回報成功後仍要讀回實際視
 ## Nano Banana 3 生成與無閃爍 GIF 管線（2026-12-14 驗證）
 
 - **Style-First 平塗賽璐璐**：使用 `gemini-nano-banana-3` 生成 4×4 序列圖時，須將 `2D flat-color anime cel-shaded, strictly flat fill colors, hard-edged 2-tone toon shadows, NO soft gradients, NO airbrushing` 放在 prompt 最前面，避免頭髮軟漸層在 16 格間漂移導致 GIF 閃爍。
-- **單一超大頭輪廓鎖定**：統一多隻角色頭圍比例（如 `01-grok-bot` 的 1.5 頭身大頭＋極小身體）時，只傳入基準輪廓 sheet 當參考圖並以文字描述新角色細節；若同時傳入舊版柔和厚塗或高帽子原圖，比例會被拉回 ~1.8 頭身。透過 `VERTEX_API_KEY`（`genai.Client(vertexai=True, ...)`）可產出 `2K`（`2048×2048`）原圖，並需逐隻序列呼叫（間隔 ~4 秒）避開並發 RPM `429 RESOURCE_EXHAUSTED`。
+- **單一超大頭輪廓鎖定**：統一多隻角色頭圍比例（如 `01-grok-bot` 的大頭＋極小身體）時，只傳入基準輪廓 sheet 當參考圖並以文字描述新角色細節；若同時傳入舊版柔和厚塗或高帽子原圖，比例會被拉回 ~1.8 頭身。戴帽角色（學士帽、水手帽、貝雷帽、軍帽）須明確要求將帽子**壓扁戴低、微遮額頭／瀏海上緣**，避免帽子往上佔空間導致臉部被等比縮小。
+- **Vertex AI Express Mode 區域路由**：`VERTEX_API_KEY`（Express Mode）若未指定 `location`，邊緣閘道會依出口 IP 導向 `asia-southeast1`，導致 `global`-only 模型（如 `gemini-nano-banana-3`）回 `404 NOT_FOUND`；若只傳 `location="global"` 不傳 `project` 又會回 `403 project None`。解法是從錯誤訊息取出綁定的 Project Number，同時傳入 `project="<project_number>"` 與 `location="global"`（`genai.Client(vertexai=True, api_key=<VERTEX_API_KEY>, project=<project_number>, location="global")`），即可穩定產出 `2K`（`2048×2048`）原圖；多隻生成時採逐隻序列呼叫（間隔 ~4 秒）避開 RPM `429`。
 - **無閃爍與可讀節奏編碼**：`ffmpeg` 兩階段 `palettegen=max_colors=256:stats_mode=full` 搭配 `paletteuse=dither=none`（避免 `sierra2_4a` 誤差擴散在平塗色塊產生噪點爬動）；每格時長對齊 `10ms` 倍數，16 個關鍵姿勢總循環約 `3.2–3.8s`（快速過渡 `80–110ms`、一般律動 `140–160ms`、笑點定格 `300–420ms`、待機呼吸合計 `~600ms`）。
 
 ## 本機連線異常排查
