@@ -24,3 +24,4 @@ updated: 2026-12-14
      - 驗證：`defaults read com.apple.controlcenter AirplayRecieverEnabled` 回傳 `0`（不影響 Mac 主動 AirPlay 輸出、AirDrop、Sidecar 與 iPhone Mirroring）。
 - 暫時復原：`sudo killall coreaudiod bluetoothd` 可立即重置音訊與藍牙佇列（實測 `ReTx` 可暫時降至 `10%–21%`），但若 `rapportd` 仍在連線，數分鐘後會再次升高。
 - 麥克風建議：若需要麥克風，將系統預設輸入改為 `MacBook Air的麥克風`（48 kHz），避免藍牙耳機同時掛著 16 kHz HFP 輸入被 Discord／瀏覽器觸發切換而中斷 A2DP；若仍頻繁 `NoSync`，也需檢查手機端是否開啟雙設備連線。
+- 再發（2026-12-14 22:03）：上述設定仍在，但 `knowledge-agent`（CoreDuet，`com.apple.coreduet.fetch-source-device-id`）仍透過 `rapportd` CLink `BTPipe` 對同一台 `MacBookAir10,1`（藍牙名 `Swair M1 (7)`）開 BLE 連線；連線 5 秒後即斷，但 A2DP `ReTx` 從 ~22% 跳到 ~88% 並停在高位、不會自行恢復。關接力／通用控制擋不住這條路徑；根本解是解除與該 Mac 的藍牙配對（CLink BTPipe 需要 PairedBT）或關掉那台 Mac 的藍牙。
