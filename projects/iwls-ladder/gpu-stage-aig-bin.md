@@ -21,3 +21,11 @@ AIG_BIN=$HOME/AIG/build/aig python3 scripts/polish_compare.py run/sel.tsv run/gp
 GPU 主機是 valkyrie / mazu / cthulhu / athena；鎖 `/tmp/aig-ge-gpu.lock` 是每台機器各自的檔案，只互斥同一台機器上的 worker，跨主機不互斥。`PLAYBOOK.md` 原本只列前三台，這是誤判的另一個來源；已補上 athena 與 `AIG_BIN` 說明。
 
 前緣記錄用 `scripts/front_report.py`（只讀已登記的 `points.tsv`，不寫入），產出 `FRONTS.md` / `FRONTS.tsv`：每題每個深度上的最小 AND、是哪個 `src`（家族/旋鈕/GPU 分支）做的，分數與 `fam_gap.py` 同一算法。收 GPU 點用 `scripts/import_gpu.py <rundir> [--prefix P]`：預設把 `src` 記成 `P/<分支>`，P 取自 run 目錄名（`run/gpu-udiv` → `gpu-udiv`），已存在的檔案會跳過；修掉之前硬寫 `gpu-mulsq/` 的來源標記錯誤。
+
+2026-12-14 夜間的全庫平滑輪：100 題 × 10 個深度種子，其中 3 個最淺的用 `--caps vbs`（VBS 每個深度都切一次）、其餘用 `--caps plus`，分兩台 RTX 4090 各跑一半。20,352 個候選全部 `&cec` 通過後才算分，官方口徑 63.14 → 64.48、前緣階數 11.1 → 13.0、93/100 題有進步。
+
+要讓階梯變平滑，槓桿是**在每個 VBS 深度都切一次**（`--caps vbs`）而不是增加種子數量或打磨時間：`vbs6` 只切 5 個深度，`plus` 切「種子深度 + {0,2,5,10,20}」，兩者都留著大跳階。種子要涵蓋不同深度（`scripts/build_seeds.py`），且 tag 必須唯一（`polish_compare` 以 (arm, bench, tag) 判重，重複深度會直接拒收整批）。
+
+同輪修掉：`ladder/ex275/points.tsv` 有 25 個點指向 `/tmp/isq/`（session 暫存），只有 athena 有、別台跑 GPU 會 `seed is missing` 整批失敗；已搬進 `ladder/fam/ex275/aig/isq/` 並改寫路徑。登記點的檔案必須放在共用 home，不能留在 /tmp。
+
+bf16 sine 的語意結構也已驗證可行（`gen/fptrig_proto.py`，0/65536）：34 位小數的每指數 2/π 常數、8×36 乘法、Q24、四項級數；三項會錯 6 個輸入，且不需要 leading-zero 正規化。
