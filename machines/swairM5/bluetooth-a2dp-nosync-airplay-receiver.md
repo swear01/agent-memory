@@ -27,4 +27,4 @@ updated: 2026-12-14
 - 再發（2026-12-14 22:03）：上述設定仍在，但 `knowledge-agent`（CoreDuet，`com.apple.coreduet.fetch-source-device-id`）仍透過 `rapportd` CLink `BTPipe` 對同一台 `MacBookAir10,1`（藍牙名 `Swair M1 (7)`）開 BLE 連線；連線 5 秒後即斷，但 A2DP `ReTx` 從 ~22% 跳到 ~88% 並停在高位、不會自行恢復。關接力／通用控制擋不住這條路徑；根本解是解除與該 Mac 的藍牙配對（CLink BTPipe 需要 PairedBT）或關掉那台 Mac 的藍牙。
 - 解除配對無效（2026-12-14 已驗證）：在 SwairM5 的「終端機」執行 `blueutil --unpair dc-36-9f-c0-db-ca`，`bluetoothd` 有收到 `CBClassicMsgIdPairingAgentUnpair` 且沒有報錯，但 `Swair M1 (7)` 仍留在已配對清單（推測是同 Apple 帳號經 iCloud 同步的配對，未驗證）。系統設定的「我的裝置」也不會列出 Mac 對 Mac 的配對。
 - Claude 桌面 app 的子程序沒有藍牙 TCC 權限（`tccd` 拒絕 `com.anthropic.claude-code` 的 `kTCCServiceBluetoothAlways`），所以 `blueutil` 和 IOBluetooth 程式從 Claude 執行會被擋（exit 134）；要請使用者在系統「終端機」執行。
-- 最後處置（2026-12-14 22:30）：透過 Grok Bot「電腦操作」把 Swair-M1 的藍牙關掉（那台已用 Homebrew 裝好 `blueutil`；要重開就執行 `blueutil -p 1`）。關閉後耳機重傳率是否恢復，在寫這筆時還沒驗證。詳見 [[swair-m1-remote-access-and-bluetooth-off]]。
+- 最後處置（2026-12-14 22:30）：透過 Grok Bot「電腦操作」把 Swair-M1 的藍牙關掉（那台已用 Homebrew 裝好 `blueutil`；要重開就執行 `blueutil -p 1`）。已驗證：耳機重連後 22:44–22:54 這 10 分鐘，重傳率每分鐘平均 22–26%，`A2DP packet flushed` 0 次，也沒有任何 BLE 連線事件。詳見 [[swair-m1-remote-access-and-bluetooth-off]]。
