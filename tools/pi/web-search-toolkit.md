@@ -4,7 +4,7 @@ scope: tools/pi
 status: active
 confidence: high
 created: 2026-08-26
-updated: 2026-08-30
+updated: 2026-12-14
 tags: [pi, pi-web-access, web-search, fleet]
 ---
 
@@ -17,5 +17,16 @@ tags: [pi, pi-web-access, web-search, fleet]
 - `command-empty`／`environment-empty`：0.25.0 的空 credential 會直接失敗，不會回退 keyless Exa MCP。刪掉無值引用，別以空佔位值保留 provider；驗證只記解析狀態，不顯示值。
 - Firecrawl 在 0.25.0 沒有預設 base URL，template 當時需明確設定 `firecrawlBaseUrl`。專用 provider 是否參與 auto/all 順序和收費，重試前看當前設定與指標。402 不能只憑歷史費額判定。
 - 若原設定已有空的 placeholder 行，append-only 合併可能跳過真正應填的項目；應由目前的憑證來源安全更新後重新產生設定，避免印出完整設定或憑證。
+
+## `command-failed`：`~/.secrets` 必須連 `dash` 都能 parse
+
+症狀：工具回 `Error: Exa credential resolution failed: command-failed`，`Provider: unknown`。
+
+- 0.48.0 用 node `exec` 跑 credential command，Linux 上就是 `/bin/sh -c`，而 Ubuntu 的 `/bin/sh` 是 `dash`。`!sh -c '. "$HOME/.secrets" …'` 其實是第二層 `dash`。
+- `~/.secrets` 用了 bash 才合法的 `anthropic-use-lab() { … }`（函式名帶 hyphen）時，dash 對整份 `-c` 字串 parse 失敗（exit 2）就中止，連前面的 `export EXA_API_KEY` 與後面的 `printf` 都不執行，輸出空 → 非零結束 → `command-failed`。`sh -n ~/.secrets` 可重現。
+- 修法：函式名改成 POSIX 名稱（`anthropic_use_lab`），hyphen 名稱改用 `alias`（alias 在 dash 是合法語法，不會炸）。所有 provider 都用同一條 `!sh` 指令，所以一個語法錯誤會同時廢掉 exa/brave/tavily/serper 全部。
+- 驗證：`sh -n ~/.secrets`、`bash -n ~/.secrets`，逐條跑 `~/.pi/web-search.json` 內每個 `!` 指令看 rc 與長度，最後實際呼叫一次 web_search 看回 `Provider: exa`。
+- 為什麼沒 fallback：auto 鏈只有一般錯誤會 `fallbackErrors.push` 到下一個 provider；`catch` 明確 `if (err instanceof CredentialResolutionError) throw err`，憑證類錯誤是設計成直接爆掉（0.48.0 `gemini-search.ts`）。`isExaAvailable()` 又固定回 true，所以 exa 一定被選中。要回退只能修憑證來源或改設定，不要等自動跳。
+
 
 [原始設定、提供商快照及驗證](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/pi/web-search-toolkit.md)
