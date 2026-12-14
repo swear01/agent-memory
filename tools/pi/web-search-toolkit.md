@@ -24,7 +24,7 @@ tags: [pi, pi-web-access, web-search, fleet]
 
 - 0.48.0 用 node `exec` 跑 credential command，Linux 上就是 `/bin/sh -c`，而 Ubuntu 的 `/bin/sh` 是 `dash`。`!sh -c '. "$HOME/.secrets" …'` 其實是第二層 `dash`。
 - `~/.secrets` 用了 bash 才合法的 `anthropic-use-lab() { … }`（函式名帶 hyphen）時，dash 對整份 `-c` 字串 parse 失敗（exit 2）就中止，連前面的 `export EXA_API_KEY` 與後面的 `printf` 都不執行，輸出空 → 非零結束 → `command-failed`。`sh -n ~/.secrets` 可重現。
-- 修法（2026-12-14 使用者決定）：`~/.secrets` 只放變數，函式、alias 這類互動用工具不放這裡；需要就放 `.bashrc`/`.zshrc`。那兩個切換函式已從三份 `.secrets` 刪除。開頭與結尾的 `case $-`／`unset` keybag 區塊是刻意保留的（防止沒 export 的變數外流），也是 POSIX 合法語法。所有 provider 都用同一條 `!sh` 指令，所以一個語法錯誤會同時廢掉 exa/brave/tavily/serper 全部。
+- 修法（2026-12-14 使用者決定）：`~/.secrets` 只放變數，函式、alias 這類互動用工具不放這裡；需要就放 `.bashrc`/`.zshrc`。那兩個切換函式已從三份 `.secrets` 搬到 `.bashrc`/`.zshrc`。開頭與結尾的 `case $-`／`unset` keybag 區塊是刻意保留的（防止沒 export 的變數外流），也是 POSIX 合法語法。所有 provider 都用同一條 `!sh` 指令，所以一個語法錯誤會同時廢掉 exa/brave/tavily/serper 全部。
 - 實驗室機器（zeus/valkyrie/athena/cthulhu/mazu，共用 NFS home）的 `/bin/sh` 是 bash，不會出現這個錯誤，`sh -n` 也會過；Mac 的 `/bin/sh` 同樣是 bash。只有 oracle 會發作。所以檢查一律用 `dash -n ~/.secrets`。`.secrets` 共三份：Linux 共用 home、oracle、Mac。
 - 驗證：`dash -n ~/.secrets`、`bash -n ~/.secrets`，逐條跑 `~/.pi/web-search.json` 內每個 `!` 指令看 rc 與長度，最後實際呼叫一次 web_search 看回 `Provider: exa`。
 - 為什麼沒 fallback：auto 鏈只有一般錯誤會 `fallbackErrors.push` 到下一個 provider；`catch` 明確 `if (err instanceof CredentialResolutionError) throw err`，憑證類錯誤是設計成直接爆掉（0.48.0 `gemini-search.ts`）。`isExaAvailable()` 又固定回 true，所以 exa 一定被選中。要回退只能修憑證來源或改設定，不要等自動跳。
