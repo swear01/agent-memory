@@ -3,7 +3,7 @@ title: Grok Build 自動喚醒的那一輪，HAPI 不會回報給上層 session
 scope: tools/hapi
 status: active
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-14
 tags: [hapi, grok, cursor, acp, receipt, ping_peer, background-task, auto-wake]
 ---
 
@@ -23,6 +23,8 @@ tags: [hapi, grok, cursor, acp, receipt, ping_peer, background-task, auto-wake]
 
 **還沒修好前的做法**：上層收到「等結果再繼續」這種半成品回覆時，不要當成完成。自己在背景等，或過一段時間再查一次。交代 Grok 時寫明：用有時間上限的單一指令等到最終結果，再回覆。另見 [[cursor-peer-foreground-pr-watcher-hang]]。
 
-**修法方向**：
-- CLI：用 `AcpSdkBackend` 的 extension handler 接上述 `_x.ai/*` 通知，對應到 thinking、`ready` 和 background task snapshot。agy 的 reactive wakeup 是現成範例。
-- Hub：receipt 送出後，peer 自己再跑完一輪、而且之後沒有新的 user prompt 時，補送一則後續回覆。
+**修法**（2026-12-14 PR 已開，等 maintainer 合併；合併前上面的做法仍然要用）：
+- CLI，tiann/hapi#2933：`cli/src/agent/backends/acp/grokSelfTurns.ts` 接 `_x.ai/queue/changed`（`runningPromptId`）和 `turn_completed`，讓自動喚醒的那一輪也會更新 thinking、送 `ready`。grok 和 cursor launcher 都有接。
+- Hub，tiann/hapi#2932：receipt 送出後，peer 之後每次結束一輪都會重新掃一次 transcript。如果回覆變了，就補送一則 follow-up。只在上層還在跑時送，不會喚醒已停的上層，所以上層停掉的話，要自己用 `inspect_peer` 查。
+- 兩個 PR 要一起合併才完整。只合 Hub 的話，Grok 自動喚醒的那一輪沒有 `ready`，不會觸發 follow-up。
+- 還沒用真的 Grok session 做 E2E 驗證。
