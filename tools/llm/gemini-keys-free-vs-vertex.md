@@ -21,4 +21,4 @@ tags:
 - Vertex API key 沒綁 service account 時回 401 `API keys are not supported by this API`；`--service-account` 只能在 `api-keys create` 時給，不能 update。新綁的 IAM 角色要等幾分鐘才生效，之前回 403 `aiplatform.endpoints.predict denied`。
 - 變數不要叫 `GOOGLE_API_KEY`：google-genai SDK 兩者都在時優先用它，會蓋掉免費 key。要用 Vertex 時在指令裡給 `GOOGLE_GENAI_USE_VERTEXAI=true GOOGLE_API_KEY=$VERTEX_API_KEY`。
 - agy 走 Pay As You Go 時日誌是 `authMethod=gcp, quotaProject=antigravity-credit-test-517415`，跟這兩把 key 無關。
-- fleet 同步：zeus/mazu/athena 與 cthulhu/valkyrie 是 NFS 共用 home，oracle 獨立；swop、inari、utux 沒有 `.secrets`。各機改前備份 `~/.secrets.bak-20261213-gemini`。zsh 裡 URL 寫 `${m}:generateContent`，`$m:g…` 會被當成修飾符。
+- fleet 同步：zeus/mazu/athena 與 cthulhu/valkyrie 是 NFS 共用 home，oracle 獨立；swop、inari、utux 沒有 `.secrets`。zsh 裡 URL 寫 `${m}:generateContent`，`$m:g…` 會被當成修飾符。
