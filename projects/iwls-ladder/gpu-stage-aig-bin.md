@@ -29,3 +29,5 @@ GPU 主機是 valkyrie / mazu / cthulhu / athena；鎖 `/tmp/aig-ge-gpu.lock` �
 同輪修掉：`ladder/ex275/points.tsv` 有 25 個點指向 `/tmp/isq/`（session 暫存），只有 athena 有、別台跑 GPU 會 `seed is missing` 整批失敗；已搬進 `ladder/fam/ex275/aig/isq/` 並改寫路徑。登記點的檔案必須放在共用 home，不能留在 /tmp。
 
 bf16 sine 的語意結構也已驗證可行（`gen/fptrig_proto.py`，0/65536）：34 位小數的每指數 2/π 常數、8×36 乘法、Q24、四項級數；三項會錯 6 個輸入，且不需要 leading-zero 正規化。
+
+bf16 sine 的語意資料通路（2026-12-14，`gen/fptrig_proto.py` + `gen/fptrig_aig.py`）：定點模型 0/65,536 逐位元正確，AIG `&cec` 通過，面積 17,721@288 → 14,895@237（表解是 31,198@29，VBS 7,892@358）。三個會改變做法的數字：約化常數要 **34 位小數**（26 位錯 60 個輸入）、級數要**四項**（三項錯 6 個）、**不需要 leading-zero 正規化**。兩個看似有利的方向實測為零：quarter-quadrant octant 需要 (cos±sin)/√2 反而更貴；Booth radix-4 因為負 digit 要在執行期補數（每個 pp cell 多一個 XOR），淨值接近零。這個 class 的地板約 **14k AND**：逐位元正確逼出 K=26/Q=23，而一個 partial product ≈ 8 AND。真正的收益來源是**每級 Horner 用不同的 accumulator 尺度**（內層誤差被 t ≤ 0.25 衰減），不是拓撲。
