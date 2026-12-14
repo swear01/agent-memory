@@ -3,7 +3,7 @@ title: Grok Bot GIF 頭像的原生設定入口與 Mac 播放驗證
 scope: tools/grok-bot
 status: verified
 created: 2026-10-09
-updated: 2026-12-13
+updated: 2026-12-14
 tags: [grok-bot, gif, avatar, macos, jxl, sprite-sheet]
 ---
 
@@ -31,8 +31,18 @@ AXPress 或 `NSRunningApplication.activate` 回報成功後仍要讀回實際視
 
 ## 原圖封存
 
-- 使用者確認 Grok Bot 頭像原圖只封存 **4×4 原始 sprite sheet**，扁平放在 Google Drive `Media/My Draw/Grok Bot Icon/`（`<nn>-<bot>.jxl`），不存 GIF（256 色調色盤會壓縮色彩）也不存分幀圖。
-- 封存格式採用 **JPEG XL** 高品質視覺無損 `cjxl <src> <dst> -d 0.8 -e 8 --patches=1`（保留 24-bit 全彩與二次元細線、`--patches=1` 可對 4×4 重複區塊去重）。Google Drive 網頁端不原生預覽 `.jxl`，但 macOS Finder／QuickLook 與現代瀏覽器可看。轉檔後以 `djxl` 與 `magick identify` 確認可解碼回 `1254×1254` `TrueColor` RGB，上傳後用 `rclone check` 驗證。
+- 使用者確認 Grok Bot 頭像原圖只封存 **4×4 原始 sprite sheet**，放在 Google Drive `<GoogleDrive>/Media/My Draw/Grok Bot Icon/`（舊版 9 隻已歸檔至 `V1/`；新版 10 隻含 `10-event-bot` 放在 `V2/`，同時保留 `.gif` 與 `.jxl`）。
+- 封存格式採用 **JPEG XL** 高品質視覺無損 `cjxl <src> <dst> -d 0.8 -e 8 --patches=1`（保留 24-bit 全彩與二次元細線、`--patches=1` 可對 4×4 重複區塊去重）。Google Drive 網頁端不原生預覽 `.jxl`，但 macOS Finder／QuickLook 與現代瀏覽器可看。轉檔後以 `djxl` 與 `magick identify` 確認可解碼回 `TrueColor` RGB，上傳後用 `rclone check` 驗證。
 - 取原圖前先用 `magick identify` 確認為高解析 `TrueColor`，避開 `decoded/`（從 GIF 解回的 256 色 PNG）與縮小預覽（例如好康 Bot 的 `work/bighead-sheet.png` 僅 800×800，真正的 1254×1254 原圖在 `~/.codex/generated_images/`）。
+
+## Nano Banana 3 生成與無閃爍 GIF 管線（2026-12-14 驗證）
+
+- **Style-First 平塗賽璐璐**：使用 `gemini-nano-banana-3` 生成 4×4 序列圖時，須將 `2D flat-color anime cel-shaded, strictly flat fill colors, hard-edged 2-tone toon shadows, NO soft gradients, NO airbrushing` 放在 prompt 最前面，避免頭髮軟漸層在 16 格間漂移導致 GIF 閃爍。
+- **單一超大頭輪廓鎖定**：統一多隻角色頭圍比例（如 `01-grok-bot` 的 1.5 頭身大頭＋極小身體）時，只傳入基準輪廓 sheet 當參考圖並以文字描述新角色細節；若同時傳入舊版柔和厚塗或高帽子原圖，比例會被拉回 ~1.8 頭身。透過 `VERTEX_API_KEY`（`genai.Client(vertexai=True, ...)`）可產出 `2K`（`2048×2048`）原圖，並需逐隻序列呼叫（間隔 ~4 秒）避開並發 RPM `429 RESOURCE_EXHAUSTED`。
+- **無閃爍與可讀節奏編碼**：`ffmpeg` 兩階段 `palettegen=max_colors=256:stats_mode=full` 搭配 `paletteuse=dither=none`（避免 `sierra2_4a` 誤差擴散在平塗色塊產生噪點爬動）；每格時長對齊 `10ms` 倍數，16 個關鍵姿勢總循環約 `3.2–3.8s`（快速過渡 `80–110ms`、一般律動 `140–160ms`、笑點定格 `300–420ms`、待機呼吸合計 `~600ms`）。
+
+## 本機連線異常排查
+
+- `Grok Bot.app` 若出現無法連線本機電腦，可檢查 `~/.grokbot/local-exec-daemon.log` 是否出現 `ConnectError (ENOTFOUND)` 或 `watch_outage`。若公網 DNS（`1.1.1.1`）正常而本機失敗，先執行 `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder` 清快取並檢查 Tailscale DNS（`100.100.100.100`）；若為上游 gateway 波動，daemon 會於連線恢復後自動記錄 `outcome: "reconnected"`。
 
 歷代成品路徑、各角色規格、播放樣本與教材交接見 `git show 54da0f0adfdb3dacb3bca59a729b12975d44ec9b:tools/grok-bot/animated-avatar-file-import.md`。
