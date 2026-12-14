@@ -31,3 +31,5 @@ GPU 主機是 valkyrie / mazu / cthulhu / athena；鎖 `/tmp/aig-ge-gpu.lock` �
 bf16 sine 的語意結構也已驗證可行（`gen/fptrig_proto.py`，0/65536）：34 位小數的每指數 2/π 常數、8×36 乘法、Q24、四項級數；三項會錯 6 個輸入，且不需要 leading-zero 正規化。
 
 bf16 sine 的語意資料通路（2026-12-14，`gen/fptrig_proto.py` + `gen/fptrig_aig.py`）：定點模型 0/65,536 逐位元正確，AIG `&cec` 通過，面積 17,721@288 → 14,895@237（表解是 31,198@29，VBS 7,892@358）。三個會改變做法的數字：約化常數要 **34 位小數**（26 位錯 60 個輸入）、級數要**四項**（三項錯 6 個）、**不需要 leading-zero 正規化**。兩個看似有利的方向實測為零：quarter-quadrant octant 需要 (cos±sin)/√2 反而更貴；Booth radix-4 因為負 digit 要在執行期補數（每個 pp cell 多一個 XOR），淨值接近零。這個 class 的地板約 **14k AND**：逐位元正確逼出 K=26/Q=23，而一個 partial product ≈ 8 AND。真正的收益來源是**每級 Horner 用不同的 accumulator 尺度**（內層誤差被 t ≤ 0.25 衰減），不是拓撲。
+
+fp16 sine（ex226，`gen/fptrig16_proto.py` + 格式參數化的 `gen/fptrig_aig.py`）：0/65,536、`&cec` 通過、14,132@419（bf16 版 11,541@348），ex226 分數 31.94 → 40.55。兩個可直接沿用的結論：(1) **fp32→fp16 的兩段捨入不需要模擬**——全輸入量測顯示真值最接近 fp16 tie 的距離是 2^-21.0 ulp，而 binary32 那一跳最多移動 2^-24 ulp，所以單次 11-bit 捨入就是正確的；反而「模擬不夠寬的中間 hop」（20 bit）會錯 42 個輸入，比不模擬更糟。(2) 格式參數化的關鍵是約化常數用 `2^(p−ULOG)`（ULOG = 乘數 MSB 的 log2，bf16 = 7、fp16 = 10），那個 −ULOG 讓 mod 4 合法，改格式時不能省。
