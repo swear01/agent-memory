@@ -25,7 +25,8 @@ tags: [pi, pi-web-access, web-search, fleet]
 - 0.48.0 用 node `exec` 跑 credential command，Linux 上就是 `/bin/sh -c`，而 Ubuntu 的 `/bin/sh` 是 `dash`。`!sh -c '. "$HOME/.secrets" …'` 其實是第二層 `dash`。
 - `~/.secrets` 用了 bash 才合法的 `anthropic-use-lab() { … }`（函式名帶 hyphen）時，dash 對整份 `-c` 字串 parse 失敗（exit 2）就中止，連前面的 `export EXA_API_KEY` 與後面的 `printf` 都不執行，輸出空 → 非零結束 → `command-failed`。`sh -n ~/.secrets` 可重現。
 - 修法：函式名改成 POSIX 名稱（`anthropic_use_lab`），hyphen 名稱改用 `alias`（alias 在 dash 是合法語法，不會炸）。所有 provider 都用同一條 `!sh` 指令，所以一個語法錯誤會同時廢掉 exa/brave/tavily/serper 全部。
-- 驗證：`sh -n ~/.secrets`、`bash -n ~/.secrets`，逐條跑 `~/.pi/web-search.json` 內每個 `!` 指令看 rc 與長度，最後實際呼叫一次 web_search 看回 `Provider: exa`。
+- 實驗室機器（zeus/valkyrie/athena/cthulhu/mazu，共用 NFS home）的 `/bin/sh` 是 bash，不會出現這個錯誤，`sh -n` 也會過；Mac 的 `/bin/sh` 同樣是 bash。只有 oracle 會發作。所以檢查一律用 `dash -n ~/.secrets`。2026-12-14 已在 Linux 共用 home、oracle 與 Mac 都套用這個改名。
+- 驗證：`dash -n ~/.secrets`、`bash -n ~/.secrets`，逐條跑 `~/.pi/web-search.json` 內每個 `!` 指令看 rc 與長度，最後實際呼叫一次 web_search 看回 `Provider: exa`。
 - 為什麼沒 fallback：auto 鏈只有一般錯誤會 `fallbackErrors.push` 到下一個 provider；`catch` 明確 `if (err instanceof CredentialResolutionError) throw err`，憑證類錯誤是設計成直接爆掉（0.48.0 `gemini-search.ts`）。`isExaAvailable()` 又固定回 true，所以 exa 一定被選中。要回退只能修憑證來源或改設定，不要等自動跳。
 
 
