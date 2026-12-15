@@ -3,7 +3,7 @@ title: Grok Bot GIF 頭像的原生設定入口與 Mac 播放驗證
 scope: tools/grok-bot
 status: verified
 created: 2026-10-09
-updated: 2026-12-14
+updated: 2026-12-15
 tags: [grok-bot, gif, avatar, macos, jxl, sprite-sheet]
 ---
 
@@ -38,7 +38,7 @@ AXPress 或 `NSRunningApplication.activate` 回報成功後仍要讀回實際視
 ## Nano Banana 3 生成與無閃爍 GIF 管線（2026-12-14 驗證）
 
 - **Style-First 平塗賽璐璐**：使用 `gemini-nano-banana-3` 生成 4×4 序列圖時，須將 `2D flat-color anime cel-shaded, strictly flat fill colors, hard-edged 2-tone toon shadows, NO soft gradients, NO airbrushing` 放在 prompt 最前面，避免頭髮軟漸層在 16 格間漂移導致 GIF 閃爍。
-- **單一超大頭輪廓鎖定**：統一多隻角色頭圍比例（如 `01-grok-bot` 的大頭＋極小身體）時，只傳入基準輪廓 sheet 當參考圖並以文字描述新角色細節；若同時傳入舊版柔和厚塗或高帽子原圖，比例會被拉回 ~1.8 頭身。戴帽角色（學士帽、水手帽、貝雷帽、軍帽）須明確要求將帽子**壓扁戴低、微遮額頭／瀏海上緣**，避免帽子往上佔空間導致臉部被等比縮小。
+- **單一超大頭輪廓鎖定與頭圍對齊**：統一多隻角色頭圍比例（如 `01-grok-bot` 的大頭＋極小身體）時，只傳入基準輪廓 sheet 當參考圖並以文字描述新角色細節；若同時傳入舊版柔和厚塗或高帽子原圖，比例會被拉回 ~1.8 頭身。鎖定「臉頰＋髮寬佔格寬 `~70–75%`、下巴落在格高 `~72%`、極小身體縮在下巴正下方」：戴帽角色（學士帽、水手帽、貝雷帽、軍帽）須明確要求將帽子**壓扁戴低、微遮額頭／瀏海上緣**；獸耳與耳羽角色（如 `04-hapi-owl`）亦須將耳羽**壓低貼齊頭頂兩側**，不可保留高聳垂直耳羽或額外 `10–12%` 頂部留白，否則臉部會被等比縮小。生成後逐格從 `2048×2048` 原圖偵測前景包圍盒，依 `clamp(max_h + 0.02*cw, 0.85*cw, 0.94*cw)` 置中緊貼裁切為 `256×256`，並與 `01-grok-bot` 並排目視比對頭圍後再匯出。
 - **Vertex AI Express Mode 區域路由**：`VERTEX_API_KEY`（Express Mode）若未指定 `location`，邊緣閘道會依出口 IP 導向 `asia-southeast1`，導致 `global`-only 模型（如 `gemini-nano-banana-3`）回 `404 NOT_FOUND`；若只傳 `location="global"` 不傳 `project` 又會回 `403 project None`。解法是從錯誤訊息取出綁定的 Project Number，同時傳入 `project="<project_number>"` 與 `location="global"`（`genai.Client(vertexai=True, api_key=<VERTEX_API_KEY>, project=<project_number>, location="global")`），即可穩定產出 `2K`（`2048×2048`）原圖；多隻生成時採逐隻序列呼叫（間隔 ~4 秒）避開 RPM `429`。
 - **無閃爍與可讀節奏編碼**：`ffmpeg` 兩階段 `palettegen=max_colors=256:stats_mode=full` 搭配 `paletteuse=dither=none`（避免 `sierra2_4a` 誤差擴散在平塗色塊產生噪點爬動）；每格時長對齊 `10ms` 倍數，16 個關鍵姿勢總循環約 `3.2–3.8s`（快速過渡 `80–110ms`、一般律動 `140–160ms`、笑點定格 `300–420ms`、待機呼吸合計 `~600ms`）。
 
