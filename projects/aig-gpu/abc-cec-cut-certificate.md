@@ -2,12 +2,14 @@
 title: 大型 AIG 單次 ABC CEC 逾時時用逐替換證明
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [AIG, ABC, CEC, resub, verification]
 ---
 
 大型 AIG 的 `abc -q 'cec -n INPUT OUTPUT'` 可能卡在 FRAIG 或 SAT，EPFL hyp 和 hyp×2 即使分 PO 或驗證連續的替換前綴也曾逾時。若每個替換對切窗的全部輸入列都等價，可先逐替換做位置 CEC，再獨立重建全圖。只從原圖與同批已提交替換取資料，並把證明綁到實際輸出的 SHA-256。
 
+
+整圖 `&cec` 逾時時，先用 `abc -q '&cec -h'` 確認這版有 `-x`，再用 `abc -q "&cec -x INPUT.aig OUTPUT.aig"` 對相同兩個檔案換求解器，核對 `Networks are equivalent`。驗證 [resub 窄 cut 排序](https://github.com/swear01/AIG/commit/35c52f78518d64b26e2617f96bbec58883724436) 的 buggy_ridecore-comb 完整 resyn2rs 輸出時，預設 `&r INPUT.aig; &cec OUTPUT.aig` 逾時，換用上述指令後完成等價證明。兩個指令的讀檔方式也不同，無法只憑這次結果推論求解器的速度。
 
 netcard 的 resyn2 驗收若卡在未分區 CEC，可直接跑 `abc -q "cec -n -p INPUT OUTPUT"` 對原始輸入與量測輸出做分區 CEC。PR #81 的未分區比較超過 20 分鐘仍在跑，分區版完成 2923 個分區並回報等價。保留 `-n` 以固定 PI／PO 順序，結論要核對最後的 `Networks are equivalent`。對分區比較也逾時的電路再使用下面的逐替換證明。 [AIG PR #81](https://github.com/swear01/AIG/pull/81)
 
