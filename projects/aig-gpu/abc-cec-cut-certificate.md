@@ -2,7 +2,7 @@
 title: 大型 AIG 單次 ABC CEC 逾時時用逐替換證明
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-06
+updated: 2026-12-15
 tags: [AIG, ABC, CEC, resub, verification]
 ---
 
@@ -17,3 +17,11 @@ netcard 的 resyn2 驗收若卡在未分區 CEC，可直接跑 `abc -q "cec -n -
 4. 保存原圖、快照、各組切窗、獨立重建圖和最終輸出的雜湊與正向 CEC 日誌。ABC 分割模式的進度有時以 CR 分隔，可先把 CR 轉成換行，再檢查有整行以 `Networks are equivalent` 開頭。逾時或未判定的比較不能當證明。
 
 在 AIG 的 B2 resub 驗收用這個方法證明 hyp／hyp×2 的 CPU 輸出，分別覆蓋 5,915／11,830 個提交替換。GPU 的輸出再對已證 CPU 錨點做 CEC，ABC 以結構雜湊直接通過。 [AIG CPU resub PR #51](https://github.com/swear01/AIG/pull/51)
+
+### SOP balance 的新舊版本比較
+
+在 [AIG 的寬 cut 儲存改動](https://github.com/swear01/AIG/commit/f1cf129b108d6543b26dc0957c28f11ae923b963) 上，sixteen 整圖輸入對最佳化結果的 ABC `&cec` 長時間沒有結論。先用 `abc -q "&r OLD.aig; &cec NEW.aig"` 比同一輸入、相同參數的新舊輸出，三組都通過。這一步只證明新版沿用基準版的功能。要把證明接回原圖，可依下列方式檢查一輪 `rewrite -d -K 5/6`。
+
+1. 在診斷建置從 `emit` 完成後、進入提交前取出整批 ReplacementRecord 與該輪輸入快照。核對每個根只出現一次，所有外部引用的節點 ID 小於根，局部 AND 只讀先前的指令。若有前向引用、丟棄替換或多輪，不能直接套用這份單輪證明。
+2. 以替換程式讀取的舊節點為獨立變數，用一個 64 位元字窮舉至多六個變數。對原根沿舊 fanin 遞迴到相同邊界，並對新程式算出真值表。兩邊要含常數和反相。若原 cone 走到未列入的 PI，這個局部證明沒有結論，不能把它當常數。sixteen 的三組實測每筆都能直接證明。
+3. 在獨立檢查程式按舊拓撲順序重播替換，結構雜湊遇碰撞要比對完整 fanin 對，並處理常數、重複及互補 literal。先比原始 AIGER 與快照的全部 PO，再逐一比重建圖與診斷版、未插樁版的全部 PO，PI 和 PO 均按位置配對。每次比較的兩張圖必須共用同一張結構雜湊表。結構不同時另做 CEC。保留輸入、記錄及輸出雜湊。
