@@ -17,3 +17,5 @@ created: 2026-08-26
 [原始診斷與查證紀錄](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/tools/hapi/session-permission-preference.md)
 
 - **2026-12-14 使用者指定：pi 的 worker session 一律用 `yolo`。** 從 pi 主 session 派工（`spawn_peer`）要明確傳 `permissionMode: "yolo"`；省略會落到 hub 的 peerSpawnDefaults，被工具核准卡住。既有的 session 可用 `hapi set-mode <id> yolo` 補救（已驗證：`OK - … is now yolo`，四個 worker 一次改完）。這是使用者的偏好，優先於上面「依 agent 傳 auto/autoReview」的一般規則。
+
+- **2026-12-14 使用者指定：不再跑的 peer session 要主動關掉。** 每批 worker 回報並收完結果後，把 idle 的 session 用 `~/.agents/skills/hapi-session-control/scripts/archive-peer.py <id>…` 封存（輸出 `archived` 或 `already_inactive` 才算關閉）；同一時間只留還在跑的線。不要等使用者提醒，也不要把 idle 的 session 留在 `list_peers` 的 active 清單裡。
