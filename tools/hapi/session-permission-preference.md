@@ -2,7 +2,7 @@
 title: HAPI 新 session 漏傳 Auto 會卡在工具核准
 scope: tools/hapi
 status: active
-updated: 2026-11-28
+updated: 2026-12-14
 created: 2026-08-26
 ---
 
@@ -15,3 +15,5 @@ created: 2026-08-26
 - 0.35 的工具和封存路徑見 [peer CLI 對照](peer-cli-0-35-command-changes.md)。驗證 Skillshare 部署時，查發布 commit 是 source 的 ancestor，再查實際 target 是否包含規則；乾淨的 detached merge 可合法存在。
 
 [原始診斷與查證紀錄](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/tools/hapi/session-permission-preference.md)
+
+- **2026-12-14 使用者指定：pi 的 worker session 一律用 `yolo`。** 從 pi 主 session 派工（`spawn_peer`）要明確傳 `permissionMode: "yolo"`；省略會落到 hub 的 peerSpawnDefaults，被工具核准卡住。既有的 session 可用 `hapi set-mode <id> yolo` 補救（已驗證：`OK - … is now yolo`，四個 worker 一次改完）。這是使用者的偏好，優先於上面「依 agent 傳 auto/autoReview」的一般規則。
