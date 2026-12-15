@@ -2,8 +2,12 @@
 title: CVSD Lab 的 SDF、PrimeTime、Innovus 與共用 ADFP 陷阱
 scope: projects/ntu-cvsd-adfp
 status: verified
-updated: 2026-12-10
+updated: 2026-12-15
 ---
+
+- **找不到獨立的 ADFP Lab，或擔心用了錯的 VM。** 先查 COOL 作業列表與[本次公告](https://cool.ntu.edu.tw/courses/62338/discussion_topics/556675)，只看編號 Lab 或教材會漏掉。115-1 全班須在 ADFP workstation 使用指定製程合成，交面積、時序和閘級模擬截圖。先按[帳號公告](https://cool.ntu.edu.tw/courses/62338/discussion_topics/528541)核對校信配發的個人帳號、課程入口、遠端提示字元與 home，再核對實際載入的合成庫和模擬庫。此次未見固定 VM 編號要求，勿把當次 hostname 當永久分配。遵守課程與平台資料限制，不把帳密、製程檔或工作站畫面存入共享記憶。
+- **Guacamole 顯示等待或選檔後找不到輸入。** VPN up 和入口可開只證明入口可達。專用 Chromium 的畫面與視窗文字不同步時，重開該入口並確認 XFCE 和終端實際回應。先從側欄開啟個人 home 裝置、確認當前目錄再上傳，核對遠端清單或終端。若輸入法攔截或快捷鍵打成字母，先確認英文輸入和前景，改傳短檔名腳本，在 cb 環境用短指令執行。
+- **VCS 功能通過仍有 SDFCOM_NL。** 115-1 Lab 3 ALU 換 N16 後，SDF 2.1 與 3.0 都觀察到負 recovery 限制警告。用 `+sdfverbose` 核對警告類別與總數、SDF TIMINGCHECK 和模型對應檢查。分開報功能、setup slack、標註錯誤與警告。不可把正 slack 當 reset 檢查通過，也不要把自訂零警告檢查當成助教要求。不得以屏蔽警告、改製程庫或改掉負值宣稱已解決。
 
 - **忽略規則刪到 Lab1／Lab2 的必要輸入，或歸檔時覆蓋已交 PDF。** Git 留英文頂層 Lab 目錄和重跑必需的 source、bench、filelist、reference；老師提供的 `Lab2_alu_s.v`／`Lab2_alu_s.sdf` 與 Lab1 標準答案 `program_out.txt` 要保留，製程 library 只保留引用，不存大 FSDB/VCD、工具 binary 或 cache。Drive 各 Lab 分 `materials/`、`submission/`、`evidence/` 並用 SHA256SUMS 核原始 PDF、回條與必要證據。舊 `verify_adfp.sh` 依賴指定 home 輸入與固定日期目錄，先讀 README；歸檔不等於重跑、重交或評分。
 - **Lab3 只有合成成功，卻說 gate sim 通過。** 分別跑 VCS RTL、`dc_shell -f synthesize.tcl`、VCS gate；`write -format verilog -hierarchy -output ALU_GTECH.v` 在 compile 前，SDF 由獨立 gate bench 的 `$sdf_annotate("ALU.sdf", my_alu)` 啟用。新 run 目錄保留官方 source hash、非零 GTECH count、DC 無 errors、明確的模擬 PASS 與 SDF annotation counts。零 annotation warnings 只限該階段，供應的 DC warnings 保留。
