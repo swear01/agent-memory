@@ -50,3 +50,5 @@ fp16 sine（ex226，`gen/fptrig16_proto.py` + 格式參數化的 `gen/fptrig_aig
 IWLS 2026 比較排名時分開報告固定 VBS 封頂分數與加入我方後的模擬排名。固定數列用 `scripts/score_ladder.py` 做輪次比較。排名用 `scripts/score_joined.py` 對 12 隊已獲官方認可的 10,537 份 AIG 實際跑 ABC print_stats，核對 scores.csv 全部 1,200 格及 12 個總平均後才把我方快照加入聯集，再重建 VBS 重算所有隊伍。直接讀 AIGER header 的面積在 ex211、ex216、ex253 各有一個前緣值比 ABC 多 1，會改變深度集合。固定分數不能直接插進官方榜。公開隊伍的電路只用於評分。
 
 若 log 在接近 1 的兩個指數區間需要昂貴的直接表，嘗試用輸出指數的單調門檻預算位移和半 ULP，對同一尾數跨輸入指數求合法捨入區間交集，分段擬合後對例外做稀疏精確修正。比較直接表、兩小表與修正成本，先做原真值表完整電路等價驗證，再比較相同深度的最小 AND。[第八輪研究](https://github.com/swear01/iwls-contest/issues/2#issuecomment-7743363579)
+
+IWLS 保留通過真值表驗證、符合命名層數範圍的完整 Pareto 前緣。若新電路比該題最深的凍結目標更深但面積更小，固定深度分數不變，加入第 13 隊重算時卻可能新增共同深度。用上輪前緣加本輪未超過原上限的新點做對照，別連同既有深點一起刪掉。追蹤優勢題時先從上輪 joined.tsv 固定領先題目，再分開計算固定深度、完整前緣與對手分差。參見 [第九輪驗證](https://github.com/swear01/iwls-contest/tree/main/ladder/seed9)。
