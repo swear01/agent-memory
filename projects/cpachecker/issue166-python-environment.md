@@ -4,7 +4,7 @@ project: swear01/cpachecker
 tags: [vguide, issue166, python, z3, reproducibility]
 status: active
 created: 2026-09-02
-updated: 2026-09-03
+updated: 2026-12-15
 ---
 
 # 目前狀態
@@ -29,7 +29,7 @@ Canonical spec：
 - venv：同目錄 `.venv`；
 - interpreter：`/usr/bin/python3.14`，重建時為 Python 3.14.4；
 - 唯一第三方 Python dependency：`z3-solver==5.1.0.0`，import name 是 `z3`；
-- `requirements.txt` 是 source of truth，`.venv` 是可丟棄的 build product；
+- `requirements.txt` 是 source of truth，`.venv` 是可丟棄的 build product（2026-12-15 瘦身時已刪除，使用前先重建）；
 - 呼叫時顯式用 `.venv/bin/python`，不要依賴 activation 或裸 `python3`。
 
 相關 #166 與 reused #138 Python files 的其他 imports 全是 stdlib 或 local modules。Shell formal

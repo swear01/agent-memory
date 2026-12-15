@@ -5,7 +5,7 @@ scope: project
 tags: [vguide, experiments, provenance, preregistration]
 status: active
 created: 2026-08-30
-updated: 2026-09-30
+updated: 2026-12-15
 ---
 
 ## 凍結與啟動
@@ -30,5 +30,6 @@ updated: 2026-09-30
 [完整原文](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/projects/cpachecker/vguided-experiment-provenance.md)
 
 - 啟動前核對實際選集用途、成員順序及內容，避免把 `excluded_trivial_solved` 當 non-trivial 目標。誤跑結果保留其真實範圍，重跑用獨立輸出目錄。
+- **2026-12-15 已瘦身 `~/cpachecker-experiments`（140G → 12G）。** 已刪除 solver/JNI libs、jar、`.venv`、`lib/native`、`cfa.dot`、CPAchecker `Report.html`／`Counterexample.*.html`、`source.tar` 與 runtime tarball。其餘 >1M 的檔案（如 `refinements.jsonl`、`task_summary.json`、`REGISTRY-DIRECT.json`、`CPALog.txt`、`cpa.log`、benchexec table）都原地壓成 `*.zst`，用 `zstdcat` 讀；README 與各 `REPORT.md` 不變。舊報告的 runnable checker 讀原始路徑會失敗，要先 `zstd -d` 對應檔案；被刪的 runtime 和 viewer 需從 cpachecker repo 重建。
 
 [合併來源](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/cpachecker/selected-dataset-identity.md)
