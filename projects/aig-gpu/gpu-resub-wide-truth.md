@@ -2,7 +2,7 @@
 title: AIG GPU 寬 resub cut 用分組真值表控制每 thread stack
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-08
+updated: 2026-12-16
 tags: [AIG, CUDA, resub, truth-table]
 ---
 
@@ -11,3 +11,7 @@ tags: [AIG, CUDA, resub, truth-table]
 用共同賦值的子集先排除候選時，只把可能命中的根交給完整搜尋。子集上的常數、literal 或兩層式可能是碰撞。逐個重驗所有碰撞會放大 `-N 2` 的配對成本，重搜整個有命中的根可把這份成本限制在一次。抽查 K=9–12、N=0–2 和零增益模式時，逐根對照完整搜尋能檢查篩選有無漏掉候選。驗 CUDA 還要跑 `synccheck` 確認遮罩中各 lane 都到達同一個投票。
 
 在 #93 的第一次精確 K=12 kernel launch，12,944 bytes frame 使 RTX 4090 的 NVML 常駐量上升 948–950 MiB，CUPTI 沒有等大的配置事件。把 64 個真值表 words 分給 16 個 lanes，每個 lane 最多四個 words，frame 降到 7,888 bytes。比對 NVML 與 CUPTI 時也要對齊 `cudaMalloc` 的整個 host 呼叫區間。6s299b685-comb 的短尖峰先出現在 NVML，約 0.1 ms 後才有 CUPTI 配置紀錄，實際來自 396 MiB 的 commit scratch 成長。 [AIG PR #95](https://github.com/swear01/AIG/pull/95)
+
+更動 `resub` 的剪枝或暫存陣列後，重新量暫存器上限、實際常駐 block 數及顯存峰值。slot 數依 CUDA 查到的常駐上限分配，壓低暫存器上限有時同時增加溢出到 local memory 的存取和全域工作區。在 RTX 4090、CUDA 13.5 測試[配對剪枝](https://github.com/swear01/AIG/commit/83ee335a73ec38ae56c3f61c6969284bf79b1f88) 時，每執行緒上限 128 比 80 更快且少用工作區。換裝置或編譯器後應重測。固定相同的中間圖比搜尋，再另測原生 `resyn2rs`，以免上游提交順序改變後續工作的成本。
+
+若 `resub -K 10 -N 2` 在 b19 的第 12 步偶發 GPU 非法存取，檢查追加回合篩選 kernel 的 unate 和 factor 清單。曾在剪枝實驗版重現 stack 陣列經指標傳遞後的錯誤。移到每個常駐 slot 的獨立裝置空間後，以同一份固定輸入重啟程序 100 次，另跑 memcheck 與 synccheck，皆未重現。尚未確認編譯器或驅動是根因。清單需求隨新增閘數上限變化，`-N 0/1/2` 各需 0/1/3 張。只用同一個常駐程序重跑可能漏掉首次啟動的問題。
