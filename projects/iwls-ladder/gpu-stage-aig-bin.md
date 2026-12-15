@@ -2,7 +2,7 @@
 title: IWLS ladder 的 GPU 階段被誤判成「本機沒有 GPU」
 scope: projects/iwls-ladder
 status: active
-updated: 2026-12-15
+updated: 2026-12-16
 tags: [IWLS, AIG, GPU, polish_compare, AIG_BIN, athena]
 ---
 
@@ -46,3 +46,7 @@ fp16 sine（ex226，`gen/fptrig16_proto.py` + 格式參數化的 `gen/fptrig_aig
 做多架構 seed 篩選時，即使被舊前緣支配，也先保留每種不同資料路徑的代表做 GPU 深度掃描。使用同一份固定 VBS，分開比較原始生成、ABC 重映射、GPU 和跨輸出合併的效果。同一架構只調 K、精度或移位順序歸在同一組。第六輪逐一把每顆 seed 的 GPU 輸出加回原基準時，19 題存在原先受支配卻能反超的候選。若某一深度的面積突然差十幾倍，先量各輸出各自的深度，試 `gen/cone_portfolio.py` 在深度上限內選擇不同來源，按共享後的 AND 聯集計價，再跑全電路 `&cec`。這種混合會沿用舊 seed，若來源已包含本輪 GPU 輸出，分析時不能算在 GPU 前的增益。[研究紀錄](https://github.com/swear01/iwls-contest/issues/2)
 
 如果從現有前緣逐輸出挑選仍卡在某一層，檢查下一層的小電路能否分別重映射各輸出。用 `gen/remap_outputs.py` 保留同一個 seed 在多種 K 及 SOP 平衡下的不同結果，即使某次整體映射未達深度，也保留其中達標的輸出。若仍有少數高位拖慢平方器，用 `gen/focus_outputs.py` 分別映射整體、臨界群和單一位元，再用共享 AND 聯集選解。全電路通過 ABC 等價及面積深度檢查後再送 GPU。多個映射仍屬同一來源，報告要分開比較新語意架構、舊電路重組及聯集。[第七輪實驗與對照](https://github.com/swear01/iwls-contest/issues/2#issuecomment-7736729465)
+
+IWLS 2026 比較排名時分開報告固定 VBS 封頂分數與加入我方後的模擬排名。固定數列用 `scripts/score_ladder.py` 做輪次比較。排名用 `scripts/score_joined.py` 對 12 隊已獲官方認可的 10,537 份 AIG 實際跑 ABC print_stats，核對 scores.csv 全部 1,200 格及 12 個總平均後才把我方快照加入聯集，再重建 VBS 重算所有隊伍。直接讀 AIGER header 的面積在 ex211、ex216、ex253 各有一個前緣值比 ABC 多 1，會改變深度集合。固定分數不能直接插進官方榜。公開隊伍的電路只用於評分。
+
+若 log 在接近 1 的兩個指數區間需要昂貴的直接表，嘗試用輸出指數的單調門檻預算位移和半 ULP，對同一尾數跨輸入指數求合法捨入區間交集，分段擬合後對例外做稀疏精確修正。比較直接表、兩小表與修正成本，先做原真值表完整電路等價驗證，再比較相同深度的最小 AND。[第八輪研究](https://github.com/swear01/iwls-contest/issues/2#issuecomment-7743363579)
