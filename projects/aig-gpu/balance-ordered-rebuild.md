@@ -2,7 +2,7 @@
 title: AIG GPU balance 的動態到達層數與暖跑顯存
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-08
+updated: 2026-12-16
 tags: [AIG, CUDA, balance, profiling]
 ---
 
@@ -10,15 +10,15 @@ GPU `balance` 去掉長樹回退時，先用 sixteen 之類高共享圖對照單
 
 RTX 4090 上測完整 `resyn2` 時，至少在同一 CLI 程序重讀輸入做一個暖樣本。首次完成仍可能在第二次分配失敗。balance 的拆樹工作區用前綴和分配葉子區段，並和其他 pass 共用候選儲存，可避免留住另一份按全圖上界配置的替換記錄。驗證時分開記單算子與整鏈，存各樣本 AND、深度、位置 CEC 結果與顯存峰值。 [AIG PR #63](https://github.com/swear01/AIG/pull/63)
 
-追 `resyn2` 深度差時，先插 `stats` 找到第一個分歧，再交換同一步的 AIGER 快照。確認重讀後的 AND、深度相符，分別跑兩套 rewrite 和 balance。Athena 的 twenty 在 `5d3e40c` 與 CULS-fast `6e858eb` 的第一個 balance 同為 94 層。固定 AIG 的第 5 步輸入後，第 6 步 AIG `rewrite -z` 到 96 層，CULS 到 81 層。各自輸出交給兩套 balance 都得到 92／70 層。後段 balance 的落差可能來自上一個 rewrite 提供的結構。同 gain 時選較淺是 AIG 既有規則。對照 CULS 時用 `abcs resyn2`，它的原生 `resyn2` handler 有額外步驟。完整逐步數據在 Athena 的 `~/aig-archive/aig-round4/depth/REPORT.md`。
+追 `resyn2` 深度差時，先插 `stats` 找到第一個分歧，再交換同一步的 AIGER 快照。確認重讀後的 AND、深度相符，分別跑兩套 rewrite 和 balance。Athena 的 twenty 在 `5d3e40c` 與 CULS-fast `6e858eb` 的第一個 balance 同為 94 層。固定 AIG 的第 5 步輸入後，第 6 步 AIG `rewrite -z` 到 96 層，CULS 到 81 層。各自輸出交給兩套 balance 都得到 92／70 層。後段 balance 的落差可能來自上一個 rewrite 提供的結構。同 gain 時選較淺是 AIG 既有規則。對照 CULS 時用 `abcs resyn2`，它的原生 `resyn2` handler 有額外步驟。完整逐步數據在 Athena 的 `~/Documents/archive/aig-archive/aig-round4/depth/REPORT.md`。
 
-追 oski15a08b00s-comb 約 1,200 層對 CULS 714 層的落差時，先做第 2 步 rewrite 之後的 refactor + balance 快照互換。AIG 的 1,220 層快照交給 CULS 後到 1,156／1,092 層，交給 AIG 兩步均為 1,220 層。反過來取 CULS 第 7 步的 953 層快照，AIG 的後三步可到 641 層。把 CULS rewrite 庫擴到這張圖仍約 1,200 層。診斷這種情形優先定位 refactor 的輸出結構與早期快照，再看後續 balance 或 rewrite 能利用哪些機會。原始對照與快照 SHA 在 Athena 的 `~/aig-archive/aig-round4/depth-small/REPORT.md` 與 `oski-crossover.jsonl`。
+追 oski15a08b00s-comb 約 1,200 層對 CULS 714 層的落差時，先做第 2 步 rewrite 之後的 refactor + balance 快照互換。AIG 的 1,220 層快照交給 CULS 後到 1,156／1,092 層，交給 AIG 兩步均為 1,220 層。反過來取 CULS 第 7 步的 953 層快照，AIG 的後三步可到 641 層。把 CULS rewrite 庫擴到這張圖仍約 1,200 層。診斷這種情形優先定位 refactor 的輸出結構與早期快照，再看後續 balance 或 rewrite 能利用哪些機會。原始對照與快照 SHA 在 Athena 的 `~/Documents/archive/aig-archive/aig-round4/depth-small/REPORT.md` 與 `oski-crossover.jsonl`。
 
-同一份 oski 第 2 步快照再做 refactor 消融。AIG 改為 MFFC-only 或從 PO 分區後，refactor 仍為 1,220 層，接 balance 約 1,219 層。只放寬舊節點重用到層數較低的前向 ID，結果與 AIG 原路徑相同。CULS strict level 模式仍為 1,156／1,092，虛擬時序檢查的預設模式在該快照亦沒有拒絕候選。CULS 把 cut 上限降到 6 葉可到 1,105／990，AIG 的 6／10／12 葉均維持 1,220。優先對齊相同臨界根的葉邊界和兩個相位輸出的 factor 結果，再查各自選中的替換。原始資料見 Athena 的 `~/aig-archive/aig-round4/depth-small/oski-refactor-windows.jsonl`。
+同一份 oski 第 2 步快照再做 refactor 消融。AIG 改為 MFFC-only 或從 PO 分區後，refactor 仍為 1,220 層，接 balance 約 1,219 層。只放寬舊節點重用到層數較低的前向 ID，結果與 AIG 原路徑相同。CULS strict level 模式仍為 1,156／1,092，虛擬時序檢查的預設模式在該快照亦沒有拒絕候選。CULS 把 cut 上限降到 6 葉可到 1,105／990，AIG 的 6／10／12 葉均維持 1,220。優先對齊相同臨界根的葉邊界和兩個相位輸出的 factor 結果，再查各自選中的替換。原始資料見 Athena 的 `~/Documents/archive/aig-archive/aig-round4/depth-small/oski-refactor-windows.jsonl`。
 
 後續在 `ab6222c` 重做同快照追蹤。CULS-fast MFFC refactor 的面積上限直接用 `nSaved`，所以普通 `rf` 也可選零增益。oski 的兩個臨界 PO 各有 64／128 個根選到零增益、少一層的互補相位。它把串接 mux 後的遮罩移到先到達的分支，延遲輸入到根由三層改成兩層。強制 CULS 正增益後，兩個 PO 都失去 64 層改善。AIG 對齊同一 cut 能得到等價且同層數的因式分解，預設面積預算卻捨棄這批候選。
 
-只放寬 AIG 面積資格會讓重疊候選沿 ID 單向競爭，三輪各只提交臨界路徑前端的一筆。先排序縮短型零增益並以可重現的 ID 置換打散平手，同快照能由 1,220 到 1,042 層，再 balance 到 936。評估此類變更要看完整鏈。6s163 的快照交叉對照顯示第 3 步改形使後續 `rewrite -z` 的共享收益退步。oski 降到既有 1,024 層分派界線下之後，rewrite 改走層序 cut、balance 在部分輪次多做一次重建，成本會在 refactor 之後出現。分別量同快照算子與暖跑整鏈。 追蹤與量測見 Athena 的 `~/aig-archive/aig-round4/refactor-depth/REPORT.md`。
+只放寬 AIG 面積資格會讓重疊候選沿 ID 單向競爭，三輪各只提交臨界路徑前端的一筆。先排序縮短型零增益並以可重現的 ID 置換打散平手，同快照能由 1,220 到 1,042 層，再 balance 到 936。評估此類變更要看完整鏈。6s163 的快照交叉對照顯示第 3 步改形使後續 `rewrite -z` 的共享收益退步。oski 降到既有 1,024 層分派界線下之後，rewrite 改走層序 cut、balance 在部分輪次多做一次重建，成本會在 refactor 之後出現。分別量同快照算子與暖跑整鏈。 追蹤與量測見 Athena 的 `~/Documents/archive/aig-archive/aig-round4/refactor-depth/REPORT.md`。
 
 在 `e69f743` 的實際層排程規則下，oski 約 1,209 → 751 層的深度原型仍在四次 rewrite 使用逐根獨立 cut。匯出的輸入有 469–664 個連續窄層，超過分層排程可接受的 256 層。這版暖跑 0.377 → 0.452 秒，成本集中在仍會再做一輪的第 7、10 步 balance，兩步中位耗時合計從 88.5 到 153.8 ms。遇到跨基準比較時，先從各步輸入快照重算實際 cut 決策，再檢查 balance 的第二輪。舊版的 rewrite 深度門檻解釋不了新版的主要開銷。 [分派消融 PR](https://github.com/swear01/AIG/pull/89) · [refactor PR](https://github.com/swear01/AIG/pull/90)
 
@@ -28,4 +28,4 @@ RTX 4090 上測完整 `resyn2` 時，至少在同一 CLI 程序重讀輸入做�
 
 移除窄深圖分派時，`hyp` 和 `div` 能檢出只在長型相依圖上發生的分析與提交成本。用單個 tile 的輪詢次數判定整批停滯，會在 6s299 還有其他 tile 前進時提前回到主機，暖鏈由約 0.43 秒變為 0.85–0.89 秒。輪詢時一併檢查裝置是否持續領取新 tile，可讓 6s299 回到約 0.45 秒，hyp 和 div 仍可分別維持約 0.040、0.013 秒。把主機圖和主機分析的 revision 分開，避免將僅回讀的快照誤作已分析。 [AIG PR #92](https://github.com/swear01/AIG/pull/92)
 
-在 `0755c08`／RTX 4090 移除窄深圖主機路徑時，512 個節點一組的裝置共用記憶體輪詢與順序掃描，完整 hyp 暖鏈分別約 679、605 ms，主線約 74 ms。順序掃描加上裝置 ready queue 拓撲重排後，hyp 約 1.31 秒、div 約 0.92–1.08 秒。把主機的順序掃描直接搬進 GPU block，仍受跨組相依與路徑序列限制。hyp 一條最長路徑只有 35% 節點為單 fanout，div 約 6%，只壓縮單 fanout 鏈不足以涵蓋兩圖。追這條路時先分開量層數分析、成環檢查和提交後重編號，並以每圖暖鏈確認品質。原始樣本及原型在 `~/aig-archive/aig-round4/all-gpu/`。
+在 `0755c08`／RTX 4090 移除窄深圖主機路徑時，512 個節點一組的裝置共用記憶體輪詢與順序掃描，完整 hyp 暖鏈分別約 679、605 ms，主線約 74 ms。順序掃描加上裝置 ready queue 拓撲重排後，hyp 約 1.31 秒、div 約 0.92–1.08 秒。把主機的順序掃描直接搬進 GPU block，仍受跨組相依與路徑序列限制。hyp 一條最長路徑只有 35% 節點為單 fanout，div 約 6%，只壓縮單 fanout 鏈不足以涵蓋兩圖。追這條路時先分開量層數分析、成環檢查和提交後重編號，並以每圖暖鏈確認品質。原始樣本及原型在 `~/Documents/archive/aig-archive/aig-round4/all-gpu/`。

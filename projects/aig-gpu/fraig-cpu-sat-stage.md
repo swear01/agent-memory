@@ -2,7 +2,7 @@
 title: AIG GPU fraig 的 CPU SAT 階段：GPU 先反駁，剩下才交給 SAT
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-09
+updated: 2026-12-16
 tags: [AIG, fraig, SAT, citten, CaDiCaL, justification]
 ---
 
@@ -32,4 +32,4 @@ tags: [AIG, fraig, SAT, citten, CaDiCaL, justification]
 - justification 找到的反例目前只用來在本輪標記否證，沒有存成下一輪的 pattern。`--rounds 0` 時，每一輪都會重新否證同一批對。要讓多輪變便宜，要先把這些反例存下來。
 - 結果不隨執行緒數改變，只在沒有對撞到 conflict limit 時才成立。測試要驗執行緒數不影響結果，就要同時檢查 `sat_open == 0`。
 
-報告：`~/aig-archive/aig-round4/fraig-sat/REPORT.md`。SAT 預設開啟（`-C 1000`）的版本在 PR #113（2026-12-09，head 6e564a1）。
+報告：`~/Documents/archive/aig-archive/aig-round4/fraig-sat/REPORT.md`。SAT 預設開啟（`-C 1000`）的版本在 PR #113（2026-12-09，head 6e564a1）。
