@@ -62,3 +62,5 @@ IWLS 保留通過真值表驗證、符合命名層數範圍的完整 Pareto 前�
 同一輪多模型檢查時，Pi 的 DeepSeek 指定 `opencode-go/deepseek-flash`（V4.1 Flash），其餘為 Claude Opus 5.5 和 GPT-6.3 Astra。先獨立列式再交叉檢驗。對二輸入 AIG，XOR 算兩層。前綴選擇可試鏡像折疊和 popcount 的次低位，用原始真值表逐位檢查捨去的條件。
 
 IWLS 的兩個內部節點若要同時替換，分別強制為 00、01、10、11，對每個原始輸入重算所有輸出，記下可接受的四種組合。逐輸入檢查新函數對是否落在可接受集合，再做整圖等價驗證。直接合併兩次單點無關條件可能改變輸出。若跨電路以 CP-SAT 選共享節點，須讓每條選用的邊都嚴格遞減深度，才能排除迴圈。OPTIMAL 只保證所給候選池內的目標，FEASIBLE 則只表示找到可行解。見 [pair 和 extract](https://github.com/swear01/iwls-contest/tree/main/gen/seed12)。
+
+IWLS 續跑優先讀 repo 的 `ladder/HANDOFF.md`，每輪更新目標、最佳結果、已試方向、路徑與驗收指令。按實測增益或新假設選少量方向，久置長上下文用短交接開新 thread，避免批量喚醒。規格清楚的實作與測試優先交給 Pi 的 DeepSeek V4.1 Flash，明列範圍、命令和驗收條件。架構、困難除錯、最終審核由主線或強推理模型負責。批次生成後跑 `scripts/seed_batch.py`，保留完整檔案，只回傳改善點與例外。全輪計分與最終等價複驗仍須完成。合併里程碑再更新 Issue #2。
