@@ -1,10 +1,20 @@
 ---
-title: IWLS ladder 的 GPU 階段被誤判成「本機沒有 GPU」
+title: IWLS ladder 合成方法、前緣驗證與 GPU 階段排錯
 scope: projects/iwls-ladder
 status: active
 updated: 2026-12-16
-tags: [IWLS, AIG, GPU, polish_compare, AIG_BIN, athena]
+tags: [IWLS, AIG, GPU, polish_compare, AIG_BIN, athena, seed_history, butterfly]
 ---
+
+## 合成方法與 Wiki
+
+[100 題方法索引](https://github.com/swear01/iwls-contest/blob/main/ladder/METHODS.md)整理歷輪正負例與重建方式。續跑先查 `ladder/HANDOFF.md`，用 `python3 scripts/seed_history.py ex258 --depth 17 --details` 找既有架構和座標，避免把 ABC 參數掃描當成新架構。第十四輪後期的 `closing`、`fusion`、`neighbor` 可用 `gen/replay_mix.py` 從實驗目錄重跑，圖合併受讀入順序影響。
+
+[Wiki](https://github.com/swear01/iwls-contest/wiki) 有獨立的 `iwls-contest.wiki.git` 與 `master` 分支。只更新主 repo 不會同步 Wiki。更新成績時核對首頁、方法、圖表、逐題分數、分析與重跑頁，推送後重新讀回。固定分與 13 隊重建共同前緣的模擬分分開報。後者保留超出凍結最深上限的未受支配點。
+
+[ex285–289](https://github.com/swear01/iwls-contest/wiki/Butterfly) 自控交換保留置位數，但 f(16) 和 f(32) 都等於 2048。必須使用原始 key、層內快照並略過缺搭檔的線。用 `python3 scripts/butterfly_audit.py --out run/truth.tsv` 核對原始真值和參考實作。
+
+## GPU 階段被誤判成本機沒有 GPU
 
 `iwls-ladder` 的 GPU 階段 `scripts/polish_compare.py` 有兩份副本，行為不同，先確認跑的是哪一份：`~/iwls-contest/scripts/` 這份從 `$AIG_BIN` 找引擎（預設 PATH 上的 `aig`）、沒有主機檢查；`~/aig-round6/iwls-sem/scripts/` 那份是舊版，`DEFAULT_AIG` 指向 valkyrie 的 worktree build，而且第 167 行有硬寫的主機白名單 `("valkyrie", "cthulhu", "mazu")`，在 athena 會直接 `parser.error("GPU runs need a GPU host ...")`。athena 有 CUDA 建置的引擎 `$HOME/AIG/build/aig` 但 PATH 上沒有 `aig`，所以用新版副本但沒設 `AIG_BIN` 時，子程序直接 `[Errno 2] No such file or directory: PosixPath('aig')`，`jobs.tsv` 記成 `gpu_error`、0 candidates。2026-12-14 的 udiv session 因此寫下「athena 無 GPU、腳本拒收非 GPU 主機」——athena 其實是 RTX 4090（driver 620.70.10、CUDA 13.5、24 GB），「拒收」只發生在舊副本。
 
