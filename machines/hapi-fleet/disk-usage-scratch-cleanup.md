@@ -20,3 +20,10 @@ tags: [hapi, storage, cleanup, var-tmp, hub, sqlite]
 - 安全批次是「整棵樹 7 天內沒有寫入、且無任何 live process 引用」的舊 top-level 目錄；這仍可能替還在跑的大型 sweep（例如此時另有 <7 天的 r1540 目錄）釋放約 40–75 GB/台。大於 7 天的公告大小是 `du -sx -BM`，用最深 4 層內最大 mtime 算齡。刪完以 `df -h /` 逐台記錄前後，並確認 mazu Hub `/health` 200 與 `hapi-hub`/`hapi-runner`/`hapi-tunnel` 為 active。
 - 刪除時可能遇到別人或 root 擁有的子目錄或 Docker／annotations 造成的 `Permission denied`/`Operation not permitted`，只回報殘留大小；不要為此加 sudo 或改權限。
 - 剩餘大戶是進行中的 r1540 sweep（三台各約 130–170 GB）、SCE 證據 archive 與 `/opt/valkyrie-infer/models`（34 GB）。要再釋放需先確認 sweep 完成且結果已寫入 repo／NFS 證據，不能當一般舊 scratch 刪。
+
+## Docker／containerd（要 sudo 才看得到）
+
+- 一般帳號的 `du /var` 會漏掉 root-owned 的 `/var/lib/docker`、`/var/lib/containerd`。曾見 cthulhu 83 GB、valkyrie 122 GB、athena 60 GB、mazu 22 GB；用 `ssh su_<host>` 的 `sudo -n docker system df` 與 `docker ps -a` 盤點，或以 `sudo mount --bind / /run/rootcheck` 後 `du -x`。mazu、athena 是 containerd image store（`docker info` 的 Driver `overlayfs`，實際內容在 `/var/lib/containerd`），`/var/lib/docker` 很小；不要把 containerd 與 docker 目錄大小重複相加。
+- 安全可先做：`sudo docker container prune -f`（只刪 stopped/created/dead，valkyrie 曾一次釋放 75 GB 的 exited container writable layer）、`sudo docker builder prune -af`、`sudo docker image prune -f`（只刪 dangling `<none>`，cthulhu 曾釋放 15.6 GB）。`docker system df` 的 Build Cache 與 Images 大小可能共用 blob，df 不一定等量下降。
+- 仍佔空間但需先確認的：未使用但有 tag 的 images（`docker system df` reclaimable 可能達 20–65 GB／台，含學生或舊專案的本機自建 image 如 gqsat、cada*、opentitan、resynp3d、dvlab-eda 舊版）。刪前列出 repository:tag、建立時間、是否有 stopped container 引用，保留現役／近期／無來源可重建的 image；不要未經確認直接 `docker image prune -a`，也不要手刪 overlay2 或 volume。
+- 保持 running container 不動（例：athena `aig-gpu`、valkyrie `ot_howardcho_lab_142`）。刪完以 `docker ps` 與 `df -h /` 核對。
