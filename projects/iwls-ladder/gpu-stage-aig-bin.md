@@ -60,3 +60,5 @@ IWLS 保留通過真值表驗證、符合命名層數範圍的完整 Pareto 前�
 小輸入 IWLS 全面減面積可交替使用兩種條件。先在原 DAG 逆序逐點反相、重算輸出，將確實影響輸出的輸入組合當成必要條件，找此條件下等價的更小電路。多點同時替換可能互相干擾，每次修改後要重算。再跨種子交換全域真值相同的內部實作。前者可以改變內部函數，後者可共用其他種子的結果。每輪重新做整圖 CEC，並保留未被支配的面積與深度組合。見 [care 與 refine 範例](https://github.com/swear01/iwls-contest/tree/main/gen/seed11)。
 
 同一輪多模型檢查時，Pi 的 DeepSeek 指定 `opencode-go/deepseek-flash`（V4.1 Flash），其餘為 Claude Opus 5.5 和 GPT-6.3 Astra。先獨立列式再交叉檢驗。對二輸入 AIG，XOR 算兩層。前綴選擇可試鏡像折疊和 popcount 的次低位，用原始真值表逐位檢查捨去的條件。
+
+IWLS 的兩個內部節點若要同時替換，分別強制為 00、01、10、11，對每個原始輸入重算所有輸出，記下可接受的四種組合。逐輸入檢查新函數對是否落在可接受集合，再做整圖等價驗證。直接合併兩次單點無關條件可能改變輸出。若跨電路以 CP-SAT 選共享節點，須讓每條選用的邊都嚴格遞減深度，才能排除迴圈。OPTIMAL 只保證所給候選池內的目標，FEASIBLE 則只表示找到可行解。見 [pair 和 extract](https://github.com/swear01/iwls-contest/tree/main/gen/seed12)。
