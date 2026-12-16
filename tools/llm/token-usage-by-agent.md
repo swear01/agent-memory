@@ -5,7 +5,7 @@ status: active
 confidence: medium
 evidence: 2026-11-21 為 CVSD HW4 簡報統計 11/11–11/20 各階段、各模型 token；Claude 與 Codex 欄位為官方 JSON，agy 欄位由 protobuf 反推（兩筆呼叫對照 output = thinking + visible 吻合）。
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-16
 tags:
   - token
   - usage
@@ -26,3 +26,11 @@ tags:
 - **Cursor Agent（Grok 等）**：`~/.cursor/chats/<hash>/<id>/store.db` 內有 JSON 片段 `"inputTokens"`、`"outputTokens"`；經 HAPI 在遠端機器跑的 session 本機沒有紀錄。
 
 依專案過濾時，以檔案內文出現專案關鍵字的次數判斷（例如 `hw4` vs `hw3`），重疊期間要分清楚。
+
+## HAPI Codex 多執行緒用量
+
+2026-12-16 核對 IWLS 多輪探索時，子 agent 的內層事件也可能標成 `scope_role=parent`。依外層 `agent-run-trace.agentId` 或主線 `thread_id` 分組，每組取最後一筆 `token_count.info.total` 再加總。獨立 HAPI peer 和外部模型的用量另計。
+
+在 `hapi.usage.v1` 且 `inputTokenSemantics=includes-cache` 時，未快取輸入為 `inputTokens - cachedInputTokens`。核對各組 `info.last` 的輸入與輸出加總是否符合累計增量。壓縮事件可能只把摘要估算量寫入 `last.totalTokens`，輸入、輸出和累計增量均為零，直接累加會高估。
+
+若整體命中率高但續跑用量突增，分別檢查各執行緒久置後的首筆未快取輸入。依實測決定是否改用[摘要交接](../../global/workflows/orchestrator-delegate-first.md)，不要從單次觀察推定快取期限或實際費用。
