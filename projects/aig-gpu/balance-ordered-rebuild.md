@@ -29,3 +29,5 @@ RTX 4090 上測完整 `resyn2` 時，至少在同一 CLI 程序重讀輸入做�
 移除窄深圖分派時，`hyp` 和 `div` 能檢出只在長型相依圖上發生的分析與提交成本。用單個 tile 的輪詢次數判定整批停滯，會在 6s299 還有其他 tile 前進時提前回到主機，暖鏈由約 0.43 秒變為 0.85–0.89 秒。輪詢時一併檢查裝置是否持續領取新 tile，可讓 6s299 回到約 0.45 秒，hyp 和 div 仍可分別維持約 0.040、0.013 秒。把主機圖和主機分析的 revision 分開，避免將僅回讀的快照誤作已分析。 [AIG PR #92](https://github.com/swear01/AIG/pull/92)
 
 在 `0755c08`／RTX 4090 移除窄深圖主機路徑時，512 個節點一組的裝置共用記憶體輪詢與順序掃描，完整 hyp 暖鏈分別約 679、605 ms，主線約 74 ms。順序掃描加上裝置 ready queue 拓撲重排後，hyp 約 1.31 秒、div 約 0.92–1.08 秒。把主機的順序掃描直接搬進 GPU block，仍受跨組相依與路徑序列限制。hyp 一條最長路徑只有 35% 節點為單 fanout，div 約 6%，只壓縮單 fanout 鏈不足以涵蓋兩圖。追這條路時先分開量層數分析、成環檢查和提交後重編號，並以每圖暖鏈確認品質。原始樣本及原型在 `~/Documents/archive/aig-archive/aig-round4/all-gpu/`。
+
+調整 AIG 的 CUDA 走訪粒度前，先核對 launch 的執行緒數和節點編號的步距。基於 `410f5f4` 的實驗把 `rebuild_balance`、`rebuild` 的 block 同時縮到 64，後者的 `tile_traverse` 仍按 `kBlockSize`（128）計算 offset，會漏掉半批節點，讓 `des_perf` 的短樹路徑等不到輸入。調平行度可先固定 block 大小，只改 grid 或讓每個 warp 獨立取 32 個節點。比較時同時測長樹與短樹，並用 33、129 個 AND 的鏈檢查尾批。用 Nsight 分開看單步和完整 `resyn2rs` 的四次 `rebuild_balance`，加倍 block 數在 netcard 首次 balance 較快，四次合計反而較慢。按相依關係重建時，共用雜湊的可見配對會隨排程改變，需另比 AND 分布和 CEC。
