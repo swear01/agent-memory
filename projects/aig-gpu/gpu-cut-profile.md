@@ -44,3 +44,5 @@ CUDA 共用類別佈局改變後，若增量建置回報 `GPU cuts require analy
 中型圖若只有後段的 `rewrite -z` 突然變慢，先用逐 pass 暖跑與 Nsight 核對 `finish_unresolved`。Valkyrie 的 mem_ctrl 在相同 D 下，第二次 `rewrite -z` 的時間主要耗在兩次分組 DFS。擴大就緒佇列的適用範圍後，受回接循環阻塞的分量仍會留給 DFS。沿用平行 strash 與主機線性拓撲後，整鏈交錯複測從 101 ms 降到 46 ms，且通過 CEC、深度與 canon。比較品質時保存每個時間樣本對應的 AND，並並列多個樣本的 AND 範圍。 [AIG PR #58](https://github.com/swear01/AIG/pull/58)
 
 調整零增益排序時，同時跑固定的 resyn2 十步與 B2 的 `rewrite -z --rounds 0`。新排序可能讓後續輪多找到正增益，讓固定腳本與收斂指令的速度取捨不同。#57 的無限制原型改善 max 的整鏈 AND，但 CPU16 的 log2 和 mem_ctrl 收斂暖跑增加約 58% 和 83%。規則限於 4,096 AND 後，兩個大圖的 AND 和暖跑回到基準範圍。跨機共用 NFS 工作樹時，若量測仍出現改動前的特徵，從要測的提交用 `git archive` 建置到量測機本地的新目錄，記錄提交與執行檔 SHA-256，再用能區分舊版的案例驗證。 [AIG PR #57](https://github.com/swear01/AIG/pull/57)
+
+用單一 CUDA 物件重連 AIG 效能原型時，若改過 `CandidateEvaluator` 或其他共用類別的欄位，連結輸入必須整組取自同一個版面。從 `05a8a2a` 移除 `resub_fanouts_` 後，混用先前保存的 GPU 靜態庫與重編過的主程式物件，讀圖成功但第一步 `resub` 回報 `clear candidate marks: invalid argument`。改用同一版標頭、主程式物件與 GPU 庫後通過。切換版面前先保存完整基準執行檔，切換後用整合版重連實驗，先核對指令狀態與 stats 再讀 Nsight 數字。
