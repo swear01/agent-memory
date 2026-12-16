@@ -12,7 +12,9 @@ tags: [IWLS, AIG, GPU, polish_compare, AIG_BIN, athena, seed_history, butterfly]
 
 [Wiki](https://github.com/swear01/iwls-contest/wiki) 有獨立的 `iwls-contest.wiki.git` 與 `master` 分支。只更新主 repo 不會同步 Wiki。更新成績時核對首頁、方法、圖表、逐題分數、分析與重跑頁，推送後重新讀回。固定分與 13 隊重建共同前緣的模擬分分開報。後者保留超出凍結最深上限的未受支配點。
 
-IWLS Wiki 首頁保留使用者偏好的 5 × 20 深度面積階梯圖，依 ex200–299 排列，按分數排序的散點圖放 Results。用 `python3 scripts/wiki_fronts.py ladder/seed14 --out run/wiki`（輪次隨資料調整）核對固定目標並產生總圖與每十題一頁的放大圖、逐深度表格。更新逐題成績時保留題號到 `Fronts-280#ex286` 這類連結。
+IWLS Wiki 首頁保留使用者偏好的 5 × 20 深度面積階梯圖，依 ex200–299 排列，按分數排序的散點圖放 Results。Wiki 的 `_Sidebar.md` 要依「成績總覽、合成研究、實驗紀錄」分區，按題號跳轉的 10 組放進可展開區。用 `python3 scripts/wiki_fronts.py experiments/2026-seed15 --out run/wiki`（輪次隨資料調整）核對固定目標並產生總圖與每十題一頁的放大圖、逐深度表格。更新逐題成績時保留題號到 `Fronts-280#ex286` 這類連結。
+
+第十五輪以 `experiments/2026-seed15/final.tsv` 續跑，`ladder/FRONTS.tsv` 仍是第十四輪基準，`seed_batch.py` 要傳 `--before`。後續輪次先確認 `ladder/HANDOFF.md`。`--skew` 允許最後一層接不對稱子樹，與原本的搜尋各有贏的深度，應逐點取優。ex240 證實共同深度改變會讓面積縮小而模擬分降低，需分列固定與模擬分。
 
 [ex285–289](https://github.com/swear01/iwls-contest/wiki/Butterfly) 自控交換保留置位數，但 f(16) 和 f(32) 都等於 2048。必須使用原始 key、層內快照並略過缺搭檔的線。用 `python3 scripts/butterfly_audit.py --out run/truth.tsv` 核對原始真值和參考實作。
 
