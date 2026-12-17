@@ -6,7 +6,7 @@ tool: pi
 status: active
 confidence: high
 created: 2026-09-11
-updated: 2026-12-12
+updated: 2026-12-17
 tags: [pi, deepseek, gateway, model-filter, fleet, swop]
 ---
 
@@ -30,6 +30,12 @@ tags: [pi, deepseek, gateway, model-filter, fleet, swop]
 - 共用 NFS 設定檔只改一次，gateway 在程序啟動時讀取設定，所以每台都要重啟及驗證 `POST /v1/chat/completions` 的回應 `model` 與實際 upstream。單看 `/health` 無法確認路由。
 - Pi 會以 `Model "..." is blocked by strict-model-allowlist` 拒絕新啟動時明確指定的舊 ID。已啟動的 session 持有 model 物件，續跑前不用換。重新 resume 如果無法 resolve 舊 ID，可能選用 `currentModel`、預設或第一個可用模型。
 - 讀回備份的 mtime、`enabledModels` 與 filter rules，再決定是否還原。當時 `~/.config/deepseek-gateway/backup-<timestamp>-pre-deepseek-rename/` 的部分 `agent__*.json` 雖然名稱寫 pre-rename，實際已含被砍成兩筆的 allowlist。Mac 上確認有效的副本是 Pi 原檔旁的 `.backup-deepseek-rename-20260911-113603`，還原時仍須逐機核對。
+
+## 短時限的空回覆
+
+2026-12-17 實測同一個 Pi gateway 的 `deepseek-flash` 別名，請求同時設定 `reasoning_effort=none` 與 `thinking.type=disabled`，仍見兩種回傳。回應 `model` 為 `deepseek/deepseek-v4.1-flash` 時曾把全部輸出額度花在推理，`finish_reason=length` 且沒有正文。回應為 `deepseek-v4.1-flash` 時曾回報零推理 token 並送出正文。名稱前綴只供追查該次路由。
+
+批次前用代表性任務試跑。每次保留原始回傳型號、結束原因、`usage.completion_tokens` 與 `usage.completion_tokens_details.reasoning_tokens`。兩個 token 數相同且正文空白時，記作沒有交付內容。需要固定推理強度的實驗，先核對上游和實際用量，將不同路由分開記錄。
 
 ## Windows swop 已驗（2026-12-09）
 
