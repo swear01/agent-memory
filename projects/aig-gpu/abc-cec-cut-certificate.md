@@ -2,12 +2,14 @@
 title: 大型 AIG 單次 ABC CEC 逾時時用逐替換證明
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-16
+updated: 2026-12-18
 tags: [AIG, ABC, CEC, resub, verification]
 ---
 
 大型 AIG 的 `abc -q 'cec -n INPUT OUTPUT'` 可能卡在 FRAIG 或 SAT，EPFL hyp 和 hyp×2 即使分 PO 或驗證連續的替換前綴也曾逾時。若每個替換對切窗的全部輸入列都等價，可先逐替換做位置 CEC，再獨立重建全圖。只從原圖與同批已提交替換取資料，並把證明綁到實際輸出的 SHA-256。
 
+
+**`&r IN; &r -s OUT; &cec` 不是 CEC。** 不帶檔名的 `&cec` 拿目前網路與它自己的 `pSpec`（最後一次 `&r` 讀的檔）比，所以這串指令把 OUT 跟 OUT 比，永遠回 equivalent。2026-12-18 用把 div 輸出第 0 個 PO 反相的 AIG 驗證：舊寫法回 equivalent（0.01 s），`&r IN; &cec OUT` 回 NOT EQUIVALENT；真正的等價證明 div 要約 7.7 s。正確寫法是 `&r IN; &cec OUT` 或 `cec -n IN OUT`。CULS-fast [#79](https://github.com/swear01/CULS-fast/pull/79) 的 PR 本文用了舊寫法，用它得到的等價結論不算數。CEC 腳本先用一組刻意不等價的檔案自我測試；大電路秒回 equivalent 時要起疑。
 
 整圖 `&cec` 逾時時，先用 `abc -q '&cec -h'` 確認這版有 `-x`，再用 `abc -q "&cec -x INPUT.aig OUTPUT.aig"` 對相同兩個檔案換求解器，核對 `Networks are equivalent`。驗證 [resub 窄 cut 排序](https://github.com/swear01/AIG/commit/35c52f78518d64b26e2617f96bbec58883724436) 的 buggy_ridecore-comb 完整 resyn2rs 輸出時，預設 `&r INPUT.aig; &cec OUTPUT.aig` 逾時，換用上述指令後完成等價證明。兩個指令的讀檔方式也不同，無法只憑這次結果推論求解器的速度。
 
