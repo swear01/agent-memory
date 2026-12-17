@@ -2,8 +2,8 @@
 title: IWLS ladder 合成方法、前緣驗證與 GPU 階段排錯
 scope: projects/iwls-ladder
 status: active
-updated: 2026-12-16
-tags: [IWLS, AIG, GPU, polish_compare, AIG_BIN, athena, seed_history, butterfly]
+updated: 2026-12-17
+tags: [IWLS, transcripts, AIG, GPU, polish_compare, AIG_BIN, athena, seed_history, butterfly]
 ---
 
 ## 合成方法與 Wiki
@@ -82,3 +82,11 @@ IWLS 續跑優先讀 repo 的 `ladder/HANDOFF.md`，每輪更新目標、最佳�
 IWLS 的淺層差距按每題最小凍結深度至加兩層分開追蹤，逐點平均和百題等權總分要分開報。若多一層就能大幅降低面積，從更深的種子只抽取晚到輸出，按單位元與重疊三位元分組重做映射，再用共享 AND 聯集成本選錐。乘法 ex264 L18 特別有效。FP16 尾數可分成四位輸入的共用函數庫和高位選列，立方根依指數模三分路。見 [第十三輪](https://github.com/swear01/iwls-contest/tree/main/gen/seed13)。舊盲測目錄已移除，直接在 iwls-contest 執行 python3 blindid/verify_results.py 重驗初答和修正結果。
 
 小規模 AIG 重寫可將最多五個切割輸入的真值投影到會影響最終輸出的輸入集合。只在有觀測的列上比對，並限制替換子樹到達時間。以同起點、同亂數種子做對照，完整模擬及 ABC 等價檢查仍要保留。IWLS 的 [第十四輪](https://github.com/swear01/iwls-contest/tree/main/gen/seed14) 另比較輸入對稱交換與多輪擾動。binary16 的平方會在尾數欄位 424 因捨入先產生進位，不能只看乘積有無跨過 2。跨模型推導若對邊界說法不一，直接用完整真值表裁決。
+
+## 舊對話紀錄位置（在主工作機上）
+
+要回顧第 6～15 輪的決策或 worker 過程時，原始對話都在本機，不必重建：
+- Codex 第 6～15 輪協調者：`~/.codex/archived_sessions/rollout-2026-12-15T14-05-59-01a2784e-*.jsonl`。它已封存，不在 `~/.codex/sessions/` 裡。
+- 盲辨識（每題一個 Codex session）：`~/.codex/sessions/2026/12/12/`。
+- Claude 各族群 worker（第 5～7 輪）：`~/.claude/projects/` 下名稱含 `aig-round6-iwls-ladder-run-seed{5,6,7}` 的目錄。第 6 輪的架構設計討論在名稱以 `aig-round6` 結尾的目錄。目錄名以 `-` 開頭，shell 迴圈要用 `./*` 和 `du -sh --`。
+- Pi／DeepSeek worker 與 LLM explorer：`~/.pi/agent/sessions/`。
