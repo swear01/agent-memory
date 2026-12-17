@@ -2,7 +2,7 @@
 title: AIG 深窄圖先拆 kernel 時間與 launch 次數
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [AIG, CUDA, EPFL, Nsight]
 ---
 
@@ -46,3 +46,5 @@ CUDA 共用類別佈局改變後，若增量建置回報 `GPU cuts require analy
 調整零增益排序時，同時跑固定的 resyn2 十步與 B2 的 `rewrite -z --rounds 0`。新排序可能讓後續輪多找到正增益，讓固定腳本與收斂指令的速度取捨不同。#57 的無限制原型改善 max 的整鏈 AND，但 CPU16 的 log2 和 mem_ctrl 收斂暖跑增加約 58% 和 83%。規則限於 4,096 AND 後，兩個大圖的 AND 和暖跑回到基準範圍。跨機共用 NFS 工作樹時，若量測仍出現改動前的特徵，從要測的提交用 `git archive` 建置到量測機本地的新目錄，記錄提交與執行檔 SHA-256，再用能區分舊版的案例驗證。 [AIG PR #57](https://github.com/swear01/AIG/pull/57)
 
 用單一 CUDA 物件重連 AIG 效能原型時，若改過 `CandidateEvaluator` 或其他共用類別的欄位，連結輸入必須整組取自同一個版面。從 `05a8a2a` 移除 `resub_fanouts_` 後，混用先前保存的 GPU 靜態庫與重編過的主程式物件，讀圖成功但第一步 `resub` 回報 `clear candidate marks: invalid argument`。改用同一版標頭、主程式物件與 GPU 庫後通過。切換版面前先保存完整基準執行檔，切換後用整合版重連實驗，先核對指令狀態與 stats 再讀 Nsight 數字。
+
+`evaluate_refactor_roots` 的 Avg. Active Threads Per Warp 偏低時，先分開測圖的規模和同一個 warp 的根是否相似。用互不共用 PI 的同一電路副本，先按副本串接 AND 編號，再按原節點交錯排列 32 份副本，兩種排列保持拓撲順序。反解每個 fanin 和 PO 驗證結構一致。針對 [ad99cef](https://github.com/swear01/AIG/commit/ad99cef40ef2164605ff5648a7bc3714a9adcc9f) 的 b17 和 b19，串接 32 份提高 occupancy，但每條 warp 指令的平均活躍 lane 幾乎不變；交錯後接近 30。用 Nsight Systems 另量首個搜尋 kernel，避開提交順序改變後的追加回合。交錯也改變記憶體區域性，不能把合成對照的加速比套到一般電路。驗證真實派工時要計入分組成本、完整流程和輸出品質。
