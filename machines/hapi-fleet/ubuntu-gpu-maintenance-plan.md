@@ -5,7 +5,7 @@ project: hapi
 status: active
 confidence: high
 created: 2026-08-22
-updated: 2026-12-07
+updated: 2026-12-17
 tags:
   - ubuntu
   - nvidia
@@ -38,3 +38,7 @@ tags:
 - 2026-12-06 四台 `nvidia620-upgrade.sh` 都在 06:00:00 以 `SKIP apt-running` 結束，沒動套件也沒重開。守門的 `pgrep '^(apt-get|apt|dpkg|unattended-upgr)$'` 永遠命中常駐的 `unattended-upgrade-shutdown --wait-for-signal`（comm 截斷成 `unattended-upgr`）。判斷 apt/dpkg 忙碌要測它們實際用的 fcntl 鎖：`python3 -c 'import fcntl,sys; fcntl.lockf(open(sys.argv[1],"a"), fcntl.LOCK_EX|fcntl.LOCK_NB)' /var/lib/dpkg/lock-frontend`（及 `/var/lib/dpkg/lock`）；`flock(1)` 是另一種鎖，看不到 apt 持有的鎖，不能用。apt 指令另加 `-o DPkg::Lock::Timeout=600` 吸收競態。
 - 無人值守的重開維護腳本：守門條件不過只跳過這一輪（不寫終態），timer 在窗口內每 15 分鐘重試（`OnCalendar=<date> 05..07:00/15 Asia/Taipei`，用 `systemd-analyze calendar` 驗）；只有真的嘗試（重開／FAIL 回退）才寫終態。提供 `--check` 模式一次列出所有擋住的原因並用 `apt-get -s -o Dir::Etc::PreferencesParts=<空目錄>` 模擬實際安裝；排程前在每台跑 `--check`，並人為佔住 dpkg 鎖確認會 BLOCKED。2026-12-06 依此改寫並改排 2026-12-07 05:00–07:45，四台 `--check` 皆 READY。
 - 2026-12-07 起 Ada 四主機（athena、cthulhu、valkyrie、mazu）改用 NVIDIA repo `nvidia-open=620.70.10-1ubuntu1` DKMS open module，不再用 Canonical 預編 `linux-modules-nvidia-*`；`/etc/apt/preferences.d/cuda-toolkit-only` 已移除（備份在各機 `/var/lib/nvidia620-upgrade/`）。新 kernel 要等 DKMS 編完才能重開（`dkms status` 核對）；Secure Boot 主機需登錄 MOK 或關閉（四台目前皆 disabled）。05:00 第一輪即過守門，重開後 loaded 620.70.10、`cudaDriverGetVersion` 13050、`sm_89` static／shared smoke 皆過。安裝後重開前 `nvidia-smi` 必然 `Driver/library version mismatch`，屬預期。四台同時重開時 hub（mazu）先下線，其他機重開前的第二次 `hapi-reboot-resume snapshot` 會 hub unreachable 而略過（沿用 05:00 的 snapshot）；要完整 snapshot 就讓 hub 主機最後重開。
+
+## Nsight Compute 單一帳號授權
+
+2026-12-17 在 athena、valkyrie、cthulhu、mazu（620.70.10）啟用 `/etc/systemd/system/nvidia-profiler-swear01.service`。遇到 `ERR_NVGPUCTRPERM` 或手動重載驅動後，用 su_ 管理入口執行 `sudo systemctl start nvidia-profiler-swear01.service`。服務檢查 swear01 的 UID 1058，動態取得 profiler-device minor，設定 DeviceFileModify 為 0 並給該 UID 讀取 ACL。保留 RmProfilingAdminOnly=1。四台已用一般帳號 ncu 實測 SM throughput、DRAM bytes/s 和 long scoreboard stall，重跑服務後 ACL 保留，尚未重開機驗證。Zeus 驅動 580 沒有此節點，維持原設定。見 [NVIDIA R610+ 權限說明](https://developer.nvidia.com/nvidia-development-tools-solutions-err_nvgpuctrperm-permission-issue-performance-counters)。
