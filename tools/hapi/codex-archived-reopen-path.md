@@ -1,11 +1,19 @@
 ---
-title: "HAPI 封存 Codex 後，原生對話檔可能擋住 reopen"
+title: "HAPI 與 Codex 的封存狀態不一致時，如何處理 archive 與 reopen"
 scope: tools/hapi
 status: active
-updated: 2026-09-25
+updated: 2026-12-17
 ---
 
-# Codex archived session 無法 reopen
+# HAPI 與 Codex 封存狀態不一致
+
+## HAPI archive 回 500，重試出現 no rollout found for thread id
+
+在 HAPI 0.37.3.9、Codex CLI 0.177.3 驗證過一次。HAPI 仍顯示 active、idle，CLI 日誌先出現 `thread/archive` 等待 20000ms 逾時，約 9 秒後 Codex 才完成封存。重試時原生紀錄已移到 `archived_sessions`，HAPI 持續回 HTTP 500。上游的 [RPC 逾時設定](https://github.com/tiann/hapi/blob/4e171e54c/cli/src/codex/codexAppServerClient.ts#L348-L350) 與 [end 錯誤處理](https://github.com/tiann/hapi/blob/4e171e54c/cli/src/codex/shared/runtime.ts#L156-L162) 可用來核對版本。
+
+只在已獲授權封存、確認沒有進行中工作，且原生封存檔的 thread ID 和 cwd 對上 HAPI metadata、Codex 本機資料庫也顯示 archived 時，用原主機與同一個 Codex 設定執行 `codex unarchive <codex-thread-id>`。核對還原前後檔案 SHA-256 一致，再透過 HAPI 封存原 session。確認 API 成功、active 為 false、lifecycle 為 archived、最後一則回覆可讀。單憑找不到 rollout 無法判定已封存，勿直接改資料庫或終止共用程序。
+
+## Codex archived session 無法 reopen
 
 在 zeus 驗證：HAPI session 封存的同一秒，原 Codex rollout 移到 `<remote-home>/.codex/archived_sessions/`。HAPI `SpawnHappySession` 對 Codex resume 呼叫 `findCodexSessionPath(resumeSessionId)`，但 `getCodexSessionRoots()` 只掃 `<remote-home>/.codex/sessions/`。因此工作目錄存在、runner workspace root 正確，reopen 仍回 `Codex session path is unavailable or outside workspace roots`。這個錯誤表示找不到可解析的原生 Codex thread 路徑；不要誤判為工作目錄不在允許範圍。
 
