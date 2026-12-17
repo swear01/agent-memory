@@ -2,7 +2,7 @@
 title: AIG 深窄圖先拆 kernel 時間與 launch 次數
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-17
+updated: 2026-12-18
 tags: [AIG, CUDA, EPFL, Nsight]
 ---
 
@@ -61,3 +61,5 @@ GPU resub 的 WarpStore 讓多個邏輯 lane 共用一組真值表資料列。�
 遇到 AIG 的 reverse_levels、count_and_uses 或 fanout_index 在特定圖耗時偏高，除了看圖大小，還要分開統計 PI 和 AND 的最高引用數，以及同一個 warp 有幾條邊指向同一節點。6s299b685-comb 有一個輸入或常數被 701,028 條 AND 邊引用。每個 warp 對同一目標合併計數或最大值後，圖分析有明顯改善，twenty 和 twentythree 則近乎持平。reverse_levels 的 PI 和常數不需要喚醒上一層工作，只有這兩類能省去 pending 遞減。AND 仍需逐邊計數並保留 release fence 與 acquire 讀取。[實作](https://github.com/swear01/AIG/commit/282fd7e50fafa2db364440489879f40974c90c0d)
 
 resub 的 CSR 列若有超過 32 條 AND 邊，所有讀取點都先檢查列長，建表只留長度和空間，沒有寫邊資料。日後若改 fanout_limit、加入新的 CSR 消費者或允許掃描長列的前綴，須同步檢查填表邏輯。測試含 PO 的同一節點恰好有 32 與 33 條 AND 邊的情形，並覆蓋有無 ODC 的路徑。
+
+延後追加回合的反向層數時，分清兩份扇出數。反向走訪的 pending 只算 AND 引用，否則 PO 沒有工作者會把計數減完。初始使用者索引要含 PO，原地修改後重建時再逐一計數活邊。首批有提交但追加回合沒編輯時，必須先補完反向層數才能標記版本可重用。用 [PR #153](https://github.com/swear01/AIG/pull/153) 的 `idle_followup_depth` 在深度修復前檢查下一次搜尋的候選數。故意省掉反向走訪但仍發布分析時，最後的輸出深度可以正確，卻會把過深的替換送入選擇。對重複引用同一節點的 PO，可用 65 個交錯正反相輸出同時測兩個完整 warp、尾批與鏈結池用盡後的重建。
