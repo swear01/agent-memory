@@ -2,7 +2,7 @@
 title: AIG 暖跑配置峰值要追蹤工作區成長的瞬間
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [AIG, CUDA, VRAM, Nsight]
 ---
 
@@ -25,3 +25,5 @@ GPU rewrite 的 compact claim 要把 own/prot 容量和候選資格分開。無�
 改掉大小門檻後，原本只有大圖會走的路徑會遇到退化輸入。#102 把 balance 的預取上傳改成全圖適用時，沒有 AND 的圖因為沒有 parent 可連結，裝置陣列從未寫入，輸出被寫成常數 0；零 AND 的圖要走一般上傳。這類變更要補零 AND 與極小圖的測試。
 
 更改共用 ISOP 時，分別量 `refactor` 和 `dcrefactor` 的編譯資源與 NVML。演算法堆疊縮短不保證兩種 CUDA 實例的 thread frame 都縮小。用 `cuobjdump --dump-resource-usage` 比對相同變數數、候選容量與稀疏模式的 `evaluate_refactor_roots`。在 RTX 4090、CUDA 13.5 上，[兩變數直接解](https://github.com/swear01/AIG/commit/3af0de67a6d04b966d29a6033f998b16f86bac94) 讓一般實例的 frame 減 128 B、含 don't-care 的實例增加 112 B，兩條路的 cudaMalloc 工作區都不變。確認熱點改動生效時也要檢查 Ninja 是否真的重編了 `refactor.cu`，它經由 `window.hpp` 間接引用 `factor.hpp`。
+
+改動 refactor 候選緩衝區或 warp 派工時，讓溢出清單本身也超過常駐執行緒上限，才能檢查重跑前是否重設領取游標。正增益首輪預留四分之一時，262,149 組獨立的 `(a & b) | (a & !b)` 會留下 65,537 個待重跑根，足以在 128 個 SM、每 SM 三個 128-thread block 上跑多批並覆蓋尾批。若 memcheck 和 synccheck 通過，仍要用 initcheck 查裝置間複製。原版整筆搬移候選時曾讀取 AND、own、prot 陣列未初始化的尾端。依各欄位的有效數量搬移後，三項檢查都通過。[修正與重現測例](https://github.com/swear01/AIG/commit/766e2df789aba2a8464f00e75d80fe4e1f98946c)
