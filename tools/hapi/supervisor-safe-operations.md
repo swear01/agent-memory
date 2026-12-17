@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: Repeated rollout rehearsals, supervisor policy checks, exact-process recovery, cleanup ordering, platform verification, and a live Mac session-recovery check on 2026-08-20.
 created: 2026-08-18
-updated: 2026-11-30
+updated: 2026-12-17
 tags:
   - hapi
   - supervisors
@@ -24,6 +24,7 @@ generated_by: openai-codex/gpt-5.6-luna
 
 ## 重啟與升級
 
+- **Runner 收到專案路徑，Codex 卻在家目錄。** 先比對 runner 的 spawn 日誌、HAPI 子程序與 Codex 的實際 cwd，再只讀取兩者及 PM2 保存的 `HAPI_INVOKED_CWD`。Oracle 的 v0.37.3.9 曾在 PM2 留下舊值。[編譯版啟動邏輯](https://github.com/swear01/hapi/blob/v0.37.3.9/cli/src/utils/spawnHappyCLI.ts#L268-L283) 沒用指定 cwd 覆寫它，`getInvokedCwd()` 優先採用繼承的絕對路徑。固定在專案目錄，僅在測試程序移除變數再呼叫此函式，即可對照。重啟前檢查 PM2 保存的環境，避免把 session 變數帶進 runner。修正時驗證編譯版會讓指定路徑優先，並保留符號連結的邏輯路徑。
 - **Supervisor 重啟可能誤停 child。** 只重啟主 runner。確認已載入 Linux systemd `KillMode=process`、Mac launchd `AbandonProcessGroup=true`、PM2 `treekill=false`。先收現有 session PID 與 start time，重啟後逐一比對。Windows 另核 Scheduled Task 的 ownership。
 - **`Runner already running with matching version` 進入 restart loop。** 用 supervisor PID、state PID、實際 exe／argv、控制埠區分 duplicate runner 和 reboot 後的 PID reuse。只在確定 split ownership 時停主 `runner start-sync`（不含 `--started-by runner`）再交回 supervisor。不相干 PID 即使出現在 state 也要保留；停 supervisor 後移開確認過期的 state 和文字 PID lock，再驗主 PID、`NRestarts`、Hub 與 child。修好 runner 不會復活中斷的 verifier。在 mazu 換 NFS 共享 binary 後，cthulhu、valkyrie、athena 都曾進入此 loop（0.36.7.3）；三台都要查 MainPID 是否等於 state PID，修法見 hapi skill `fleet-ops.md`。
 - **HTTP 200 或 `--version` 正常，live Hub 還是舊版。** NFS 共享 binary 只發布一次。檢查 `/proc/<pid>/exe`、Web asset、schema 和 SQLite `quick_check`。DB 用 SQLite online backup；沒有 CLI 時用 Python `sqlite3.Connection.backup`，再查 `user_version`。升級腳本用 `set -o pipefail` 並限制健康探測時間。遠端 `hapi --version` 要避免讀部署腳本的 stdin。[stdin 問題](remote-install-stdin-hang.md)
