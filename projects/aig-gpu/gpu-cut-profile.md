@@ -49,3 +49,7 @@ CUDA 共用類別佈局改變後，若增量建置回報 `GPU cuts require analy
 
 `evaluate_refactor_roots` 的 Avg. Active Threads Per Warp 偏低時，先分開測圖的規模和同一個 warp 的根是否相似。用互不共用 PI 的同一電路副本，先按副本串接 AND 編號，再按原節點交錯排列 32 份副本，兩種排列保持拓撲順序。反解每個 fanin 和 PO 驗證結構一致。針對 [ad99cef](https://github.com/swear01/AIG/commit/ad99cef40ef2164605ff5648a7bc3714a9adcc9f) 的 b17 和 b19，串接 32 份提高 occupancy，但每條 warp 指令的平均活躍 lane 幾乎不變；交錯後接近 30。用 Nsight Systems 另量首個搜尋 kernel，避開提交順序改變後的追加回合。交錯也改變記憶體區域性，不能把合成對照的加速比套到一般電路。驗證真實派工時要計入分組成本、完整流程和輸出品質。
 量真實圖的 refactor 分組時，先把流程進到 refactor 前的 AIG 存一份，兩版都讀回同一份。各自重跑前幾步可能得到不同的圖。用 Nsight Compute 比較第一次搜尋的活躍 lane 和 thread 指令數，再用 Nsight Systems 分別加總排序、第一次搜尋、其餘搜尋。短清單把根分散到更多 warp 時，活躍 lane 可能降低但整批更快。若修改 [2982348](https://github.com/swear01/AIG/commit/29823482b3e83664ca647c0182f40821cc5a9d15) 的區塊排序位元範圍，保留至少一位能區分尾組填充值與最大合法鍵的高位，並測不滿一組且結構鍵全為一的輸入，檢查輸出剛好是原根清單的一個排列。
+
+GPU resub 的 WarpStore 讓多個邏輯 lane 共用一組真值表資料列。若把短清單分給不同實體 warp，表寬可能同時為 1、2 或 4 個 word。索引要讓邏輯 lane 成為最內層，讓它對 32 取餘數永遠等於 lane。若先加 lane 再乘當前表寬，多個 warp 可能同時寫到同一地址。這種衝突在配置範圍內，memcheck、synccheck 和 initcheck 都能通過。改派工或工作區時要跑 [mixed_table_widths](https://github.com/swear01/AIG/blob/161ab2ed4f546380ab720061456df0b2efb03686/tests/gpu/test_gpu_resub.cpp) 和實際流程的 ABC 等價檢查。b17 單步 resub -K 8 -N 2 能快速暴露這個問題。
+
+看 Nsight Compute 時，evaluate_resub_roots 要分別看單執行緒初篩和多 lane 精確驗證。同名不同啟動的活躍 lane 數可能相差一倍以上。rewrite 的裝置追加回合也要看 occupancy，擴大 grid 後每條 warp 指令的活躍 lane 沒變，每個 SM 卻能同時執行更多 warp。用 Nsight Systems 加總整個流程各次啟動的時間，排序成本另外列出。
