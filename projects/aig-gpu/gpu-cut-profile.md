@@ -57,3 +57,7 @@ GPU resub 的 WarpStore 讓多個邏輯 lane 共用一組真值表資料列。�
 對四葉 cut 的 [GPU 列舉](https://github.com/swear01/AIG/commit/c13ebc3ae820c8a18eceeee9d28ab7787c90c093) 做效能實驗時，固定索引的合併與子集合檢查要利用「合法葉子是正 ID，空位補零」的約定。每次挑兩列的最小葉子，相等時同時往前移。保留槽位互不支配，所以已知候選被支配時可直接放棄；否則從最低的刪除位元開始，用最後一格覆蓋，連它的刪除位元也一起移。用 cuobjdump 比較暫存器與 stack，用 Nsight Systems 加總同一條指令內所有 enumerate_wide。分支一致率可能下降，但 warp 指令與分歧分支總次數同時大減。用固定圖依節點與槽位順序串接 begin、所有葉子、truth、size、value 比對各個建置的 SHA-256，排除結構 padding。做完整表回讀時留意 count 以外的槽位並未寫過，initcheck 會檢出整段複製未初始化空位。
 
 調整 rebuild_balance 的 grid 時要同時比較單步與完整流程。vga_lcd 和 b19 都少於 262,144 個 AND，前者淺而後者深。擴到 512 個 block 時兩張圖單步都加速，但 vga_lcd 完整 resyn2rs 裡後段重建變慢；b19 仍受益。用固定輸入交錯測 128、256、512 個 block，另外對照每次流程中重建時間的總和。
+
+遇到 AIG 的 reverse_levels、count_and_uses 或 fanout_index 在特定圖耗時偏高，除了看圖大小，還要分開統計 PI 和 AND 的最高引用數，以及同一個 warp 有幾條邊指向同一節點。6s299b685-comb 有一個輸入或常數被 701,028 條 AND 邊引用。每個 warp 對同一目標合併計數或最大值後，圖分析有明顯改善，twenty 和 twentythree 則近乎持平。reverse_levels 的 PI 和常數不需要喚醒上一層工作，只有這兩類能省去 pending 遞減。AND 仍需逐邊計數並保留 release fence 與 acquire 讀取。[實作](https://github.com/swear01/AIG/commit/282fd7e50fafa2db364440489879f40974c90c0d)
+
+resub 的 CSR 列若有超過 32 條 AND 邊，所有讀取點都先檢查列長，建表只留長度和空間，沒有寫邊資料。日後若改 fanout_limit、加入新的 CSR 消費者或允許掃描長列的前綴，須同步檢查填表邏輯。測試含 PO 的同一節點恰好有 32 與 33 條 AND 邊的情形，並覆蓋有無 ODC 的路徑。
