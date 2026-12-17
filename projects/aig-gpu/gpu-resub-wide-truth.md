@@ -29,3 +29,7 @@ tags: [AIG, CUDA, resub, truth-table]
 Window::build 依加入順序分配遞增索引，所以按低位到高位掃描葉子遮罩可保留平手順序和真值表的變數排列。若日後重用索引或改變節點上限，要重驗這個前提。48 個 AND 加 12 個葉子仍放得進 64 位元，旁支節點不可放進這個遮罩。另一個 occupied 遮罩依 ID 雜湊，只排除肯定不存在的節點，必須由所有新增節點的路徑更新。用 check_deep_cut_order、check_window_collisions 與固定 CSR 逐根差分驗證。
 
 再做寬視窗跨版本重用前，先用同一程序交替量完整鏈與連跑相同 `resub -K 12 -N 2`，區分清單離線產生、kernel 內查表、整張快照版本未變三種情形。[PR #152](https://github.com/swear01/AIG/pull/152) 的前置實驗在 5128d92 將兩閘搜尋的未命中表放進 sampled kernel，分別測配對前比對完整視窗、收集 divisor 後比對較短的局部槽。兩者對 b19、netcard、oski、6s299b685 的 K10/K12 重播都能保住候選根，合計兩輪 resyn2rs 卻都變慢。即使快取命中也可能已做完大半的視窗工作，剩餘少數慢根仍會拖長 warp。先查未插樁時間和 ptxas spill，再決定是否值得保留裝置表。只有完整搜尋無候選且快照版本、有效深度和所有選項都未變時，才考慮整次省下搜尋。AND 數沒變不能替代這項判斷，窄視窗另有上段的 CSR 順序問題。
+
+變更 resub 的 WarpStore 雜湊槽布局時，清零與讀寫必須依完全相同的邏輯 lane 分區。每個 lane 用 64 位元清掉八個槽時，存取單一槽要先找該 lane 的 64 位元字再取其中位元組。若只改成按位元組交錯，清零會越過 lane 的邊界。短清單拉開實體 warp 後，實驗版在 b17 的 resyn2rs 曾產生異常小的電路。這種寫入仍在已配置陣列內，須另外檢查輸出統計和 CEC，不能用計時判斷正確性。
+
+要在 collect_sides 略過只有一條 AND 邊的列，先記錄進入函式時的 divisor 數。只有這個前綴的節點確定已經有使用者在 cone 裡。後來從旁支加入的節點即使只有一條邊，仍要往下找。用 check_side_indices 驗證單邊串接的旁支，成對讀取展開葉子時另用 check_odd_cut_order 保證奇數尾項能勝出。[實作與測試](https://github.com/swear01/AIG/commit/8f75854cc0d4c3e5330955a87e27d5e33c98206e)
