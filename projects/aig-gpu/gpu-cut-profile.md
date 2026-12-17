@@ -53,3 +53,7 @@ CUDA 共用類別佈局改變後，若增量建置回報 `GPU cuts require analy
 GPU resub 的 WarpStore 讓多個邏輯 lane 共用一組真值表資料列。若把短清單分給不同實體 warp，表寬可能同時為 1、2 或 4 個 word。索引要讓邏輯 lane 成為最內層，讓它對 32 取餘數永遠等於 lane。若先加 lane 再乘當前表寬，多個 warp 可能同時寫到同一地址。這種衝突在配置範圍內，memcheck、synccheck 和 initcheck 都能通過。改派工或工作區時要跑 [mixed_table_widths](https://github.com/swear01/AIG/blob/161ab2ed4f546380ab720061456df0b2efb03686/tests/gpu/test_gpu_resub.cpp) 和實際流程的 ABC 等價檢查。b17 單步 resub -K 8 -N 2 能快速暴露這個問題。
 
 看 Nsight Compute 時，evaluate_resub_roots 要分別看單執行緒初篩和多 lane 精確驗證。同名不同啟動的活躍 lane 數可能相差一倍以上。rewrite 的裝置追加回合也要看 occupancy，擴大 grid 後每條 warp 指令的活躍 lane 沒變，每個 SM 卻能同時執行更多 warp。用 Nsight Systems 加總整個流程各次啟動的時間，排序成本另外列出。
+
+對四葉 cut 的 [GPU 列舉](https://github.com/swear01/AIG/commit/c13ebc3ae820c8a18eceeee9d28ab7787c90c093) 做效能實驗時，固定索引的合併與子集合檢查要利用「合法葉子是正 ID，空位補零」的約定。每次挑兩列的最小葉子，相等時同時往前移。保留槽位互不支配，所以已知候選被支配時可直接放棄；否則從最低的刪除位元開始，用最後一格覆蓋，連它的刪除位元也一起移。用 cuobjdump 比較暫存器與 stack，用 Nsight Systems 加總同一條指令內所有 enumerate_wide。分支一致率可能下降，但 warp 指令與分歧分支總次數同時大減。用固定圖依節點與槽位順序串接 begin、所有葉子、truth、size、value 比對各個建置的 SHA-256，排除結構 padding。做完整表回讀時留意 count 以外的槽位並未寫過，initcheck 會檢出整段複製未初始化空位。
+
+調整 rebuild_balance 的 grid 時要同時比較單步與完整流程。vga_lcd 和 b19 都少於 262,144 個 AND，前者淺而後者深。擴到 512 個 block 時兩張圖單步都加速，但 vga_lcd 完整 resyn2rs 裡後段重建變慢；b19 仍受益。用固定輸入交錯測 128、256、512 個 block，另外對照每次流程中重建時間的總和。
