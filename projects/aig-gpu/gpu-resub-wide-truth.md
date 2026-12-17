@@ -2,7 +2,7 @@
 title: AIG GPU 寬 resub cut 用分組真值表控制每 thread stack
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-16
+updated: 2026-12-17
 tags: [AIG, CUDA, resub, truth-table]
 ---
 
@@ -17,3 +17,5 @@ tags: [AIG, CUDA, resub, truth-table]
 若 `resub -K 10 -N 2` 在 b19 的第 12 步偶發 GPU 非法存取，檢查追加回合篩選 kernel 的 unate 和 factor 清單。曾在剪枝實驗版重現 stack 陣列經指標傳遞後的錯誤。移到每個常駐 slot 的獨立裝置空間後，以同一份固定輸入重啟程序 100 次，另跑 memcheck 與 synccheck，皆未重現。尚未確認編譯器或驅動是根因。清單需求隨新增閘數上限變化，`-N 0/1/2` 各需 0/1/3 張。只用同一個常駐程序重跑可能漏掉首次啟動的問題。
 
 調整 resub 的 warp 排程時，將同批根拆成窄 cut、寬 cut 初篩、精確驗證分開計時。單換成 warp 自行領取下一批、重用私有工作區，b19 的 K10 N2 曾比固定派工慢。把精確比對從每根四條 lane 換成整個 warp，帶 ODC 的版本用半個 warp，能減少少量重根拖長整批的現象。用 `-K 9/10/11/12`、`-F 0/3`、尾批與重跑一起驗證，並檢查工作游標是否兩個階段都重設。調 lane 數只改驗證分工，工作區可以用初篩的 block 數設上限。更改驗證成本後，也要重新量初篩提早交回的根數，將大清單直接送往驗證有時會增加近十倍待驗根。[AIG 實作與測試](https://github.com/swear01/AIG/commit/0e3b749e64f8fe73d510099639b4e37e57d9016e)
+
+用 Nsight Compute 查寬 cut 初篩時，即使驅動顯示 `RmProfilingAdminOnly: 1`，先實跑 `ncu -k evaluate_resub_roots -c 1 --section SpeedOfLight --section SchedulerStats --section WarpStateStats --section SourceCounters` 確認能否取樣。只看暫存器推得的理論 occupancy 會高估 [0e3b749](https://github.com/swear01/AIG/commit/0e3b749e64f8fe73d510099639b4e37e57d9016e) 的 K12 N2，程式為了減少快取壓力主動少開一個 block。用實際 grid 與每個 SM 的 warp 容量核算。若 long scoreboard 佔比高，另以同旗標加 `-lineinfo` 編譯目標模組，比對 `cuobjdump -sass` 的指令，再從 `ncu -i <report> --page source --print-source cuda,sass --csv` 按指令偏移彙整 `stall_long_sb`，排除原始碼小計列。跨程序比對先把跳躍目標換成相對位址。netcard、leon3 與 6s299b685 的初篩都指向 `Window::probe`，但真值表與 inner_index 的比重差異大。取樣標出等待資料的指令，沿相依關係回查載入點，另量未插樁暖跑確認實際收益。
