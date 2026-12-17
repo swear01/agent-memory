@@ -27,3 +27,5 @@ tags: [AIG, CUDA, resub, truth-table]
 判讀短清單的 evaluate_resub_roots 時，先看初篩的 shift 與 grid。單根單執行緒的初篩若每 8 個實體 lane 只派 1 個根，warp 最多只有 4 個 lane 在搜尋。比較活躍 lane 時必須同時看實際 occupancy、eligible warps 與未插樁時間。RTX 4090 的 b17 第 16 步初篩曾在活躍 lane 下降的同時增加 occupancy 並縮短耗時。精確驗證仍是另一套分工。變更派工時用混合表寬、追加回合、保層及 ODC 案例做等價檢查。[實作與測試](https://github.com/swear01/AIG/commit/35c62a4f032e80072c73a24ec79d525d54bd19f7)
 
 Window::build 依加入順序分配遞增索引，所以按低位到高位掃描葉子遮罩可保留平手順序和真值表的變數排列。若日後重用索引或改變節點上限，要重驗這個前提。48 個 AND 加 12 個葉子仍放得進 64 位元，旁支節點不可放進這個遮罩。另一個 occupied 遮罩依 ID 雜湊，只排除肯定不存在的節點，必須由所有新增節點的路徑更新。用 check_deep_cut_order、check_window_collisions 與固定 CSR 逐根差分驗證。
+
+再做寬視窗跨版本重用前，先用同一程序交替量完整鏈與連跑相同 `resub -K 12 -N 2`，區分清單離線產生、kernel 內查表、整張快照版本未變三種情形。[PR #152](https://github.com/swear01/AIG/pull/152) 的前置實驗在 5128d92 將兩閘搜尋的未命中表放進 sampled kernel，分別測配對前比對完整視窗、收集 divisor 後比對較短的局部槽。兩者對 b19、netcard、oski、6s299b685 的 K10/K12 重播都能保住候選根，合計兩輪 resyn2rs 卻都變慢。即使快取命中也可能已做完大半的視窗工作，剩餘少數慢根仍會拖長 warp。先查未插樁時間和 ptxas spill，再決定是否值得保留裝置表。只有完整搜尋無候選且快照版本、有效深度和所有選項都未變時，才考慮整次省下搜尋。AND 數沒變不能替代這項判斷，窄視窗另有上段的 CSR 順序問題。
