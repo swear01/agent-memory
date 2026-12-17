@@ -2,7 +2,7 @@
 title: AIG GPU 寬 resub cut 用分組真值表控制每 thread stack
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-17
+updated: 2026-12-18
 tags: [AIG, CUDA, resub, truth-table]
 ---
 
@@ -23,3 +23,7 @@ tags: [AIG, CUDA, resub, truth-table]
 改動 `Window::add` 或 `mffc()` 時，注意 [ad99cef](https://github.com/swear01/AIG/commit/ad99cef40ef2164605ff5648a7bc3714a9adcc9f) 起 GPU 的 `remaining` 和 `divisor` 共用儲存區。引用計數只在建立 cone 時初始化，側邊節點加入時若順手寫入引用數，可能覆蓋已經列出的 divisor。計算完 MFFC 以後只查移除遮罩，索引大於等於 64 必須先排除再位移。變更這段時跑 `test_resub` 的 64/65 邊界、GPU 測試與 CEC。主機的 FrameStore 兩區分開，單看主機測試可能漏掉 GPU 上的覆寫。
 
 跨 pass 重用 `resub` 搜尋時，若同一快照全圖和縮小清單的候選根偶爾對不上，先固定有序 fanin 與實際 CSR 列序再逐根比較。[5128d92 的 GPU 實作](https://github.com/swear01/AIG/blob/5128d929f8f7de0a446e60cd63bc5b3289c12308/src/gpu/resub.cu#L307-L343) 在 K ≤ 8 用 atomic scatter，寬視窗才排序。b19、leon3_opt 的 K6/8 重播曾在兩組都評估的根出現差異，還原該快照的 CSR 順序後消失。快照須在裝置評估時擷取，AIGER 匯出會排 fanin。把固定 CSR 的正確性對照與正常建表的計時分開。跳過率本身不能推估加速，另量重建視窗、取側邊 divisor 和建立清單的成本，並確認被略過的根在完整搜尋中確實沒有候選。
+
+判讀短清單的 evaluate_resub_roots 時，先看初篩的 shift 與 grid。單根單執行緒的初篩若每 8 個實體 lane 只派 1 個根，warp 最多只有 4 個 lane 在搜尋。比較活躍 lane 時必須同時看實際 occupancy、eligible warps 與未插樁時間。RTX 4090 的 b17 第 16 步初篩曾在活躍 lane 下降的同時增加 occupancy 並縮短耗時。精確驗證仍是另一套分工。變更派工時用混合表寬、追加回合、保層及 ODC 案例做等價檢查。[實作與測試](https://github.com/swear01/AIG/commit/35c62a4f032e80072c73a24ec79d525d54bd19f7)
+
+Window::build 依加入順序分配遞增索引，所以按低位到高位掃描葉子遮罩可保留平手順序和真值表的變數排列。若日後重用索引或改變節點上限，要重驗這個前提。48 個 AND 加 12 個葉子仍放得進 64 位元，旁支節點不可放進這個遮罩。另一個 occupied 遮罩依 ID 雜湊，只排除肯定不存在的節點，必須由所有新增節點的路徑更新。用 check_deep_cut_order、check_window_collisions 與固定 CSR 逐根差分驗證。
