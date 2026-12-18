@@ -33,3 +33,14 @@ netcard 的 resyn2 驗收若卡在未分區 CEC，可直接跑 `abc -q "cec -n -
 若超深原圖做整圖 CEC 逾時，且第一個 pass 是 `balance`，可用平衡後的 AIG 作為等價橋接。先把兩圖相同位置的 PI 指定相同 ID，依拓撲次序處理 AND。把正向 AND 展成排序、去重的因子集合，反相子式保留為原子，套用常數與互補律。兩圖共用以完整集合為鍵的字典，按位置逐一比較全部 PO 的帶相位 ID。同 ID 是等價的充分條件，不同 ID 不能判定不等價。另將一個 PO 反相，確認檢查器拒絕反例。這一步只證明原圖與橋接圖相同，下一步仍須以 ABC `&cec` 比橋接圖和真正量測的輸出。保存三份雜湊，不能只比另一次重跑的終圖。集合展開對長 AND 鏈可能需要大量空間。
 
 在[精簡流程](https://github.com/swear01/AIG/commit/410f5f46fe632fdde60487345bbb522de7f20a98) 的 oski15a08b00s-comb 上，原圖深度 15,063。先平衡到 1,221 層後，16,358 個 PO 的結構證明全部通過，翻轉第 0 個 PO 則恰好該項不通過。平衡圖對實測終圖的 `&cec -x` 完成等價證明。
+
+### CULS-fast `sopb`：CEC 鏈逾時後改驗 cut 真值表
+
+hyp 的 `sopb` 輸出無法完成整圖 CEC，`&cec -x` 跑了約 2.4 h 仍是 UNDECIDED。改用 `CULS_SOPB_CKPT_DIR` 每 1500 次替換存一個檢查點，再逐段 CEC，多數段在幾秒內證明等價；但到了第 2 輪，十幾段在 4 h 後仍未判定，256 段只證到約 170 段。dsdb 鏈 20 段中 16 段卡住。排檢查點順序時不要用 `sort -V`，它會把 `iterK_post_clean` 排在 `iterK_s000` 前面，使某些段變成跨整輪的比較。
+
+改用局部證據，並檢查輸出 md5 和正式版相同：
+1. 開 `CULS_SOPB_VERIFY_CUTS=1`，確認每輪 `rejected=0`。這只證明產生的子圖實作 `c.tt`。
+2. `c.tt` 是逐 fanin 合併 cut 得到的。在每個真實輸入下，`root = c.tt(leaf 值)` 都成立；以「leaf 互相獨立」重算 cone 得到的函數則可能不同。差異只出現在不可能發生的 leaf 組合，例如某 leaf 在另一 leaf 的 fanin cone 裡：hyp 有 198 筆，leaf 311 = 130 & 137，而 130 也是 leaf。所以 `nonLocal` 不是 bug。用「leaf 互相獨立、其餘 PI 隨機」去檢查，也會誤報。
+3. 正確的獨立檢查是全圖隨機模擬：對原圖做 2048 組 PI 模擬，逐 pick 比對 `root` 是否等於 `c.tt` 在 leaf 模擬值上的結果。hyp 三個腳本共 1.38M picks 全部通過。負對照：把每個 `c.tt` 翻轉 minterm 0，ctrl 的每個 pick 都失敗。
+
+這仍不是形式化證明，回報時要寫明。 [CULS-fast #85](https://github.com/swear01/CULS-fast/pull/85)
