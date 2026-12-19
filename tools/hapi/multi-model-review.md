@@ -3,7 +3,7 @@ title: 用 HAPI 派多個模型做程式審查
 scope: tools/hapi
 tool: hapi spawn-peer
 status: active
-updated: 2026-12-14
+updated: 2026-12-20
 tags: [hapi, review, codex, claude, agy, gemini, cursor, grok, dsh, pi, deepseek, permission-mode]
 ---
 
@@ -29,6 +29,12 @@ tags: [hapi, review, codex, claude, agy, gemini, cursor, grok, dsh, pi, deepseek
 | pi | `yolo` | 2026-12-14 實測：`yolo` 開成功，`auto` 被拒（`not supported by pi`）；省略模式會被 Claude auto 分類器擋成「Undermining Oversight」，所以 pi 一律明確帶 `yolo` |
 
 教訓：使用者提高權限要求後，只改了新開的 session，先前用 `read-only`（Codex）和 `default`（Claude）開的兩個繼續跑了幾小時、零產出，使用者很不滿。要求一改，就檢查所有執行中的 session（`spawn_*.json` 的 `session.permissionMode` 或 `hapi inspect-peer`），模式不對先用支援的 `hapi set-mode <exact-session-id> <mode>` 修正；不支援時才按 session-control 的清理與重開流程處理。只操作本次自己建立或使用者精確指定的 session。開完立刻確認 `permissionMode`。
+
+## DeepSeek 一律用 V4.1 Flash（使用者偏好）
+
+2026-12-20 使用者明確要求：之後找 DeepSeek（審查或任何呼叫）都用 **V4.1 Flash**，不要用 `deepseek-pro`（V4 Pro）。
+- 本機 gateway（127.0.0.1:35001，`providers["opencode-go"]`）的模型 ID 是 `deepseek-flash`；pi 是 `opencode-go/deepseek-flash`。
+- 起因：HW6 審查用了 `deepseek-pro`，跑了 23 分鐘，使用者說「你要用 v4.1 flash 笨笨」。
 
 ## 登入狀態（2026-10-29）
 
