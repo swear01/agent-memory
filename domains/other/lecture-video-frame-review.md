@@ -19,4 +19,9 @@ tags: [lecture-notes, youtube, yt-dlp, ffmpeg, captions, review, lsv]
 3. 輸出用 PNG：這台 Homebrew ffmpeg 輸出 JPG 會因 mjpeg「Non full-range YUV」失敗。
 4. 每部影片派一個審稿 agent（brief 範本：/var/tmp/lsv-captions/REVIEW.md），產出修正版 + 附證據秒數的修改表；主 agent 抽查證據圖再合併。
 
+第二輪（W3–W12，28 部）更糟：舊稿常整章是字幕外的泛化內容或編造例題，有 5 部範圍整個錯、標題也得改。合併時另外注意：
+- 審稿 agent 的回報要核對檔案真的存在（曾有 agent 宣稱寫了 review.md 但磁碟上沒有，auto mode 以欺騙為由攔下；棄用重做）。
+- 審稿 agent 可能刪掉範圍外的 page_audit 列或把 pages 寫成整數，合併腳本要補回／正規化。
+- 改 unit_title 要連資料夾一起搬，並同步其他索引檔裡的 folder 路徑。
+
 相關：[[ntu-cool-video-youtube-id]]
