@@ -2,7 +2,7 @@
 title: Gemini key：免費 AI Studio key 與 Vertex 付費 key 分開放
 scope: tools/llm
 status: verified
-updated: 2026-12-13
+updated: 2026-12-19
 tags:
   - gemini
   - vertex
@@ -22,3 +22,4 @@ tags:
 - 變數不要叫 `GOOGLE_API_KEY`：google-genai SDK 兩者都在時優先用它，會蓋掉免費 key。要用 Vertex 時在指令裡給 `GOOGLE_GENAI_USE_VERTEXAI=true GOOGLE_API_KEY=$VERTEX_API_KEY`。
 - agy 走 Pay As You Go 時日誌是 `authMethod=gcp, quotaProject=antigravity-credit-test-517415`，跟這兩把 key 無關。
 - fleet 同步：zeus/mazu/athena 與 cthulhu/valkyrie 是 NFS 共用 home，oracle 獨立；swop、inari、utux 沒有 `.secrets`。zsh 裡 URL 寫 `${m}:generateContent`，`$m:g…` 會被當成修飾符。
+- 「helium」在 Vertex 的模型名是 `gemini-helium`（`gemini-4-helium` 404）。它只在 global：`https://aiplatform.googleapis.com/v1/projects/antigravity-credit-test-517415/locations/global/publishers/google/models/gemini-helium:generateContent`；express 端點會路由到 asia-east1 而 404。`gemini-4-neon` 兩邊都有。PDF 審查時 thinking 會吃 maxOutputTokens，32k 曾被截斷，給 65535 或拆題送。（2026-12-19 實測）
