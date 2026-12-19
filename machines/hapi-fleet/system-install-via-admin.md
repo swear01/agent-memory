@@ -4,7 +4,7 @@ scope: machines/hapi-fleet
 tags: [install, sudo, admin, cuda, conda, fleet]
 status: active
 created: 2026-10-26
-updated: 2026-11-12
+updated: 2026-12-20
 ---
 
 使用者規則（2026-10-26）：在實驗室主機上，給大家共用的工具（toolkit、compiler、CLI、系統套件，例如 CUDA/nvcc）一律用管理員帳號在系統層級裝一份。不要在 swear01 的 conda、`~/.local` 或 home 目錄裡另外裝一份，這樣才不會產生重複的檔案。
@@ -17,3 +17,5 @@ updated: 2026-11-12
 - 實例：[[machines/zeus/cuda-toolkit-system-install]]、[[machines/hapi-fleet/earlyoom-nis-dynamicuser]]（2026-11-04 再次確認四台 `su_` 都能 `sudo -n`）。
 
 - Mazu 的 `su_mazu` 是管理帳號，`mazu` 是一般帳號。看到 `sudo: I'm sorry swear01. I'm afraid I can't do that` 表示此帳號未獲 sudo，改走原授權管理入口而非嘗試密碼或 TTY。管理帳號未經 sudo 也可能讀不到系統 journal；用 `sudo -n journalctl -k -b --no-pager` 取得證據。[Mazu 管理與日誌權限原始驗證](https://github.com/swear01/agent-memory/blob/9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e/machines/mazu/admin-access.md)
+
+- athena（與 mazu 共用家目錄）的 `~/.ssh/config` 有 `Host su_mazu`，用專用金鑰 `~/.ssh/su_mazu_admin_ed25519`（只授權給 mazu 的 swear02）。2026-12-20 設定：最初從 Mac 複製了預設私鑰，使用者同意改成專用金鑰後已刪除 Mac 私鑰副本。其他主機的 `su_<host>` 在 athena 上沒有設定；需要時同樣產專用金鑰，不要複製 Mac 的預設私鑰。
