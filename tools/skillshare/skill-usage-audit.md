@@ -5,7 +5,7 @@ tool: skillshare
 status: active
 confidence: high
 created: 2026-12-19
-updated: 2026-12-19
+updated: 2026-12-20
 tags:
   - skillshare
   - fleet
@@ -33,5 +33,11 @@ tags:
   - 先用 `git hash-object` 和 `origin/main:<file>` 比對內容。
   - 內容一致再 `git stash`，然後 `skillshare pull`。
   - 參見 [[fleet-cli-and-skill-upgrade]]。
+
+- 要讓各 target 沒有 local skill：找出非 symlink 的項目（`[ -L "$e" ] || echo "$e"`）。
+  - 帶 `.hapi-managed` 的舊副本先移到 `/var/tmp` 備份，再 sync。
+  - 空的 `*.hapi.lock` 目錄可以直接 `rmdir`。
+  - Claude 的 `synced` 是 claude.ai 同步 skill 用的目錄，要保留。
+  - 2026-12-20：oracle 的本機 `github-fix-issue` 已併入 `fix-issue`（shared-skills 3cf0342）。
 
 **驗證**：`skillshare analyze claude --no-tui`。2026-12-19 這次清理後，Claude 從約 4.8K 降到約 3.7K tokens，其中約 2.7K 來自 claude.ai 同步的 skill，repo 無法控制。
