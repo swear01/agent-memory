@@ -17,7 +17,7 @@ updated: 2026-12-20
 
 ## 手動倒數
 
-使用者確認「幫我設定電腦三小時不休眠」或「用我的捷徑」指直接執行 `~/.local/bin/keep-awake 10800`，不用開捷徑 App、變更工序指令權限或另跑 `caffeinate`。時長換算成，正整數秒數，與「合蓋不休眠」捷徑共用互斥鎖和心跳，已有手動倒數會拒絕。用 `pmset -g`／`IOPMrootDomain` 讀回 1/Yes 及到期的 0/No。已驗證短倒數及兩小時倒數啟動。實體合蓋與 watcher 併行未實測。若 CLI 不可用且 watcher 確定未載入，歷史驗證用使用者 launchd 限時刷新既有值為 1 的過期 state。保存原 mtime，到期還原並移除臨時工作，讓 helper 過期復原。避免兩個 writer 共寫 state。
+使用者確認「幫我設定電腦三小時不休眠」或「用我的捷徑」指直接執行 `~/.local/bin/keep-awake 10800`，不用開捷徑 App、變更工序指令權限或另跑 `caffeinate`。將時長換算成正整數秒數。工具與「合蓋不休眠」捷徑共用互斥鎖和心跳，已有手動倒數會拒絕。用 `pmset -g`／`IOPMrootDomain` 讀回 1/Yes 及到期的 0/No。已驗證短倒數及兩小時倒數啟動。實體合蓋與 watcher 併行未實測。若 CLI 不可用且 watcher 確定未載入，歷史驗證用使用者 launchd 限時刷新既有值為 1 的過期 state。保存原 mtime，到期還原並移除臨時工作，讓 helper 過期復原。避免兩個 writer 共寫 state。
 
 ## 闔蓋背光
 
