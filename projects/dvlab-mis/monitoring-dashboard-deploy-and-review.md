@@ -2,7 +2,7 @@
 title: DVLab monitoring dashboard deploy and PR review
 scope: projects/dvlab-mis
 status: active
-updated: 2026-12-11
+updated: 2026-12-21
 ---
 
 - Dashboard `DVLab-NTU/dvlab-dashboard` 合併後直接部署並讀回，不必再問使用者（2026-12-11 使用者授權）。以 checkout owner 執行 `ssh su_zeus 'cd /opt/dvlab-dashboard && git pull --ff-only'`，核對 Zeus LAN/VPN URL `http://192.168.1.201/`。一般 SSH 帳號遇 dubious ownership 時，勿用全域 `safe.directory` 跳過，否則檔案可能留下錯 owner。靜態檔案立即生效，改 `config.env` 或 NGINX template 才處理服務設定。
@@ -16,3 +16,4 @@ updated: 2026-12-11
 - CPU 拓撲（PR #22）：收集程式經 SSH 讀 `thread_siblings_list` 產生 `topo`（每顆實體核心的邏輯核心），`phys` 取 Glances `/api/4/core`。inari、utux 因 SSH 不通沒有 `topo`，主機頁退回一格一核，但「N 核 · M 緒」仍正確。部署後讀回：`detail.json` 各台有 `phys`，SSH 可達的台有 `topo`。
 
 [原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/dvlab-mis/monitoring-dashboard-deploy-and-review.md)
+- inari（M1、macOS 26.6.2）每程序 GPU：`powermetrics --show-process-gpu` 與 `TASK_POWER_INFO_V2.task_gpu_utilisation` 在實際負載下恆為 0，`proc_pid_rusage` V6 沒有 GPU time 欄位，都不要用。GPU time 讀 `ioreg -r -c AGXDeviceUserClient -d 1 -l -w0`：以 `IOUserClientCreator` 的 PID 歸戶，加總 `AppUsage[].accumulatedGPUTime`（ns，免 root）；若 client 有頂層 `accumulatedGPUTime` 就只取頂層，不可疊加。queue 釋放後該筆會消失，總和倒退，差分要逐筆處理或重設基準。GPU 記憶體用 `task_name_for_pid` + `TASK_VM_INFO` 的 `ledger_tag_graphics_footprint`，先檢查 count；一般帳號只讀得到自己的程序，root 幾乎全可讀。inari 無開發工具，測試程式在 Mac 編好再 scp。2026-12-21 以受控 Metal 負載驗證。
