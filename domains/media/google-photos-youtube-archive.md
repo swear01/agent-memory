@@ -6,7 +6,6 @@ category: domains
 scope: global
 status: active
 updated: 2026-12-21
-sources: [live Google Photos inventory, live YouTube Studio verification, local file verification, user decision]
 confidence: high
 ---
 

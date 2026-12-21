@@ -3,7 +3,6 @@ title: "機器種類不應被速度變體拆成不同名稱"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 7d72ac9fa1a504a4c27cb6b3b79eb2c786e3bb30ab3d6c1971499683e9243a97
 ---
 
 # 機器種類不應被速度變體拆成不同名稱

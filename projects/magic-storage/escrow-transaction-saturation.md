@@ -3,7 +3,6 @@ title: "Escrow 回填要涵蓋飽和時的 commit 與 rollback"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: cb56233226ff4959e9d454f9bfd6ea49639f2220eb41067a93ae400a0ef69e2f
 ---
 
 # Escrow 回填要涵蓋飽和時的 commit 與 rollback

@@ -3,7 +3,6 @@ title: "ATPG 零新增偵測不等於所有 residual 都不可測"
 scope: "domains/atpg"
 status: active
 updated: 2026-09-09
-evidence_digest: 39068903ad7fc5f299fe86f899d48ed415297c69d3200a2a8d09d9b9d2032cb4
 ---
 
 # ATPG 零新增偵測不等於所有 residual 都不可測

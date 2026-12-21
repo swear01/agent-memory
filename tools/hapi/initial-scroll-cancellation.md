@@ -3,7 +3,6 @@ title: "初始化置底不能把所有 scroll 都當使用者取消"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: b3dba129b5a8ac83634137cf5e69c8450626777b25de60db0376d1e20467b96e
 ---
 
 # 初始化置底不能把所有 scroll 都當使用者取消

@@ -3,7 +3,6 @@ title: "已驗證資訊不一定適合公開指南"
 scope: tools/documents
 status: active
 updated: 2026-09-16
-evidence_digest: 2d6c77e43ca8f3a10b44218ab0ca51b64e63cfbff9536c1d05bdcefabd40a674
 ---
 
 # 已驗證資訊不一定適合公開指南

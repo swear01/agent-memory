@@ -3,7 +3,6 @@ title: "測試不能靠 TearDown 保證正式資產不被污染"
 scope: tools/testing
 status: active
 updated: 2026-09-16
-evidence_digest: e72e524e182750ff82d1f047bb82d6b382122e58ce4aa8e7551f9a26d0ae6186
 ---
 
 # 測試不能靠 TearDown 保證正式資產不被污染

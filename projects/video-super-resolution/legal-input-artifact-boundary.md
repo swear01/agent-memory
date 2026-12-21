@@ -3,7 +3,6 @@ title: "RPR 比較錨點不自動成為合法推論輸入"
 scope: projects/video-super-resolution
 status: active
 updated: 2026-09-16
-evidence_digest: 30f6a4ca66674888751dfd057ded0822f786215b31a56a5c96ac786c4958ad6e
 ---
 
 # RPR 比較錨點不自動成為合法推論輸入

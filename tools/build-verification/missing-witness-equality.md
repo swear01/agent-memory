@@ -3,7 +3,6 @@ title: "完整性檢查應拒絕缺件與交換證據欄位"
 scope: "tools/build-verification"
 status: active
 updated: 2026-09-15
-evidence_digest: 55d99648429e63674edb61e79c8ef2672e43af34a34452232f4c5d4ccff90eef
 ---
 
 # 兩份缺失證據相等不代表完整性

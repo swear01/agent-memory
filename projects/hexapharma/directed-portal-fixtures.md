@@ -3,7 +3,6 @@ title: "Portal fixture 要符合有向配對契約"
 scope: projects/hexapharma
 status: active
 updated: 2026-09-16
-evidence_digest: 37d76059b986c3ba39edd245ab24e4d1876059e80cc598ba28a24f66ae15fe81
 ---
 
 # Portal fixture 要符合有向配對契約

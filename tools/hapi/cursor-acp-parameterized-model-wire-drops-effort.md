@@ -18,17 +18,8 @@ tags:
   - acp
   - model-picker
   - thought_level
-source_refs:
-  - hapi:cli/src/cursor/utils/cursorAcpModelsSnapshot.ts
-  - hapi:cli/src/agent/backends/acp/AcpSdkBackend.ts
-  - hapi:cli/src/cursor/utils/cursorModeConfig.ts
-  - hapi:cli/src/cursor/utils/cursorStaleModelRemap.ts
-  - hapi:shared/src/cursorCliSku.ts
-  - hapi:cli/src/modules/common/cursorModelsSharedCache.ts
-  - hapi:cli/src/modules/common/cursorModels.ts
 related:
   - tools/hapi/cursor-acp-protocol-routing.md
-redaction: passed
 ---
 
 看到 `Cannot use this model: grok-4.6[fast=false]` 或 `ACP session/new attempt 1 failed`，先查看實際 spawn argv 與 ACP init 的 `clientCapabilities._meta.parameterizedModelPicker`。同一版 Cursor 帶 capability 會回傳裸 base 和分開的 `configOptions`，不帶則可能回完整 wire。舊 HAPI 將裸 base 與 fast 合成 ID，漏掉該模型必要的 effort。清 cache 後仍會重建同一錯誤 ID；ACP 活躍鎖存在時，缺 cache 還可能直接得到空 catalog。

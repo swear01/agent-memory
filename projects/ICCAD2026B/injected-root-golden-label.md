@@ -3,7 +3,6 @@ title: "歷史 bug 的 golden label 以注入 root patch 為準"
 scope: projects/ICCAD2026B
 status: active
 updated: 2026-09-16
-evidence_digest: 99b2f7bb8b504b980fd5afe849b48e512d773d4e74fb741b2fd509dcfd0cbc0a
 ---
 
 # 歷史 bug 的 golden label 以注入 root patch 為準

@@ -3,7 +3,6 @@ title: "Route 換 session 時元件狀態不能寫到新 key"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 49fa2064644dcbaf03f73f265bfc6c5194efe49de761605e099293a8e2317746
 ---
 
 # Route 換 session 時元件狀態不能寫到新 key

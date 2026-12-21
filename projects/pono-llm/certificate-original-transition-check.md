@@ -3,7 +3,6 @@ title: "約束後的證明須回到原始模型檢查"
 scope: "projects/pono-llm"
 status: active
 updated: 2026-09-08
-evidence_digest: 7f06d33ac024957384adb4484d0df2a70eb61bf9bfcf6892db607a2b60b5569d
 ---
 
 # 約束後的證明須回到原始模型檢查

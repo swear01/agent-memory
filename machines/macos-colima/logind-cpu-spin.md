@@ -17,10 +17,6 @@ tags:
   - systemd-logind
   - dbus
   - cpu
-source_refs:
-  - codex-b001-linked-versedx:019ef36a-e21b-7060-884c-74ac3729fbf7
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Finding

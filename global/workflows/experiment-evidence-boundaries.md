@@ -9,14 +9,8 @@ tags:
   - benchmarks
   - verification
   - fail-closed
-source_refs:
-  - agent-memory:issue-10
-  - agent-memory:issue-12
-  - agent-memory:issue-13
-  - agent-memory:issue-16
 created: 2026-08-20
 updated: 2026-11-28
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 - **程式有輸出，不代表證明有效。** 由生成器產生的候選先查語法、型別和 SAT／SMT；invariant 須依原模型驗證 initiation、consecution 與目標性質，vector 則用對應的等價性。保留原 verifier 的狀態空間，未驗的猜測不能變成限制條件。

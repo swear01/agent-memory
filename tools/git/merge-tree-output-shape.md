@@ -3,7 +3,6 @@ title: "Merge 檢查不能用錯格式的 grep 判定無衝突"
 scope: tools/git
 status: active
 updated: 2026-09-16
-evidence_digest: 168c8300c3949f26670cec616d1e52e8ef42f197385550ae0e542763804dc73e
 ---
 
 # Merge 檢查不能用錯格式的 grep 判定無衝突

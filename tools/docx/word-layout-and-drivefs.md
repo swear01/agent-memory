@@ -14,8 +14,6 @@ tags:
   - google-drive
   - resource-deadlock
   - on-demand-files
-sources:
-  - verified template-based DOCX assembly and PDF export
 ---
 
 # Word DOCX 行距裁切與 DriveFS 同步驗證

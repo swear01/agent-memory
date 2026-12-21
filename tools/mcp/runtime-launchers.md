@@ -11,12 +11,6 @@ tags:
   - migration
   - uvx
   - portability
-source_refs:
-  - pilot-cursor:cursor.jsonl:5
-  - pilot-cursor:cursor.jsonl:8
-  - pilot-cursor:cursor.jsonl:21
-generated_by: openai-codex/gpt-5.6-luna
-redaction: passed
 ---
 
 # Launcher rule

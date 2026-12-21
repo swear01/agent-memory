@@ -15,11 +15,6 @@ tags:
   - deepseek
   - gateway
   - pi
-source_refs:
-  - live:swop-2026-09-04
-  - local:GitHub-CLI-2.100.0-help
-  - local:QMD-2.8.3-status
-generated_by: openai-codex/gpt-5.6-sol
 ---
 
 # SWOP：舊環境、服務主體和 live 驗證

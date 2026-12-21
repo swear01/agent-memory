@@ -3,7 +3,6 @@ title: "預設測試的成本不應暗中取決於本機資料是否 hydrate"
 scope: tools/testing
 status: active
 updated: 2026-09-16
-evidence_digest: e2188205341ca6e614348be5644fe20e9ee96c97575909b600f9936913556e98
 ---
 
 # 預設測試的成本不應暗中取決於本機資料是否 hydrate

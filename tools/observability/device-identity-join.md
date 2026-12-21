@@ -3,7 +3,6 @@ title: "跨來源磁碟盤點不要只用 mountpoint 串接"
 scope: tools/observability
 status: active
 updated: 2026-09-16
-evidence_digest: 9afa6b5d90f19046862f518a9c5401776d7d17763452ee2eb315d876b8e843b3
 ---
 
 # 跨來源磁碟盤點不要只用 mountpoint 串接

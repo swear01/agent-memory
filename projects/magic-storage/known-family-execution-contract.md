@@ -3,7 +3,6 @@ title: "自動發現配方不等於能安全執行未知 family"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: f470013f082e5dfeba7b3ac7d6e8fd313a0260867cf5de0aba6666d9aaf0d699
 ---
 
 # 自動發現配方不等於能安全執行未知 family

@@ -3,7 +3,6 @@ title: "expandvars 不等於 Bash 預設值展開"
 scope: tools/python
 status: active
 updated: 2026-09-16
-evidence_digest: 0dc60b7bc04237fd2faee643776f1e9abc448ff5f8f0432593b29342d817b271
 ---
 
 # expandvars 不等於 Bash 預設值展開

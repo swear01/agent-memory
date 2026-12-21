@@ -3,8 +3,6 @@ title: 備份只在必要時做、驗證後清掉；HAPI session 用完必 archi
 scope: global
 status: active
 confidence: high
-source_refs:
-  - user-confirmed:2026-10-30
 created: 2026-10-30
 updated: 2026-10-30
 tags: [user-preference, backup, cleanup, hapi, sessions]

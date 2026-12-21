@@ -11,9 +11,6 @@ tags:
   - permissions
   - yolo
   - bypassPermissions
-source_refs:
-  - tiann/hapi#2158
-  - tiann/hapi#2159
 created: 2026-10-25
 updated: 2026-10-25
 ---

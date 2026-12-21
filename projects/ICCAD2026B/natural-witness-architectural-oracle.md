@@ -3,7 +3,6 @@ title: "Natural witness 必須由合法程式與獨立架構 oracle 區分變體
 scope: projects/ICCAD2026B
 status: active
 updated: 2026-09-16
-evidence_digest: 603601d13d2a3013c06b6c3885d3804a47ef9458588686175258ad31274a6911
 ---
 
 # Natural witness 必須由合法程式與獨立架構 oracle 區分變體

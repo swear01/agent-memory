@@ -3,7 +3,6 @@ title: "離散 Auto Stop 設定不可用浮點精確比對"
 scope: projects/gpt-voice-input
 status: active
 updated: 2026-09-16
-evidence_digest: d2eb522813d3fb3b3b6a5684d51597410d6c90b4762fb8caa7a849cee04e6ace
 ---
 
 # 離散 Auto Stop 設定不可用浮點精確比對

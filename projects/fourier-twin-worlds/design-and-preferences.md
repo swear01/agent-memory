@@ -14,9 +14,6 @@ tags:
   - fourier-transform
   - prototype
   - talk
-source_refs:
-  - https://claude.ai/artifact/UH2hCLnrqrc2bCqHnYtxVo
-redaction: passed
 ---
 
 # 雙界：兩個房間互為 2D FFT 的解謎原型

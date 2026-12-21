@@ -3,7 +3,6 @@ title: "Magic Storage 部署：版本與 JAR 回滾、同版本遊戲 READY"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 3d231cb9b74e165cd7c0fa0771eee8c26cb8b0eb0e1daea71e66e3a5eb4f49d1
 ---
 
 - **Build 失敗仍增加版本，或 backup 已搬走 active jars 但 rollback 清單還空。** 將建置前 bump 和產物驗證包在同一部署交易。每次搬移或替換時同步保存可復原資訊，避免 backup helper 返回、rollback list 尚未寫入就遇 BaseException。測 build fail、部分 replace、handoff 與下載前後的故障，檢查版本與完整 active tree 還原及重試不累加，並保留原始例外。回寫前核對並行修改，Python 補償未涵蓋 SIGKILL／斷電。

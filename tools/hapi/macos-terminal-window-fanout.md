@@ -13,8 +13,6 @@ tags:
   - terminal
   - pi
   - gui-automation
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Verified root cause

@@ -3,7 +3,6 @@ title: "版本已更新仍要確認修補存在於實際產物"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: add8dee9562829bc7b3abcb16a3f008005c470bea1c4f17068849bb82557aa86
 ---
 
 # 版本已更新仍要確認修補存在於實際產物

@@ -14,10 +14,6 @@ tags:
   - zed
   - configuration
   - diagnostics
-source_refs:
-  - opencode-b001:ses_1d3a627aeffe0E1JRN03lMitVT
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Discovery rule

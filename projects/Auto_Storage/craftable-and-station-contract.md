@@ -17,13 +17,6 @@ tags:
   - cache
   - gui
   - minecraft
-source_refs:
-  - Auto_Storage:src/main/java/com/swear/autostorage/CraftableRecipeCatalog.java
-  - Auto_Storage:scripts/test_static_regressions.py
-  - Auto_Storage:docs/notes.md
-  - Auto_Storage:scripts/run_prism_gui_session.py
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Catalog boundary

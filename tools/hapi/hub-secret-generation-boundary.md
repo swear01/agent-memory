@@ -3,7 +3,6 @@ title: "Hub 啟動環境要由既有部署產生流程保留"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 861b747c03b88d7dfe16c1e11edfc5108d7ab1176914b3b46db34be28034ad7c
 ---
 
 # Hub 啟動環境要由既有部署產生流程保留

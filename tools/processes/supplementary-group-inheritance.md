@@ -3,7 +3,6 @@ title: "既有 agent 程序不會自動取得新群組"
 scope: tools/processes
 status: active
 updated: 2026-09-16
-evidence_digest: 3c32a06114d0457a7f090f7125026bd98ef3ef427a8c6b4b146241133ce55008
 ---
 
 # 既有 agent 程序不會自動取得新群組

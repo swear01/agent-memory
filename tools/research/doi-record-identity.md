@@ -3,7 +3,6 @@ title: "引用 DOI 前核對 concept 與 version 身分"
 scope: tools/research
 status: active
 updated: 2026-09-16
-evidence_digest: defaee73943f50d249fb3f35860beafc2bf50e23868487a7246ce3b0ef3bdc7c
 ---
 
 # 引用 DOI 前核對 concept 與 version 身分

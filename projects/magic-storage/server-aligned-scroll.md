@@ -3,7 +3,6 @@ title: "一列對齊的伺服器捲動不應另加排隊動畫狀態"
 scope: "projects/magic-storage"
 status: active
 updated: 2026-09-07
-evidence_digest: 4d3d7a215e27668af2efdfbe6fb5b3ec0a7d1834753077c14c9d198149a8bef2
 ---
 
 # 一列對齊的伺服器捲動不應另加排隊動畫狀態

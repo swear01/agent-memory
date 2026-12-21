@@ -3,7 +3,6 @@ title: "Fork schema 版本較新仍可能缺少上游資料表"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 637e5a880e92c27fc8354ec0844eb5a333224af1361c25bfcc5954dc73772fc3
 ---
 
 # Fork schema 版本較新仍可能缺少上游資料表

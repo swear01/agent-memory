@@ -3,7 +3,6 @@ title: "本地 Claude spawn 要隔離 SDK entrypoint 污染"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 6f7ad8cebf58620ec019b8f34b874baf6d33773664a5a8c72d03d0c705363b11
 ---
 
 # 本地 Claude spawn 要隔離 SDK entrypoint 污染

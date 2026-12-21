@@ -3,7 +3,6 @@ title: "開發用 seed query 不能代替玩家的新遊戲入口"
 scope: projects/hexapharma
 status: active
 updated: 2026-09-16
-evidence_digest: c45e10bc67c0c127980c36458755a3a75a03d30006542fe3fd6ddf208a5c4f1a
 ---
 
 # 開發用 seed query 不能代替玩家的新遊戲入口

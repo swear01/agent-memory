@@ -17,14 +17,6 @@ tags:
   - physics
   - platformer
   - thunder-drop
-source_refs:
-  - WirePulling:Assets/Tests/EditMode/TilemapLevelBuilderTests.cs
-  - WirePulling:Assets/Tests/PlayMode/OneWayPlatformRuntimeTests.cs
-  - WirePulling:Assets/Tests/PlayMode/ParkourThunderDropInputTests.cs
-  - WirePulling:Assets/Tests/EditMode/GameplayBugRegressionTests.cs
-  - WirePulling:docs/Unity_Development_Workflow.md
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Tilemap source of truth

@@ -3,7 +3,6 @@ title: "已生成語音的加速要求先用既有音訊處理"
 scope: tools/media
 status: active
 updated: 2026-09-16
-evidence_digest: 90109adb31b9dbe47420e31636b84f87688c0dbada28467b0703cb6c8185a2fa
 ---
 
 # 已生成語音的加速要求先用既有音訊處理

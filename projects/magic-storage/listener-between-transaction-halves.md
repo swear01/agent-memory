@@ -3,7 +3,6 @@ title: "Listener 不能插在資源與容器兩段提交之間"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: ef57482944ba838471f5fa17cb9484e263b3273ac246eefbcfcddf95ce51c56d
 ---
 
 # Listener 不能插在資源與容器兩段提交之間

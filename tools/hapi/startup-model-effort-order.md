@@ -3,7 +3,6 @@ title: "序列化 runtime mutation 不等於保證 model 先設定"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 719337174dd83c4e1948c97fb8d018193e3e8bc08d5e11dd1fc8120da380c7ea
 ---
 
 # 序列化 runtime mutation 不等於保證 model 先設定

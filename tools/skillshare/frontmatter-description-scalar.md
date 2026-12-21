@@ -3,7 +3,6 @@ title: "Skill description 的冒號空格須符合 YAML scalar 語法"
 scope: tools/skillshare
 status: active
 updated: 2026-09-16
-evidence_digest: 0b613b999db461a8fbe7537cec6daa2e2154056e98b6c255164f07ef9bffe88e
 ---
 
 # Skill description 的冒號空格須符合 YAML scalar 語法

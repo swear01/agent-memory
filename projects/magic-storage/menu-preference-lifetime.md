@@ -3,7 +3,6 @@ title: "每個 Menu 狀態隔離不等於玩家偏好持久化"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 7ac650aa6673bc501a7018d8e7f09b08c59693571d67f75a6e0e27914a20e5c4
 ---
 
 # 每個 Menu 狀態隔離不等於玩家偏好持久化

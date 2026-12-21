@@ -3,7 +3,6 @@ title: "SSH 握手拒絕不能直接推論主機死亡"
 scope: tools/ssh
 status: active
 updated: 2026-09-16
-evidence_digest: 8fcb16d9af572f9602c7f1a37a930f0ee9f62e5bab0fa5ff42c9baa0d8b0d532
 ---
 
 # SSH 握手拒絕不能直接推論主機死亡

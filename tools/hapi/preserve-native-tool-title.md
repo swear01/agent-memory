@@ -3,7 +3,6 @@ title: "正規化工具事件時保留可用的原生 title"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: d06769ecd0d1c8728d3d81cb19cd0f15b1db1361d5dc7a8b94a5c2ca139e153f
 ---
 
 # 正規化工具事件時保留可用的原生 title

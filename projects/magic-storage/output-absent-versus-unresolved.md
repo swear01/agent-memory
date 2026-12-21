@@ -3,7 +3,6 @@ title: "無法解析的 item output 不可視為不存在"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 6a121eb106cba5f3a5a6278adb7d75ee5c3caa0c66b7aeef1cb822e871869153
 ---
 
 # 無法解析的 item output 不可視為不存在

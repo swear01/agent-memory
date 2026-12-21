@@ -12,11 +12,6 @@ tags:
   - macos
   - gui
   - verification
-source_refs:
-  - pilot-codex:events [42]-[46], [101]-[112]
-  - pilot-codex:events [54]-[73], [121]-[138]
-generated_by: openai-codex/gpt-5.6-luna
-redaction: passed
 ---
 
 # Targeting

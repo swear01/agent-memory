@@ -3,7 +3,6 @@ title: "CI 的 gh 認證失敗不能藏成找不到 release"
 scope: tools/github
 status: active
 updated: 2026-09-16
-evidence_digest: 0f24ace1a4f17b1de7c66a605237e06f6863433a6c18941a26071d2862632b66
 ---
 
 # CI 的 gh 認證失敗不能藏成找不到 release

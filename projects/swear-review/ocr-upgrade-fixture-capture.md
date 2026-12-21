@@ -6,8 +6,6 @@ status: active
 created: 2026-10-20
 updated: 2026-12-11
 tags: [swear-review, ocr, open-code-review, fixtures, upgrade, gateway]
-source_refs:
-  - https://github.com/swear01/swear-review/pull/11
 ---
 
 - **升 OCR 後啟動報 `tools_file` validation 或假裝 YAML 已切版本。** 1.13.8 移除 `--tools`，目前 adapter 拒絕舊工具檔欄位，部署前移除 prod `ocr.tools_file`。Oracle 的 `ocr.version` 只是標籤；核實 PATH 的 `/usr/local/bin/ocr` 及服務 startup log。1.13.13 process native 名稱 `opencodereview`，CLI 還是 `ocr`。Unknown JSON 如 groups/retry_report/thinking 不自行當 contract break；驗 status、coverage、classification、run_failure。

@@ -3,7 +3,6 @@ title: "座標零值正規化要有獨立測試"
 scope: projects/hexapharma
 status: active
 updated: 2026-09-16
-evidence_digest: cfdbe7bbe9763aa73207889e2ba49728fa0229c20456a733a6d74d43e348c042
 ---
 
 # 座標零值正規化要有獨立測試

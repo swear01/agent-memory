@@ -3,7 +3,6 @@ title: "原生協定有方法不等於 HAPI 已接通"
 scope: tools/hapi
 status: active
 updated: 2026-12-08
-evidence_digest: ab18c800cf25225331da4e6c2078f7529fe14ceda0d7e427acd6f494823f130e
 ---
 
 # 原生協定有方法不等於 HAPI 已接通

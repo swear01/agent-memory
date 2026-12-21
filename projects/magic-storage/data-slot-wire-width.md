@@ -3,7 +3,6 @@ title: "容器資料槽契約必須符合實際封包寬度"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 7b18390bae8c393c3981751c3a491994b20ad7da37d5ff6c511e5cae45624da9
 ---
 
 # 容器資料槽契約必須符合實際封包寬度

@@ -17,10 +17,6 @@ tags:
   - roslyn
   - uvx
   - needs-review
-source_refs:
-  - codex-b001-game-chain:019e65ab-75f3-75e2-b359-b0b5bf06d5ed
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Layers

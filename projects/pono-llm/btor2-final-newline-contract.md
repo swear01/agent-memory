@@ -3,7 +3,6 @@ title: "BTOR2 寫入須符合解析器的最後換行契約"
 scope: projects/pono-llm
 status: active
 updated: 2026-09-16
-evidence_digest: 9ddcfbf147151e2fa2b4a334c88e6a32bb86d41d8d94620644681e6f66578e15
 ---
 
 # BTOR2 寫入須符合解析器的最後換行契約

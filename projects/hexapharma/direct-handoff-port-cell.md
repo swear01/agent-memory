@@ -3,7 +3,6 @@ title: "輸送 direct handoff 要核對接收 port 與進入方向"
 scope: projects/hexapharma
 status: active
 updated: 2026-09-16
-evidence_digest: 638d4072f78e0fa35624fab63c2a557906a8f1140f0b55079ac6aa7aef38d1dc
 ---
 
 # 輸送 direct handoff 要核對接收 port 與進入方向

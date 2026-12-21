@@ -3,7 +3,6 @@ title: "Source shell rc 仍可能被非互動 early return 擋住"
 scope: tools/shell
 status: active
 updated: 2026-09-16
-evidence_digest: 46582dc9b2f7da18988b44d9c67534981245a13d26b5b560aa76d151f74b77cd
 ---
 
 # Source shell rc 仍可能被非互動 early return 擋住

@@ -3,7 +3,6 @@ title: "Magic Storage GUI 驗收：版本、場景物料、離線與目視交接
 scope: "projects/magic-storage"
 status: active
 updated: 2026-09-07
-evidence_digest: 1d1a3cbf44445dda6ef776c22fcecc7e5adb04b87607038eab837af35367421d
 ---
 
 - **請使用者驗收後才發現版本落後、遊戲未啟動，或測試項目沒有元件。** 交接前核對實際部署版本、啟動狀態和當次畫面模式。把必要材料預放機器與儲存區，逐項核對操作元件、連線與狀態。Fixture 曾只放 T1–T6，沒有 `creative_storage_unit`，所以無法驗 Creative Unit 貼圖與終端無限容量。補 fixture 與對應自動檢查後，仍須確認實景可操作。

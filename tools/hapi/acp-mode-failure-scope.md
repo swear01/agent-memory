@@ -3,7 +3,6 @@ title: "無效 mode 不代表整個 set_mode 能力不存在"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: ffa7d335f6a6cea341ebe29e22c31057a2c7c354ca3953ac29c10e6cf9e82431
 ---
 
 # 無效 mode 不代表整個 set_mode 能力不存在

@@ -3,7 +3,6 @@ title: "資源測試要對齊實際部署的 Fusion schema"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 690408ca2fb2a84000dee509d3e6735c65d9d66156bdf1c5fd69bf7148007dea
 ---
 
 # 資源測試要對齊實際部署的 Fusion schema

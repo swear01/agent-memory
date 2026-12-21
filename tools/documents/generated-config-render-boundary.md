@@ -3,7 +3,6 @@ title: "文件 metadata 必須在中間產物與輸出中生效"
 scope: "tools/documents"
 status: active
 updated: 2026-09-15
-evidence_digest: 1dc6ce6c291b3f0e5baf63322fe12237c89c8f09db62a50f20ae5ebd648ac443
 ---
 
 # 文件 metadata 必須在中間產物與輸出中生效

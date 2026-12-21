@@ -3,7 +3,6 @@ title: "Gradle 集合取值須符合實際 DSL 與型別"
 scope: tools/gradle
 status: active
 updated: 2026-09-16
-evidence_digest: 5cd17df9fc3f441729ff80ca1b438f9cf4b47deb3ec7978c82ad39c27b3c078d
 ---
 
 # Gradle 集合取值須符合實際 DSL 與型別

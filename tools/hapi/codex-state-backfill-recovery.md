@@ -11,12 +11,8 @@ tags:
   - sqlite
   - backfill
   - recovery
-source_refs:
-  - openai/codex:rust-v0.149.0
-  - cthulhu:2026-08-26
 created: 2026-08-26
 updated: 2026-08-26
-generated_by: openai-codex/gpt-5.6-sol
 ---
 
 # Interrupted Codex state DB backfill

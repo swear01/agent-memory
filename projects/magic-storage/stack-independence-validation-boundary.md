@@ -3,7 +3,6 @@ title: "不需要 stacks 的 resolver 仍可能執行有效性檢查"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: c0ca2c5ea3485e60884b3aa7a6b3ed73533b77e667ffde037d8d9e588564c39b
 ---
 
 # 不需要 stacks 的 resolver 仍可能執行有效性檢查

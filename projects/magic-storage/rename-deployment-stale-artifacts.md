@@ -3,7 +3,6 @@ title: "改名部署須處理舊名稱的可載入產物"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 81a21abe361a8071ea74b50b2a9d7c1ab20c10ce2a958ec6d44d77de6f563ae4
 ---
 
 # 改名部署須處理舊名稱的可載入產物

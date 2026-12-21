@@ -3,7 +3,6 @@ title: "Library API 修通後仍須檢查結果退化"
 scope: "tools/python"
 status: active
 updated: 2026-09-15
-evidence_digest: dd89c0890960118b09dc6ac728b2ac6cc1d90f5d854ec54546dfd8177ba98e4a
 ---
 
 # Library API 修通後仍須檢查結果退化

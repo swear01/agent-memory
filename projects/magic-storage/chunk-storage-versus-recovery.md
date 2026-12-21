@@ -3,7 +3,6 @@ title: "破壞時 recovery 快照不解決常態 chunk 庫存大小"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: e55dccffafb75fc8a269428d274dffbda65ae2545b7adfd96b08f14ed369eac2
 ---
 
 # 破壞時 recovery 快照不解決常態 chunk 庫存大小

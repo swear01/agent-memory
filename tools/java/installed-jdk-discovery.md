@@ -3,7 +3,6 @@ title: "建置找不到 Java 時先查已安裝 JDK"
 scope: tools/java
 status: active
 updated: 2026-09-20
-evidence_digest: e8d6709cb0271602e857e2d439466f12394273db90d946ef0f1f1a28f3d693cc
 ---
 
 # 建置找不到 Java 時先查已安裝 JDK

@@ -3,7 +3,6 @@ title: "更新自動 review 流程要一併清除跨 skill 舊指令"
 scope: tools/agent-rules
 status: active
 updated: 2026-09-16
-evidence_digest: 4b8eb6a4c2174171c7c63c4645c91a2e9eb488d76e9051c967f7163545a4902f
 ---
 
 # 更新自動 review 流程要一併清除跨 skill 舊指令

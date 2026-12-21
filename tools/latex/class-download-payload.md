@@ -3,7 +3,6 @@ title: "kpsewhich 命中殘留檔不代表 LaTeX class 可用"
 scope: tools/latex
 status: active
 updated: 2026-09-16
-evidence_digest: 0028f1b39a6ba682cc337ec4b4a7f783e55fd1a2a85ee8420fe8819dc583e44f
 ---
 
 # kpsewhich 命中殘留檔不代表 LaTeX class 可用

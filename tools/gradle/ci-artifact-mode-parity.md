@@ -3,7 +3,6 @@ title: "CI 的隱含建置模式可能改變 ancestry 產物"
 scope: tools/gradle
 status: active
 updated: 2026-09-16
-evidence_digest: 52a2db41ee6dbe24488cdd45d0a4c1b585c99262c8cddaf2ee149e05bef7173d
 ---
 
 # CI 的隱含建置模式可能改變 ancestry 產物

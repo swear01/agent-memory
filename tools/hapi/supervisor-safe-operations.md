@@ -13,13 +13,6 @@ tags:
   - deployments
   - sessions
   - cleanup
-source_refs:
-  - public-release:supervisor-safe-operations
-  - hapi-live:swairM5-session-recovery-2026-08-20
-  - hapi:hub/src/web/routes/sessions.ts
-  - hapi:hub/src/store/sessions.ts
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 ## 重啟與升級

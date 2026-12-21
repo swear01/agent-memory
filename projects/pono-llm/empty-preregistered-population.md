@@ -3,7 +3,6 @@ title: "預註冊族群為零要記 not-run 而非性能失敗"
 scope: projects/pono-llm
 status: active
 updated: 2026-09-16
-evidence_digest: 283201d23b096e7471ba0cbc60408f15ae440d5f4b0feb288eca8cf691369454
 ---
 
 # 預註冊族群為零要記 not-run 而非性能失敗

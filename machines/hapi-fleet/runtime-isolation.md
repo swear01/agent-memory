@@ -13,10 +13,6 @@ tags:
   - sqlite
   - wal
   - fleet
-source_refs:
-  - public-release:runtime-isolation
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Runtime identity

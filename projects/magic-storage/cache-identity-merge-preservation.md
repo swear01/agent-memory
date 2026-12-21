@@ -3,7 +3,6 @@ title: "衝突解析要同時保留 cache 身份與 classifier 契約"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: b434bf11b98742dc8a7f576f3e19cf1c42a673a6e3af74e43540d6bd94ac01ca
 ---
 
 # 衝突解析要同時保留 cache 身份與 classifier 契約

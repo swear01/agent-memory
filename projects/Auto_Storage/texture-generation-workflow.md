@@ -18,13 +18,6 @@ tags:
   - pixel-art
   - luminance
   - qmd
-source_refs:
-  - Auto_Storage:docs/texture-generation-workflow.md
-  - Auto_Storage:docs/superpowers/specs/2026-08-22-flux-station-state-texture-design.md
-  - Auto_Storage:art/texture-generation/20260822-flux-station/assemble_flux_station.py
-  - Auto_Storage:scripts/test_flux_station_textures.py
-  - Auto_Storage:scripts/test_static_regressions.py
-redaction: passed
 ---
 
 - **Active 的 RGB 總量較高，F11 看起來還是分不出狀態。** 先選已接受的 Auto Storage chassis／palette；不要分開生成兩張全 tile。以固定 `core_mask` 外保留原 chassis bytes，再在較小 `core_visual_mask` 裡從同一 inactive 成品派生 active role 色。Fusion connected sheet 必須從最終兩種 native states 各自生成。

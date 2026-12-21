@@ -3,7 +3,6 @@ title: "第一個 TDD slice 不能變成未經同意的產品限制"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 3086821c3f5fd55fd05dec78f9f7faab8d0c986261856df7b4fa98b7eb30977d
 ---
 
 # 第一個 TDD slice 不能變成未經同意的產品限制

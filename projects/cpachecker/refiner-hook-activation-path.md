@@ -3,7 +3,6 @@ title: "包含 PredicateCPA 不代表 VGuide refiner 在執行路徑"
 scope: projects/cpachecker
 status: active
 updated: 2026-09-16
-evidence_digest: 23950eb57752eaacd5f291a5571d0d00f580a71d736d78b12db2b327cd52cb12
 ---
 
 # 包含 PredicateCPA 不代表 VGuide refiner 在執行路徑

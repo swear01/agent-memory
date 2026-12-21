@@ -16,10 +16,6 @@ tags:
   - logic-gates
   - truth-table
   - presentation
-source_refs:
-  - codex-b001-wirepulling:019e3703-4c4f-7802-b082-a6cac6c7a8d7
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Contract

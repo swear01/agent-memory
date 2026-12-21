@@ -10,8 +10,6 @@ tags:
   - login
   - nfs
   - hapi
-source_refs:
-  - live:fleet-2026-11-17
 ---
 
 # 現象

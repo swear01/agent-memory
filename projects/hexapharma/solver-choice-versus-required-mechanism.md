@@ -3,7 +3,6 @@ title: "Solver 選到特殊操作不代表題目強制需要它"
 scope: projects/hexapharma
 status: active
 updated: 2026-09-16
-evidence_digest: 0d5bf1e424159393f6b8e871b3a3e2125f47fd526e7f15934bfdd80807d487f9
 ---
 
 # Solver 選到特殊操作不代表題目強制需要它

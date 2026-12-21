@@ -3,9 +3,6 @@ title: "玩家介面避免反覆加入多餘解釋"
 scope: "projects/magic-storage"
 status: active
 updated: 2026-09-07
-evidence_digest: 3ce49ceb83a9ebd20bddac418d76084a3cfa76660fb160febac1c7baf612005b
-negative_result: false
-redaction: passed
 ---
 
 # 玩家介面避免反覆加入多餘解釋

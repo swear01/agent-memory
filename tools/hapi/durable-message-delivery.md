@@ -14,17 +14,6 @@ tags:
   - message-delivery
   - voice
   - concurrency
-source_refs:
-  - hapi:web/src/hooks/useDictation.test.ts
-  - hapi:web/src/hooks/useRealtimeDictation.test.ts
-  - hapi:web/src/components/AssistantChat/HappyComposer.sendError.test.tsx
-  - hapi:web/src/hooks/mutations/useSendMessage.test.tsx
-  - hapi:hub/src/sync/messageService.test.ts
-  - hapi:hub/src/store/messages.test.ts
-  - hapi:shared/src/apiTypes.ts
-  - hapi:cli/src/utils/MessageQueue2.test.ts
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Contract

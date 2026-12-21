@@ -3,7 +3,6 @@ title: "讀取 INVAR 時不能把 Bool 再當 BV1 比較"
 scope: projects/pono-llm
 status: active
 updated: 2026-09-16
-evidence_digest: 391b13020d938f6c76d7dcb3eb67b0a1d53c2e1c543b91e33a2c19960f7d7ef7
 ---
 
 # 讀取 INVAR 時不能把 Bool 再當 BV1 比較

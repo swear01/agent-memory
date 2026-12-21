@@ -17,11 +17,6 @@ tags:
   - autofs
   - nis
   - opendirectory
-source_refs:
-  - Apple Support 108900
-  - Apple Support 120694
-  - Apple Directory Utility User Guide for macOS 26
-  - Apple Open Directory Plug-in Programming Guide (retired)
 ---
 
 # 結果

@@ -3,7 +3,6 @@ title: "共用載入結果套用時重查原呼叫意圖"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 83e7f3aee3e538809ad34d85bb62eca56572a3f1030d9057268f7270592fecd4
 ---
 
 # 共用載入結果套用時重查原呼叫意圖

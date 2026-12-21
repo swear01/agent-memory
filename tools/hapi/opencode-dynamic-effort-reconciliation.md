@@ -3,7 +3,6 @@ title: "OpenCode effort 選項須沿 ACP 回報同步"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: c388538d610d48f61e86d503b4f51a6f981e5ef77aea2bd741d8208e279a2b44
 ---
 
 # OpenCode effort 選項須沿 ACP 回報同步

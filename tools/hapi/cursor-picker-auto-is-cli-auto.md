@@ -16,14 +16,8 @@ tags:
   - auto
   - model-picker
   - acp
-source_refs:
-  - hapi:shared/src/cursorCliSku.ts
-  - hapi:cli/src/cursor/utils/cursorAcpBackend.ts
-  - hapi:cli/src/cursor/cursorAcpRemoteLauncher.ts
-  - hapi:web/src/lib/sessionChatCursorModel.ts
 related:
   - tools/hapi/cursor-acp-parameterized-model-wire-drops-effort.md
-redaction: passed
 ---
 
 # 三個不同的東西

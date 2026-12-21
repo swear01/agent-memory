@@ -3,7 +3,6 @@ title: "新增 drag-drop 路徑要沿用排程附件限制"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 7dceb50df4b3cef03c63615888f65542d12861f3bbcbb78a7ba713af8ea51c64
 ---
 
 # 新增 drag-drop 路徑要沿用排程附件限制

@@ -3,7 +3,6 @@ title: "去修飾規則不能把所有 dollar 前綴視為內部符號"
 scope: projects/pono-llm
 status: active
 updated: 2026-09-16
-evidence_digest: 0fd7920f555b991e37f2520783fb391ea065f1b4ec3ecc68739a15dacfac58c1
 ---
 
 # 去修飾規則不能把所有 dollar 前綴視為內部符號

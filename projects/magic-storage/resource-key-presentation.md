@@ -3,7 +3,6 @@ title: "資源圖示必須能讀到個別 key"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 456c8e5e7edd4c37692590510730975fbd67794794bffa4f68fef23569a85ebd
 ---
 
 # 資源圖示必須能讀到個別 key

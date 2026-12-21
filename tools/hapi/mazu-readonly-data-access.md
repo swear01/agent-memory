@@ -15,14 +15,6 @@ tags:
   - export
   - api
   - redaction
-source_refs:
-  - public-release:hapi-readonly-data-access
-  - hapi-source:hub/src/web/routes/auth.ts
-  - hapi-source:hub/src/web/routes/sessions.ts
-  - hapi-source:hub/src/web/routes/messages.ts
-  - hapi-source:shared/src/sessionExport.ts
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Access boundary

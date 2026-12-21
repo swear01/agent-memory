@@ -3,7 +3,6 @@ title: "Prompt 很短仍要檢查實際送出的 request 欄位"
 scope: projects/pono-llm
 status: active
 updated: 2026-09-16
-evidence_digest: aaacb80b9b84f60f2c4e1752418eb3ed3c7fd3554c702230ca989f80270f552e
 ---
 
 # Prompt 很短仍要檢查實際送出的 request 欄位

@@ -3,7 +3,6 @@ title: "先在乾淨上游確認缺陷再提出修正"
 scope: tools/git
 status: active
 updated: 2026-09-08
-evidence_digest: 5aad516a9b53fb7d8f526edcbe301c672f2c9a19b9c9ebb6fafbfbca70345f89
 ---
 
 # 先在乾淨上游確認缺陷再提出修正

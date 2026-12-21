@@ -3,7 +3,6 @@ title: "最小 cell 尺寸變動須更新欄數契約"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 5cfc4a7ce8bb6e701f023b636e5cd521b6d0c2adc6c4b3067de599a145833e69
 ---
 
 # 最小 cell 尺寸變動須更新欄數契約

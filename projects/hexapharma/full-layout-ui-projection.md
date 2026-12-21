@@ -3,7 +3,6 @@ title: "多列 layout 不可在 UI adapter 截成第一列"
 scope: projects/hexapharma
 status: active
 updated: 2026-09-16
-evidence_digest: 1aa5093f665829c95599403510a434b5cd1658c63018341d6d9898637ca5e259
 ---
 
 # 多列 layout 不可在 UI adapter 截成第一列

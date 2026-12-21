@@ -3,7 +3,6 @@ title: "Layout 改成 machines 陣列時要同步所有 consumer"
 scope: projects/hexapharma
 status: active
 updated: 2026-09-16
-evidence_digest: 146722c7cd89b114801a3f8ec6c37556017306636799c6bb18da5af3f432abd6
 ---
 
 # Layout 改成 machines 陣列時要同步所有 consumer

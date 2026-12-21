@@ -3,7 +3,6 @@ title: "候選 wrapper 層級須同步產生器、篩選器與去重器"
 scope: projects/pono-llm
 status: active
 updated: 2026-09-16
-evidence_digest: a21af2d84194165d5a55d1e30f347e4a114ccf40987f7bd06fb7ce122706f59e
 ---
 
 # 候選 wrapper 層級須同步產生器、篩選器與去重器

@@ -3,7 +3,6 @@ title: "RecipeManager 外的轉換機不可默默漏掉"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: aeed18f1922d94b0f9e5c8879ed7068f8b7f1ff16c8c98d3e2bdb37eb3776666
 ---
 
 # RecipeManager 外的轉換機不可默默漏掉

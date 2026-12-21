@@ -13,16 +13,6 @@ tags:
   - skills
   - mcp
   - transfer-mac
-source_refs:
-  - pilot-hapi-export:seq=229
-  - pilot-hapi-export:seq=235-239
-  - pilot-hapi-export:seq=257
-  - pilot-hapi-export:seq=261
-  - pilot-hapi-export:seq=269
-  - pilot-hapi-export:seq=273
-  - pilot-hapi-export:seq=277
-generated_by: openai-codex/gpt-5.6-luna
-redaction: passed
 ---
 
 - **同名 skill 在不同 agents 載入不同版本。** transfer_MAC 的正式來源是 `.skillshare/skills/`，設定由 `stow/config/.config/skillshare/config.yaml` 管理。用 `skillshare status --json` 查各台 source/target，核對 link 與內容；`local` 項先比對備份，現有 canonical 的重複副本才改 link，獨有項審查後再導入。Nested skills 用 `target_naming: flat`；`skillshare doctor` 只能確認所有權，外部 skills 另做行為及憑證檢查，不移 manifest 或 plugin 自有檔。

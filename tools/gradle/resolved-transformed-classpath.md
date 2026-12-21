@@ -3,7 +3,6 @@ title: "Transform 隔離須驗證解析後的 runtime classpath"
 scope: tools/gradle
 status: active
 updated: 2026-09-16
-evidence_digest: f6eb7460c5883831dfc9f9c85284308e330b49a93b76f0be54349b6cdcf28e2e
 ---
 
 # Transform 隔離須驗證解析後的 runtime classpath

@@ -3,7 +3,6 @@ title: "測試隔離也必須回收 detached child"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 301b715a067d3ed9596488249732dc916123756b152fffaa888068f494ad4c0d
 ---
 
 # 測試隔離也必須回收 detached child

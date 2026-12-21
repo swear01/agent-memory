@@ -11,7 +11,6 @@ tags:
   - hapi
   - claude-code
   - codex
-redaction: passed
 ---
 
 # 執行中訊息交付

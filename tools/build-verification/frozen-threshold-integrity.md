@@ -3,7 +3,6 @@ title: "產物超限不能靠放寬既定 gate 過關"
 scope: tools/build-verification
 status: active
 updated: 2026-09-16
-evidence_digest: 7482a53357fa90b34092c77bc36f0271cdc7377d2d6b06d127656edecd37eb34
 ---
 
 # 產物超限不能靠放寬既定 gate 過關

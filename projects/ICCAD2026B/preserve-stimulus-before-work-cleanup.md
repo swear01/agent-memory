@@ -3,7 +3,6 @@ title: "清理 generation work 前先保存可重播 stimulus"
 scope: projects/ICCAD2026B
 status: active
 updated: 2026-09-16
-evidence_digest: bcd20b0ad56bc3b7ec634bc2731c30ba2385d5eb7cc65dc255d6e23ed1b8afcf
 ---
 
 # 清理 generation work 前先保存可重播 stimulus

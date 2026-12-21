@@ -3,7 +3,6 @@ title: "vi.hoisted 失敗先核對實際測試 runner"
 scope: tools/testing
 status: active
 updated: 2026-09-16
-evidence_digest: fdd4e6e6d7364cedecb1182b0234de2c5f2634fd21ff2fb0e7fc79dd107e1d97
 ---
 
 # vi.hoisted 失敗先核對實際測試 runner

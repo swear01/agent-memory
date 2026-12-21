@@ -11,8 +11,6 @@ tags:
   - exif
   - geolocation
   - browser-automation
-sources:
-  - live Google Photos public-share workflow
 ---
 
 # Google Photos 公開分享照片的原圖與地點核對

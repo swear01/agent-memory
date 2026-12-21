@@ -3,9 +3,6 @@ title: "中斷批次應保留可驗證的已完成案例"
 scope: "projects/cpachecker"
 status: active
 updated: 2026-09-28
-evidence_digest: 32ed625b90bc74bae3b0c7fcae42199fabd31c67ceaf7f967f64ffffbfa22aeb
-negative_result: false
-redaction: passed
 ---
 
 # 中斷批次保留逐案例的終局證據

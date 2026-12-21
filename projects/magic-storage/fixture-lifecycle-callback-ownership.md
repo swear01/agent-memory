@@ -3,7 +3,6 @@ title: "Fixture 不應任意重複觸發 BlockEntity 生命週期"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: c112ed8dbe825cc52d9668077af7a61dc50013a52fd419929cb13d9f42b4216a
 ---
 
 # Fixture 不應任意重複觸發 BlockEntity 生命週期

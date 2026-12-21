@@ -11,12 +11,6 @@ tags:
   - agy
   - composer
   - model-picker
-source_refs:
-  - hapi:web/src/components/AssistantChat/HappyComposer.tsx
-  - hapi:web/src/components/SessionChat.tsx
-  - hapi:cli/src/agy/runAgy.ts
-  - hapi:cli/src/agy/agyAcpRemoteLauncher.ts
-  - https://github.com/tiann/hapi/pull/2868
 ---
 
 # Trigger

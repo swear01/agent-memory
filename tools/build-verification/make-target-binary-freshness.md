@@ -3,7 +3,6 @@ title: "Make 沒重建時先核對真正 binary target"
 scope: tools/build-verification
 status: active
 updated: 2026-09-16
-evidence_digest: 74dad404cdd7ad168a36f323bd7cda2f3985c124a1c878898c7230e7d2af44ae
 ---
 
 # Make 沒重建時先核對真正 binary target

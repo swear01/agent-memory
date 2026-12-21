@@ -3,7 +3,6 @@ title: "EMI holder 不應自行加嚴 widget 座標契約"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 20615e8bc808cbd2b3e325f9e72cd735ab035ff9ade4fee0ddc6e6265135c515
 ---
 
 # EMI holder 不應自行加嚴 widget 座標契約

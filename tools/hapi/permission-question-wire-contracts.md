@@ -11,11 +11,8 @@ tags:
   - acp
   - protocol
   - safety
-source_refs:
-  - agent-memory:issue-15
 created: 2026-08-20
 updated: 2026-12-21
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Question boundary

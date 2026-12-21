@@ -3,7 +3,6 @@ title: "systemd 設定須核對有效值與區段"
 scope: tools/systemd
 status: active
 updated: 2026-09-16
-evidence_digest: ea386b3208385319cbe6659ac61a73952b94aac05bade583e4465948180a080a
 ---
 
 # systemd 設定須核對有效值與區段

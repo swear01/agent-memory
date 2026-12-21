@@ -3,7 +3,6 @@ title: "網路 BFS 的上限要計算契約中的網路方塊"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: f00b8908baab9315cfa8b1f56d60613d924fa805762a7585eb9bc3192c22b271
 ---
 
 # 網路 BFS 的上限要計算契約中的網路方塊

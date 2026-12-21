@@ -12,9 +12,6 @@ tags:
   - sshd
   - firewall
   - msi
-source_refs:
-  - live:swop-2026-10-26
-  - github:PowerShell/openssh-portable/contrib/win32/install/server.wxs
 ---
 
 # 為什麼要裝 MSI

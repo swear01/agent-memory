@@ -10,8 +10,6 @@ tags:
   - codemirror
   - browser-automation
   - image-upload
-sources:
-  - live browser editing and verification
 ---
 
 # HackMD 長文整篇更新與圖片驗證

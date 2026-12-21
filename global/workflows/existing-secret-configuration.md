@@ -3,7 +3,6 @@ title: "已配置的密鑰先查來源，不要求使用者重建"
 scope: global/workflows
 status: active
 updated: 2026-12-21
-evidence_digest: 6e464d38d5e7001e3d3e493bfd20c3fe0169460ea71f3451664985b0d05c8bc2
 ---
 
 # 已配置的密鑰先查來源，不要求使用者重建

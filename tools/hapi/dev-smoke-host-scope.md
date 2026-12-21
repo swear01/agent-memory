@@ -3,7 +3,6 @@ title: "Dev smoke 要遵守指定主機與資源範圍"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: a948529db49ca5c909a55b9eed6da3dbdee6013c9cb414bb697397c0331e5294
 ---
 
 # Dev smoke 要遵守指定主機與資源範圍

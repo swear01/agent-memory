@@ -19,10 +19,6 @@ tags:
   - python
   - pep668
   - needs-review
-source_refs:
-  - codex-b001-computer-vision:019e96b3-5dd1-7700-8ee7-19d9632794ae
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Paths

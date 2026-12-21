@@ -12,11 +12,6 @@ tags:
   - docker
   - rust
   - mazu
-source_refs:
-  - github:swear01/ICCAD2026B#167
-  - github:swear01/ICCAD2026B#178
-redaction: passed
-generated_by: openai-codex/gpt-5.6-sol
 ---
 
 # ICCAD2026B GitHub Actions runner

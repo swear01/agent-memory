@@ -3,7 +3,6 @@ title: "累計 token 的重設邊界不能只看 session ID"
 scope: tools/observability
 status: active
 updated: 2026-09-16
-evidence_digest: fca23a93aba8178999205569c2b76bfd19af5fc3fbe115b31404e3fc527e94a4
 ---
 
 # 累計 token 的重設邊界不能只看 session ID

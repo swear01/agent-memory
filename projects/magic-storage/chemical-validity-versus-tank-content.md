@@ -3,7 +3,6 @@ title: "Chemical isValid 與目前 tank 內容須分開"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 2ddf307e27e81b14e0015ea9735c68923b0844dc5925aaca49b29b92b1ee56a5
 ---
 
 # Chemical isValid 與目前 tank 內容須分開

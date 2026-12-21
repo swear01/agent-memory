@@ -6,10 +6,6 @@ tags: [release, rust, github-actions, google-drive, rclone, glibc, archive]
 status: verified
 created: 2026-08-30
 updated: 2026-08-30
-source_refs:
-  - github:swear01/ICCAD2026B#178
-  - github:swear01/ICCAD2026B#180
-  - github:swear01/ICCAD2026B@stable-2.3
 ---
 
 - **Dirty worktree 或新 main 讓人誤判正式交件。** 唯一正式版是 private archived repo 的 `stable-2.3@210921a0`；最後文件 merge 未發布新版。先核 tag、workflow log 與下載 ELF，而非 local file tree。歷史 alpha 有 Python/Nuitka，也曾是帶 LLM 的 Rust ELF；兩者均不可當正式提交。archive 的 code、PR、issue 或 metadata 需要有授權的明確 unarchive。

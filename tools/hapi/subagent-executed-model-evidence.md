@@ -3,7 +3,6 @@ title: "Subagent 模型顯示只採用實際 child 執行證據"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 2f5021cabf13753a34c42b304c57ca8f169bda6fdb5286bff455d61b9bf6d0f7
 ---
 
 # Subagent 模型顯示只採用實際 child 執行證據

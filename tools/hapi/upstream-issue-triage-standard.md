@@ -5,7 +5,6 @@ project: hapi
 status: active
 updated: 2026-12-21
 tags: [hapi, github, issue, triage]
-redaction: passed
 ---
 
 When asked which tiann/hapi issues are worth handling, use the 2026-07-13 standard:

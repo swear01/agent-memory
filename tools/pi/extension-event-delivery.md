@@ -3,7 +3,6 @@ title: "擴充命令已註冊不代表晚期事件已送達"
 scope: tools/pi
 status: active
 updated: 2026-09-16
-evidence_digest: 5ba88cab4b4713cf06b90e262eabbb6f0d5ff3cf3c39adf0a15765bfa132a3d8
 ---
 
 # 擴充命令已註冊不代表晚期事件已送達

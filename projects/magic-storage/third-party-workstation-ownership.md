@@ -3,7 +3,6 @@ title: "Storage 模組不代管第三方工作站註冊"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-08
-evidence_digest: 17eaedadabd02015384a2587a31aa9cceae4170e64966df2eea9bf009122d27a
 ---
 
 # Storage 模組不代管第三方工作站註冊

@@ -3,7 +3,6 @@ title: "極端 recipe GUI 測試不能以材料聚合代替位置圖"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 6de558c6059600ab49b2f7d40491116c349319bc9389364642311e558283e9f4
 ---
 
 # 極端 recipe GUI 測試不能以材料聚合代替位置圖

@@ -3,7 +3,6 @@ title: "解析度 byte 命中必須核對 IL 操作與參數"
 scope: tools/unity
 status: active
 updated: 2026-09-16
-evidence_digest: e567b79b9fa259262431c938e13eee117c7775ad6a3b392fb583117beb549cf8
 ---
 
 # 解析度 byte 命中必須核對 IL 操作與參數

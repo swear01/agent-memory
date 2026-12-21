@@ -3,7 +3,6 @@ title: "多個 PID 不要依賴 zsh 字串自動分詞"
 scope: tools/shell
 status: active
 updated: 2026-09-16
-evidence_digest: 2c7dff7511479a4178ffb071432ee57b58c01f31df30d357b1fe0d8bc0e685af
 ---
 
 # 多個 PID 不要依賴 zsh 字串自動分詞

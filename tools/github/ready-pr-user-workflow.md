@@ -3,7 +3,6 @@ title: "一般 PR 要求不能被通用 Draft 預設覆蓋"
 scope: tools/github
 status: active
 updated: 2026-09-16
-evidence_digest: 320c5a4ddb0858e459f52f61f97a8b1f87e66e32717e49b666c1ece0ce8346cb
 ---
 
 # 一般 PR 要求不能被通用 Draft 預設覆蓋

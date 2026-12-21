@@ -3,7 +3,6 @@ title: "新增 GameTest 類別需有有效 template"
 scope: "projects/magic-storage"
 status: active
 updated: 2026-09-07
-evidence_digest: 8addbb46757135e89e755a4c6a365b4546669917d2c682432c86faba5229aafe
 ---
 
 # 新增 GameTest 類別需有有效 template

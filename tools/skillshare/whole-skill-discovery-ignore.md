@@ -3,7 +3,6 @@ title: "忽略 skill 內容不等於排除整個 skill"
 scope: tools/skillshare
 status: active
 updated: 2026-09-16
-evidence_digest: 744f33b9eb2953770be1804d206aca83743699fb80d22f5b44dcead1d682d912
 ---
 
 # 忽略 skill 內容不等於排除整個 skill

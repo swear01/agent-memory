@@ -12,12 +12,6 @@ tags:
   - codex
   - model-catalog
   - allowlist
-source_refs:
-  - local:<project-root>/hapi-handover.md
-  - live:zeus-2026-09-03
-  - live:swop-2026-09-04
-  - github:swear01/transfer_MAC#38
-generated_by: openai-codex/gpt-5.6-sol
 ---
 
 - **改了預設模型，舊模型仍顯示。** HAPI 新 session picker 讀 Codex app-server 的 `model/list`；`model = "..."` 只改預設。每個獨立 home 同時需要絕對 `model_catalog_json` 和有效 `models.allowlist.json`。缺任一項時 client 曾 fail open 到內建 catalog。

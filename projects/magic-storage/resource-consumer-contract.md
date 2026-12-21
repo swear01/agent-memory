@@ -3,7 +3,6 @@ title: "新增資源前先找得到實際消費端"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: fec205819b81bc3e45dfa77830a0d8c338cc31a94ed18a0d61aaa2a0db756c5b
 ---
 
 # 新增資源前先找得到實際消費端

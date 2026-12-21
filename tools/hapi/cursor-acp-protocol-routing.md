@@ -14,15 +14,6 @@ tags:
   - cursor
   - acp
   - routing
-source_refs:
-  - hapi:cli/src/cursor/cursorAcpRemoteLauncher.ts
-  - hapi:cli/src/cursor/cursorAcpRemoteLauncher.test.ts
-  - hapi:hub/src/store/sessions.ts
-  - hapi:hub/src/store/sessions.test.ts
-  - hapi:hub/src/sync/syncEngineAutoMigrate.test.ts
-  - hapi:shared/src/cursorCliSku.test.ts
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Routing contract

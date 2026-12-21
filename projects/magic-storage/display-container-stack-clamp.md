@@ -3,7 +3,6 @@ title: "顯示數量被夾住先查 display container"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 5e6996a24a27b883b3e079d8dfbb14c06acf3aeed1be542d7215b6ee32c0f41e
 ---
 
 # 顯示數量被夾住先查 display container

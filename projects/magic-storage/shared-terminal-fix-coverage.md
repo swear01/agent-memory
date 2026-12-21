@@ -3,9 +3,6 @@ title: "修正共用終端機邏輯時檢查所有使用者"
 scope: "projects/magic-storage"
 status: active
 updated: 2026-09-07
-evidence_digest: 971b416f50f616b21403221cecb72c3fb02ddba736fe920d907e459016b99baf
-negative_result: false
-redaction: passed
 ---
 
 # 修正共用終端機邏輯時檢查所有使用者

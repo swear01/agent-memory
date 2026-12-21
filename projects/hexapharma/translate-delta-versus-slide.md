@@ -3,7 +3,6 @@ title: "Translate 的 delta 不等於一路滑到牆前"
 scope: projects/hexapharma
 status: active
 updated: 2026-09-16
-evidence_digest: 96181539a60ae6d0cf08792caccde8b7bbec3cf0ab635bb686a74fed2dc8a71e
 ---
 
 # Translate 的 delta 不等於一路滑到牆前

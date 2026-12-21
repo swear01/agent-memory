@@ -3,7 +3,6 @@ title: "驗證下游失敗時輸入必須先通過上游階段"
 scope: tools/testing
 status: active
 updated: 2026-09-16
-evidence_digest: 929b1e3f6e8273f9cbfc8b7f5f3a00f6869ca160bd1ac206c8d9e7ce7831b10a
 ---
 
 # 驗證下游失敗時輸入必須先通過上游階段

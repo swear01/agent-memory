@@ -3,7 +3,6 @@ title: "跨 repository 變更須逐項交代提交歸屬"
 scope: tools/git
 status: active
 updated: 2026-09-16
-evidence_digest: fb65476f5569ea36d4deb064f5db70d9571cb074c34f9fe75227dcf69d0826de
 ---
 
 # 跨 repository 變更須逐項交代提交歸屬

@@ -3,7 +3,6 @@ title: "修 TTS 發音前先找真正被讀取的講稿"
 scope: tools/media
 status: active
 updated: 2026-09-16
-evidence_digest: b5a1fd85999679a92a545f57ee5e464cdbc77f448f9c697d9b7326651dd8ba47
 ---
 
 # 修 TTS 發音前先找真正被讀取的講稿

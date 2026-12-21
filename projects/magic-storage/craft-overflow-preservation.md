@@ -3,7 +3,6 @@ title: "合成輸出放不下時必須保留剩餘物品"
 scope: "projects/magic-storage"
 status: active
 updated: 2026-09-07
-evidence_digest: 1a66caaa2a717aebc527e88b162bde020442365ad4c49c2d14b2715a948617f3
 ---
 
 # 合成輸出放不下時必須保留剩餘物品

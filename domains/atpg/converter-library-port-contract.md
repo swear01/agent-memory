@@ -3,7 +3,6 @@ title: "Netlist 轉換器必須核對實際 library port"
 scope: "domains/atpg"
 status: active
 updated: 2026-11-28
-evidence_digest: 0c67bbf89578b1449c55076e6f593adbfd70d6307aec18507b67782408c9e3e4
 ---
 
 # Netlist 轉換器必須核對實際 library port

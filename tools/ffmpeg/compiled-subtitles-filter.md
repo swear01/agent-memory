@@ -3,7 +3,6 @@ title: "libass 安裝與 ffmpeg 字幕濾鏡是不同層"
 scope: tools/ffmpeg
 status: active
 updated: 2026-09-16
-evidence_digest: b77ae33643e14e429a0f57ca4d06c8d4c976c9aff3a4a38cbef02cfaf1c85aa4
 ---
 
 # libass 安裝與 ffmpeg 字幕濾鏡是不同層

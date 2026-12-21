@@ -3,7 +3,6 @@ title: "非零產能不可顯示成零"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 6df239461d65c23b811106380e22692eb9d6168fddcae5a8521d143e88d060c1
 ---
 
 # 非零產能不可顯示成零

@@ -3,7 +3,6 @@ title: "zsh 腳本別把 status 當一般變數"
 scope: tools/shell
 status: active
 updated: 2026-09-16
-evidence_digest: 9eeeaac4e25f9fdaf4f5e4f4e1918a9a277c6ec984b6b3d03ce502af227d4d86
 ---
 
 # zsh 腳本別把 status 當一般變數

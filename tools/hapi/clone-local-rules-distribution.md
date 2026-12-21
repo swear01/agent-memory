@@ -3,7 +3,6 @@ title: "不改 upstream 的規則要有明確本地載入入口"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: d3f78879d95ea11a1ec1963fb6492233c2aff6ed7b7e9dee91883e39e87ab9bf
 ---
 
 # 不改 upstream 的規則要有明確本地載入入口

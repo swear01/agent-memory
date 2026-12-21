@@ -3,7 +3,6 @@ title: "Worktree typecheck 要確認 workspace package 真實路徑"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 1815263897a5d3e4d90948ee53868b5f59919ff47b8d34fc2203697be01c06b7
 ---
 
 # Worktree typecheck 要確認 workspace package 真實路徑

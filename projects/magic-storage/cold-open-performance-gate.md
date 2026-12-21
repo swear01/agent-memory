@@ -3,7 +3,6 @@ title: "First open 效能不能在 fixture 預熱後量測"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 759b0e5ab1c393e09f2bf3e07ee431524d5853bbc9608e902ff17a1c396c65cf
 ---
 
 # First open 效能不能在 fixture 預熱後量測

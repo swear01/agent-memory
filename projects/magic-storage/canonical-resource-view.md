@@ -3,7 +3,6 @@ title: "Canonical key 與 alias 必須分類一致"
 scope: projects/magic-storage
 status: active
 updated: 2026-09-16
-evidence_digest: 6df239461d65c23b811106380e22692eb9d6168fddcae5a8521d143e88d060c1
 ---
 
 # Canonical key 與 alias 必須分類一致

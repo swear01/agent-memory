@@ -3,7 +3,6 @@ title: "Agent 設定排序要先符合模式語意與使用者要求"
 scope: tools/hapi
 status: active
 updated: 2026-09-16
-evidence_digest: 6ba7bf024c365d99cd6b8e7f6a411401af8f30adaad68ea684b17ca4c008e92a
 ---
 
 # Agent 設定排序要先符合模式語意與使用者要求

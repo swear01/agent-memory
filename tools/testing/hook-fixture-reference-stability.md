@@ -3,7 +3,6 @@ title: "Hook 測試的參考穩定性須符合真實 app"
 scope: tools/testing
 status: active
 updated: 2026-09-16
-evidence_digest: 651941b4f8a3e5e7e52b0dfca2f611b44fcaad1d6152bf1815f659a9c187bcda
 ---
 
 # Hook 測試的參考穩定性須符合真實 app

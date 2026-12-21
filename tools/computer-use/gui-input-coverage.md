@@ -3,7 +3,6 @@ title: "鍵盤與截圖成功不代表滑鼠互動已驗證"
 scope: "tools/computer-use"
 status: active
 updated: 2026-09-07
-evidence_digest: 92b50304489bf2f67460ff07c97bdd95c9cece1c16e11a4e01ce0b214aebfd96
 ---
 
 # 鍵盤與截圖成功不代表滑鼠互動已驗證

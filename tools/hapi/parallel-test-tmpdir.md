@@ -5,7 +5,6 @@ project: hapi
 status: active
 updated: 2026-10-29
 tags: [hapi, testing, vitest, worktree]
-redaction: passed
 ---
 
 ## 每次執行使用獨立 TMPDIR

@@ -3,7 +3,6 @@ title: "沒有依據的 stress 加權分數應拆開定義"
 scope: domains/atpg
 status: active
 updated: 2026-09-16
-evidence_digest: 2c381ec2240b2412dcefe46b55f566de7f350c426475fda229389e059131724d
 ---
 
 # 沒有依據的 stress 加權分數應拆開定義

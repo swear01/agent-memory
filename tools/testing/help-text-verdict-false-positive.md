@@ -3,7 +3,6 @@ title: "Help 內的 unsat 字串不能當 solver verdict"
 scope: tools/testing
 status: active
 updated: 2026-09-16
-evidence_digest: 1939f35f095de1ef43a94337886f23e1a4cb1c1cd23b3fd9964621d9bcea5a81
 ---
 
 # Help 內的 unsat 字串不能當 solver verdict

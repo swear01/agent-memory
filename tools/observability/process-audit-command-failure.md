@@ -3,7 +3,6 @@ title: "程序稽核命令失敗不能當成零洩漏"
 scope: tools/observability
 status: active
 updated: 2026-09-16
-evidence_digest: 8adb3104d5dba1cf392c54902dd6687a1a037a2377f0276d374b95536f821e39
 ---
 
 # 程序稽核命令失敗不能當成零洩漏

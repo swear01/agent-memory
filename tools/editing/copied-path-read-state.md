@@ -3,7 +3,6 @@ title: "讀過來源檔不代表編輯工具已讀過副本"
 scope: tools/editing
 status: active
 updated: 2026-09-16
-evidence_digest: db797e3fb4186224743605823b57f18b8bb6c8166e9a728607a8311d6070f242
 ---
 
 # 讀過來源檔不代表編輯工具已讀過副本

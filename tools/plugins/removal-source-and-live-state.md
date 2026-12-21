@@ -3,7 +3,6 @@ title: "移除外掛要核對 live 登錄與還原來源"
 scope: tools/plugins
 status: active
 updated: 2026-09-16
-evidence_digest: aa184d4e805b82c2011baf0346083673acae9388bf5466a91801c0017b49a7eb
 ---
 
 # 移除外掛要核對 live 登錄與還原來源

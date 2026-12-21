@@ -3,7 +3,6 @@ title: "執行 make clean 前辨識會刪到的 tracked 檔"
 scope: tools/build-verification
 status: active
 updated: 2026-09-16
-evidence_digest: af5925568d83a9e8d8a379fdbc915be5f6433b885043e0deec7d17be92edc681
 ---
 
 # 執行 make clean 前辨識會刪到的 tracked 檔

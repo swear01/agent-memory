@@ -3,7 +3,6 @@ title: "Preprocess stdout 必須維持單一路徑契約"
 scope: projects/pono-llm
 status: active
 updated: 2026-09-16
-evidence_digest: 59d82303d75418da685c71f27dce8ec99f381d6eb6dde9e99e095f1c5e6e0f4f
 ---
 
 # Preprocess stdout 必須維持單一路徑契約

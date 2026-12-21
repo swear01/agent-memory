@@ -3,7 +3,6 @@ title: "部署器查詢 help 不應觸發部署"
 scope: tools/cli
 status: active
 updated: 2026-09-16
-evidence_digest: 30c690153c08ab80471b7da0c7f16213e19c9b517a4fac84a2cd5e5b8ec1413a
 ---
 
 # 部署器查詢 help 不應觸發部署

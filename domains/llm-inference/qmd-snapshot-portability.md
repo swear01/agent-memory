@@ -14,10 +14,6 @@ tags:
   - gpu
   - cpu
   - fleet
-source_refs:
-  - public-release:qmd-snapshot-portability
-redaction: passed
-generated_by: openai-codex/gpt-5.6-luna
 ---
 
 # Reuse a quiescent QMD snapshot across machines

@@ -3,7 +3,6 @@ title: "管線末端成功不能代表被測程式成功"
 scope: tools/shell
 status: active
 updated: 2026-09-16
-evidence_digest: 636c80a8b9b47cc4c3335e212d58b9ad33abd95eef597f760319ad41f7fb2219
 ---
 
 # 管線末端成功不能代表被測程式成功

@@ -3,7 +3,6 @@ title: "失敗收集器須辨識各種正式 failure 格式"
 scope: tools/testing
 status: active
 updated: 2026-09-16
-evidence_digest: b6086a06ba383f4fdb03d7db1529d81650cb2f27bae0d787b9a743f5d62704b2
 ---
 
 # 失敗收集器須辨識各種正式 failure 格式

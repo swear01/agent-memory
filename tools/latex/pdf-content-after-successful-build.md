@@ -3,7 +3,6 @@ title: "產生 PDF 檔不等於內容與字型有效"
 scope: tools/latex
 status: active
 updated: 2026-11-28
-evidence_digest: 38c51862a584964e3d36722216f65aeab5a2fd0abd3d354d971b3d2c74243deb
 ---
 
 # 產生 PDF 檔不等於內容與字型有效

@@ -4,14 +4,6 @@ scope: tools/hapi
 status: verified
 updated: 2026-11-28
 tags: [hapi, cursor, acp, reasoning, notify_on_output]
-source_refs:
-  - https://github.com/tiann/hapi/issues/2267
-  - https://github.com/tiann/hapi/pull/2268
-  - https://github.com/tiann/hapi/pull/2354
-  - hapi:cli/src/cursor/cursorAcpRemoteLauncher.ts
-  - hapi:cli/src/cursor/postCloseHarnessSilence.ts
-  - hapi:hub/src/config/sessionSummaryContract.ts
-  - hapi:web/src/chat/normalizeAgent.ts
 ---
 
 ## 背景 shell 結束後，聊天多出「Briefly inform」推理

@@ -4,9 +4,6 @@ scope: tools/hapi
 project: hapi
 status: verified
 updated: 2026-10-30
-source_refs:
-  - github:tiann/hapi#1597
-  - github:tiann/hapi#1542
 ---
 
 ## 整合時需保留的三種狀態

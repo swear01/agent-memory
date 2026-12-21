@@ -3,7 +3,6 @@ title: "跨目錄同名案例不能用 basename 當結果身份"
 scope: tools/experiments
 status: active
 updated: 2026-09-16
-evidence_digest: a9bb5585dd89a4067b80bf302f2a0df42f64f9e50cd4af801ba75c7234b0de1c
 ---
 
 # 跨目錄同名案例不能用 basename 當結果身份

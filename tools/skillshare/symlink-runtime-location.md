@@ -3,7 +3,6 @@ title: "Skill 同步後重新確認 runtime 的實際落點"
 scope: tools/skillshare
 status: active
 updated: 2026-09-16
-evidence_digest: e5ed45c586f3b165f341ab4756c0c79bef52899fb116194534757aa07da68956
 ---
 
 # Skill 同步後重新確認 runtime 的實際落點

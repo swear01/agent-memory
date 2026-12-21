@@ -3,7 +3,6 @@ title: "報告修訂後分別核對數字與提交狀態"
 scope: tools/documents
 status: active
 updated: 2026-09-16
-evidence_digest: 9666efe1dacef9f2c5fbead6a9437ee645d15b5514bebbb2a1371290baf2dc96
 ---
 
 # 報告修訂後分別核對數字與提交狀態

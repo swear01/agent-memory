@@ -11,8 +11,6 @@ tags:
   - tailscale
   - windows
   - cursor-agent
-source_refs:
-  - live:swop-2026-11-17
 ---
 
 # 連線路徑

@@ -3,7 +3,6 @@ title: "Save 的局部一致性驗證不是防篡改保證"
 scope: projects/hexapharma
 status: active
 updated: 2026-09-16
-evidence_digest: 046b8ad29c074bc10b5ea64e515dbc0c9087fd8a2393aa99b064eccf4d70098d
 ---
 
 # Save 的局部一致性驗證不是防篡改保證

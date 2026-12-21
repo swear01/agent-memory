@@ -6,8 +6,6 @@ status: active
 created: 2026-12-21
 updated: 2026-12-21
 tags: [hapi, fleet, troubleshooting, macos, windows, oracle]
-source_refs:
-  - shared-skills:hapi/references
 ---
 
 # HAPI 機群症狀對照

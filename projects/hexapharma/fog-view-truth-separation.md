@@ -3,7 +3,6 @@ title: "迷霧顯示與真實地圖判定要分開"
 scope: projects/hexapharma
 status: active
 updated: 2026-09-16
-evidence_digest: 76b9d9bf6c61901623779f2896c880d6ee58cc54c672c2ed70374d2f064d0695
 ---
 
 # 迷霧顯示與真實地圖判定要分開
