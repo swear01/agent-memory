@@ -3,7 +3,7 @@ title: 把 HAPI session 搬到另一台機器繼續做（跨主機、跨 agent�
 scope: tools/hapi
 status: verified
 created: 2026-12-11
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [hapi, hub, resume, migration, nfs, codex, claude]
 ---
 
@@ -19,7 +19,7 @@ tags: [hapi, hub, resume, migration, nfs, codex, claude]
 
 **做法**（hub 在 mazu，`/var/tmp/hapi-hub/hapi.db`）：
 1. 用 hub API 或 `hapi ping-peer --list --all` 篩出舊 machineId 的 session。
-2. `systemctl --user stop hapi-hub.service`，確認 inactive 後才開 DB。hub 執行中直接開 DB 會崩，見 [[tools/hapi/hub-sqlite-lock-crash]]。DB 約 7 GB，整份備份太慢，改成把要動的列（`id, machine_id, metadata, metadata_version`）存成 JSON 留作回滾。
+2. 用有 sudo 的帳號執行 `sudo systemctl stop hapi-hub.service`（2026-12-22 起是 system unit），確認 inactive 後才開 DB。hub 執行中直接開 DB 會崩，見 [[tools/hapi/hub-sqlite-lock-crash]]。DB 約 7 GB，整份備份太慢，改成把要動的列（`id, machine_id, metadata, metadata_version`）存成 JSON 留作回滾。
 3. 用 Python `sqlite3` 在一個 transaction 裡改：`machine_id` 欄、`metadata.machineId`、`metadata.host`，`metadata_version` +1。
 4. 啟動 hub，確認本機與公網 HTTP 200，再逐一呼叫 resume API（空 body）。
 5. 被打斷的 session 要送接續提示：說明換了主機、背景程序和 `/tmp` 都沒了，請它先查狀態再從中斷處重跑。用 `hapi ping-peer <id> --message-file <f> --delivery-mode queue`。預設 auto 模式對 idle 目標可能卡好幾分鐘不回；queue 模式幾秒就 accepted。
