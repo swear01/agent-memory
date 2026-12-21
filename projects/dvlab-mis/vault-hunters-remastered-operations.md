@@ -9,7 +9,7 @@ updated: 2026-12-21
 
 > **遊戲伺服器已停用**：`vault-hunters.service` 於 2026-11-19 依使用者要求 `disable --now`；2026-12-21 使用者再次確認已停止，兩個公開入口的 TCP 25565 皆連不上。以下「執行中」的描述是停用前的狀態，規劃 utux 資源時不必替它保留。備份計時器於 2026-12-21 依使用者要求 `disable --now`，舊備份已清除，只留 Gaia 上 swear02 家目錄 `backups/utux-vault-hunters/daily-20261221T052441Z.tar.gz`（與伺服器目錄逐檔比對一致）。重啟伺服器時要一併 `enable --now vault-hunters-backup.timer`。
 >
-> 2026-12-21 另做了清理版世界（614 MB → 98 MB），成品在 swear01 家目錄 `playground/vault-hunters-s3/`：可放進 `saves/` 的世界 zip，以及 CurseForge 格式整合包 zip（伺服器包的 `manifest.json` 已含 160 個客戶端模組，且版本與伺服器一致；mrpack 不收 forgecdn 連結所以不用）。清理不能只看 `InhabitedTime`：End 有命名寵物所在 chunk 為 0，要再保留玩家方塊實體、開過的箱子、傳送門、命名／馴服生物，並外擴緩衝。伺服器端已驗證載入，客戶端匯入未測。原世界未改。
+> 2026-12-21 另做了清理版世界（614 MB → 98 MB），成品在 swear01 家目錄 `playground/vault-hunters-s3/`：可放進 `saves/` 的世界 zip，以及 CurseForge 格式整合包 zip（伺服器包的 `manifest.json` 已含 160 個客戶端模組，且版本與伺服器一致；mrpack 不收 forgecdn 連結所以不用）。清理不能只看 `InhabitedTime`：End 有命名寵物所在 chunk 為 0，要再保留玩家方塊實體、開過的箱子、傳送門、命名／馴服生物，並外擴緩衝。伺服器端已驗證載入，客戶端匯入未測。原世界未改。之後再做精簡版（`slim/`，世界 24.5 MB、整合包 53 MB，去掉可重算的光照，伺服器端驗證光照重算且物品無缺），已放進使用者 Google Drive 的 `minecraft mod instances`。通用裁剪工具在 `playground/mc-world-prune/mcprune.py`（不加 `-o` 只試算；手工地圖不可裁剪，刪掉不會長回來）。使用者既有收藏是 mrpack，清單直接寫 forgecdn 網址；mrpack 能否在 Prism 12 匯入未驗證。
 
 - 非正式、無獨顯主機上的朋友服使用官方 Server Pack 2.0.4（CurseForge file 8502840），客戶端對應 CurseForge 2.0.3（file 8502758）；兩者底層核心模組皆為 `the_vault-1.18.2-20.0.3-remastered.6872.jar`（SHA256: fc6adfeb... 一致）、Minecraft 1.18.2、Forge 40.3.11、Java 17，官方 ZIP 的 manifest 殘留 2.0.1 字樣。官方 Server Pack 的 `config/bcc-common.toml` 殘留 `modpackVersion = "2.0.2"`，導致 Better Compatibility Checker 判斷版本不合報紅叉，已手動修正為 `2.0.3` 與主流客戶端一致。升級前重新核對官方版本與 client/server 相容性；不要把舊版 Third Edition 當作同一模組包。
 - 伺服器說明（MOTD）設為 `dvlab server`；伺服器圖示 `server-icon.png` 採用 DVLab 官方 Logo（64x64 RGBA）。
