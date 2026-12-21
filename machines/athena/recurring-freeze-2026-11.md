@@ -15,10 +15,11 @@ tags: [kernel, freeze, bert, hardware, raptor-lake]
 
 - **決定：先照常使用，不隔離 CPU 20–23、不換零件，等再發生幾次再由使用者評估。** 下次復發時先補一筆到下面的紀錄，再提送修或隔離；不要自行降頻、改 cpuset 或停批次。
 - 復發紀錄：2026-12-21 約 13:37 整機卡死（uptime 14 天，四個 aig-lab 容器佔滿 CPU 16–31）。journal 直接中斷，無 panic、vmcore、pstore，重開後 BERT 有 1 筆。當時 P-Core 0 降頻隔離有生效，`softirq: huh` 為 0，所以只處理 CPU 0/1 不足以避免 freeze。
-- CPU 20、22 可疑：12-07 到 12-21 的 1,541 筆 segfault 中，CPU 22 有 1,024 筆、CPU 20 有 286 筆，同 cpuset 的 21、23 只有 11、6 筆，同款 valkyrie 全機 15 筆。171 個（程式, 偏移）中 141 個只出現在 20/22，含系統 python3；一般程式 bug（如 abc `e03ab5`）則平均散在各核。12-20 凌晨有實驗把同一程式在四核各跑 3 次，只有 CPU 22 三次全部 segfault。
-- BERT 用 [intel/crashlog](https://github.com/intel/crashlog) 的 `iclg` 解（檔案前面補 ASCII `BERR`，再跑 `info`／`decode`／`triage`）：PMC 原因為 uncorrectable machine check 加 external trigger，另有手動 reset 的 SYSRST，沒有 MCA bank 或 APIC ID。能證明是硬體層錯誤，不能指到特定核心或 DIMM。四條雙 Rank DIMM 跑 4200 MT/s 是另一個未驗的變因，換零件前可先降速比對。
+- CPU 20、22 可疑：12-07 到 12-21 的 1,559 筆標有 CPU 的 segfault 中，CPU 22 有 1,024 筆、CPU 20 有 286 筆，同 cpuset 的 21、23 只有 11、6 筆，同款 valkyrie 全機 15 筆。171 個（程式, 偏移）中 141 個只出現在 20/22，含系統 python3；一般程式 bug（如 abc `e03ab5`）則平均散在各核。12-20 凌晨有實驗把同一程式在四核各跑 3 次，只有 CPU 22 三次全部 segfault。
+- BERT 用 [intel/crashlog](https://github.com/intel/crashlog) 的 `iclg` 解（檔案前面補 ASCII `BERR`，再跑 `info`／`decode`／`triage`）：PMC 原因為 uncorrectable machine check 加 external trigger，另有手動 reset 的 SYSRST，沒有 MCA bank 或 APIC ID。能證明是硬體層錯誤，不能指到特定核心或 DIMM。四條雙 Rank DIMM 跑 4200 MT/s，高於 Intel 對此配置的 3600；但 valkyrie、cthulhu 也是四條雙 Rank 跑 4200 而沒有這個樣態，所以記憶體速度不像單獨主因，仍可能是 athena 的餘裕較差。
 - 尚未證實：重開後用合成負載和同一支 `rs2`、同種子在 20–23 重播都沒有重現；核心出錯與整機 freeze 的關聯也沒有直接證據。記憶體、主機板未排除。
 - 判讀方法：復發後先跑 `journalctl -k -b -1 | grep -oE "likely on CPU [0-9]+" | sort | uniq -c | sort -rn`，再看同一偏移是否散在多核。集中在 20/22 才算這個樣態。athena CPU 20–23 跑出的結果若沒有獨立驗證，要當成可能算錯。
+- 決定維修時的順序：BIOS 用 Intel Default Settings、關 XMP、DDR5 降到 3600 → 離線 MemTest86 至少四輪 → 仍復發就換 CPU 或送保 → 最後才查主機板與供電。每次復發先另存 BERT 與前次開機 journal，避免被下次覆蓋。送修附件清單在報告的「維修與過渡」。
 - 證據在 mazu 本機 `/var/tmp/athena-freeze-20261221/`（kernel log、BERT 原始檔、測試程式、`sonnet258.txt`、`astra2/report.md`）。
 
 ## 既有診斷與設定
