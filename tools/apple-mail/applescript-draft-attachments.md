@@ -4,11 +4,11 @@ scope: tools/apple-mail
 status: active
 confidence: high
 created: 2026-10-20
-updated: 2026-11-28
+updated: 2026-12-21
 tags: [apple-mail, applescript, attachments, ntu-m365]
 ---
 
-依全域 AGENTS.md，NTU M365 工作信箱平時用 Outlook connector，需附檔時用 Apple Mail。Gmail 與 NTU 學生信箱使用 [Himalaya](../himalaya/himalaya-ortie-setup.md)，學生 SMTP 為 `himalaya -a ntu`。寄出前列出收件人、主旨與附件，並核對實際寄件帳號。
+NTU M365 工作信箱平時用 Outlook connector，需附檔時用 Apple Mail。Gmail 與 NTU 學生信箱使用 [Himalaya](../himalaya/himalaya-ortie-setup.md)，學生 SMTP 為 `himalaya -a ntu`。寄出前列出收件人、主旨與附件，並核對實際寄件帳號。
 
 ## 草稿
 

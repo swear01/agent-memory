@@ -3,10 +3,10 @@ title: Claude Code GitHub Action 多 repo 佈署
 scope: tools/github
 tags: [claude-code-action, github-app, secrets, ruleset, pr-review]
 status: active
-updated: 2026-10-21
+updated: 2026-12-21
 ---
 
-2026-10 起 PR review 備援順序改為 Gemini → Claude（`@claude review this PR`）→ Cursor Bugbot，取代 Codex；細節在 `github-pr-review-loop` skill。Codex 在多數 repo 本來就沒設定 cloud environment，留言只會回「create an environment」。
+2026-10 起 PR review 備援順序改為 Gemini → Claude（`@claude review this PR`）→ Cursor Bugbot，取代 Codex；細節在 `personal-pr-workflow` skill。Codex 在多數 repo 本來就沒設定 cloud environment，留言只會回「create an environment」。
 
 讓 `@claude` 在某個 repo 真的運作需要三件事，缺一不可：
 

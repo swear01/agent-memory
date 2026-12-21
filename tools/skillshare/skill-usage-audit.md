@@ -5,7 +5,7 @@ tool: skillshare
 status: active
 confidence: high
 created: 2026-12-19
-updated: 2026-12-20
+updated: 2026-12-21
 tags:
   - skillshare
   - fleet
@@ -25,6 +25,7 @@ tags:
 - 2026-12-19 實測：`find-docs`、`pdf`、`fix-issue` 在 Claude 幾乎沒人用，但 Codex 和 pi 常用。
   - 只在 Claude 用得少時，改成在 claude target 加 `exclude`，不要刪除。
   - Claude 有 Context7 MCP 和內建的 `anthropic-skills:pdf`，可以取代這兩個 skill。
+  - 2026-12-21：`pdf` 已從 shared-skills 刪除，`fix-issue` 併入 `personal-pr-workflow`；各機 claude target 的 `pdf` exclude 可以拿掉。
 - zeus、valkyrie、athena、cthulhu、mazu 的 `swear01` 共用同一個 NFS home，`su_*` 共用另一個。兩邊各掃、各 pull 一次即可。
   - 對 NFS 整個 home 跑 `find` 很慢，要指定路徑。
 - 刪除 shelf skill 前，先找各專案的 `.skillshare-reveal` manifest。2026-12 時，`WirePulling` 仍 reveal Unity skill，`diy_minecraft_mods` 仍 reveal Minecraft skill。
