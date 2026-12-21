@@ -1,0 +1,27 @@
+---
+title: 量各家 GUI 的預設 context，以及極簡 prompt 在 GUI 怎麼才會生效
+scope: tools/llm
+status: active
+created: 2026-12-21
+updated: 2026-12-21
+tags: [minimal-harness, context, claude-desktop, codex, antigravity, grok-build, cursor]
+---
+
+終端機 launcher 改成極簡，不代表同一家的 GUI 也吃到。每個 GUI 都要開**新對話**，再讀它自己的紀錄確認。
+
+| App | 讓它生效 | 讀實際用量 |
+|---|---|---|
+| Claude 桌面版 | `~/.claude/settings.json` 的 `"agent": "minimal"`，加 mod `lean-tools@local` | 新 session 的 context usage |
+| Codex app | `~/.codex/models.allowlist.json` 內每個模型的 prompt；app 要**完全重開**，執行中的 app-server 保留舊快照 | `~/.codex/sessions/**.jsonl` 的 `session_meta.base_instructions` 長度與第一筆 `token_count` |
+| Antigravity | 模型選單 → Main Agent → `minimal`（讀 `~/.gemini/config/agents/minimal.md`）；選一次後新對話沿用，舊對話不變 | `~/.gemini/antigravity/conversations/*.db` 的 `gen_metadata`（protobuf） |
+| Grok Build（Cursor） | 沒有換 system prompt 的方法 | 本機對話：`~/.grok/agent-host-daemon/sessions/<id>/session.sqlite` 的 root blob 有各類別 token；雲端對話只在 UI 的 Context Usage 看得到 |
+
+2026-12-21 的新對話：Antigravity 4,565（原廠約 18,000 到 21,000）、Codex 引擎 Astra／Sol 15,202（Terra 原廠 19,561）、Claude 桌面版 40,293（原本 67,722）、Grok Build 本機 Auto 29,609。
+
+容易踩的點：
+
+- **Claude 桌面版自己附加約 26,700 字元的 system prompt，關不掉**（anthropics/claude-code#105328）。能省的是工具定義：mod 用 `tool.describe` 回 `isDeferred: true`。`ccd_turn__*` 和 `Claude_Browser__get_page_text`／`read_page` 要保持載入，中途才載入會讓整段 prompt cache 失效。
+- **`disableClaudeAiConnectors` 只對終端機有效**，桌面版不讀 user settings 裡的這項；桌面版自己的開關是整個帳號，會影響網頁版。只想在 Claude Code 拿掉，用 mod 過濾 UUID 名稱的工具。
+- **Cursor 外掛的 skill 名稱與說明每個新對話都載入**，不是「沒用到就沒差」。外掛只能移除、不能停用，而且是整個帳號（含雲端 agent）；移除前先跟使用者確認這個範圍。
+- **Grok Build 的 Auto 不一定是 Grok**：同一次測試實際跑的是 Claude Sonnet 5.5。比較前先看紀錄裡的 `model`。
+- **agy 自訂 agent 曾被多扣約 4 倍額度**（antigravity-cli#1890，Google 於 2026-11-30 表示已撤回）。額度異常變快時先用 `AGY_STOCK=1` 對照。
