@@ -2,7 +2,7 @@
 title: Pi Goal X 精簡工具與驗收續跑
 scope: tools/pi
 status: active
-updated: 2026-12-12
+updated: 2026-12-21
 tags: [pi, pi-goal-x, fleet, goal]
 ---
 
@@ -14,4 +14,4 @@ tags: [pi, pi-goal-x, fleet, goal]
 
 ## Fleet 一致性
 
-八台使用同一份五個 npm 擴充版本（見 transfer_MAC 的 Pi settings snapshot）。使用者接受 swop 安裝 `@aliou/pi-processes@0.14.0` 後沒有 `process` 功能。上游在 Windows 主動停用此工具，驗證時看 `pi list` 與 Goal 工具清單，保留官方套件。啟動事件當下可能仍看到七個 Goal 工具，等啟動完成後再讀取。
+八台使用同一份 npm 擴充版本（見 transfer_MAC 的 Pi settings snapshot）。使用者接受 swop 安裝 `@aliou/pi-processes@0.14.0` 後沒有 `process` 功能。上游在 Windows 主動停用此工具，驗證時看 `pi list` 與 Goal 工具清單，保留官方套件。啟動事件當下可能仍看到七個 Goal 工具，等啟動完成後再讀取。

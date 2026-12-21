@@ -2,7 +2,7 @@
 title: CULS GPU resub profiling 與開源版基準
 scope: projects/ntu-lsv-course
 status: verified
-updated: 2026-12-18
+updated: 2026-12-21
 tags: [CULS, gpuls, resub, nsight, cuda]
 ---
 
@@ -22,6 +22,6 @@ tags: [CULS, gpuls, resub, nsight, cuda]
 
 ## 協作者
 
-- 使用者說的「CULS fast 同學」是 GitHub `YenchuLo`（`swear01/CULS-fast` 的協作者）。他直接在主 repo 開分支發 PR。2026-12-17 他把 #80（+7.2k 行，新增 Tier-2/3 GPU 指令）拆成 #81–#85；#83–#85 以 `fraig-sat`（#82）為 base，要先合 #82。2026-12-18 五個都已 squash 合併（#85 = `f9fe5e8`）。#82 squash 合併後，堆疊的分支直接 merge main 會在共用檔案上衝突。做法是在每個分支 merge main，衝突檔用三方 `git merge-file BRANCH OLD_BASE MAIN`，其中 OLD_BASE 是舊 `fraig-sat` 的 head（`408034e`）。只剩分支自身的差異後，把 PR base 改成 main。過程不 force push。
+- 使用者說的「CULS fast 同學」是 GitHub `YenchuLo`（`swear01/CULS-fast` 的協作者）。他直接在主 repo 開分支發 PR。#82 squash 合併後，堆疊的分支直接 merge main 會在共用檔案上衝突。做法是在每個分支 merge main，衝突檔用三方 `git merge-file BRANCH OLD_BASE MAIN`，其中 OLD_BASE 是舊 `fraig-sat` 的 head（`408034e`）。只剩分支自身的差異後，把 PR base 改成 main。過程不 force push。
 
 [完整原文](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/projects/ntu-lsv-course/culs-gpu-resub-profiling.md)

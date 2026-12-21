@@ -2,7 +2,7 @@
 title: DVLab ASUS OpenVPN on a LAN-only uplink (retired)
 scope: projects/dvlab-mis
 status: retired
-updated: 2026-12-09
+updated: 2026-12-21
 ---
 
 ## Retired 2026-12-09
@@ -26,8 +26,6 @@ On stock ASUSWRT 3.0.0.4.388, the form submission must include the selected VPN 
 
 In this LAN-only setup, a successful external TLS handshake and a pushed LAN route did not prove LAN access. The ASUS IPv4 FORWARD chain had a DROP policy and no VPN chain jump. Adding a rule scoped to the VPN TUN interface, VPN pool and lab LAN, plus SNAT to the ASUS LAN IP for those same source and destination subnets, made an external SSH probe to a lab host work. A static route on Zyxel alone did not fix it; it was removed. Test an actual LAN service and confirm the public default route remains unchanged.
 
-The stock generator filtered OpenVPN lifecycle hooks from the generated server config, even when NVRAM retained the custom directives. The test rules were installed in the running firewall only; an ASUS reboot or firewall reload can remove them. Do not describe this as reboot-persistent. For a durable deployment, prefer a supported routed attachment or a maintained internal VPN host, then test again from outside the lab. The temporary ASUS management SSH was disabled after inspection.
-
 ## Distribution and connection
 
 - Publish the current profile as `DVLAB.ovpn` in `<remote-home>/dvlab-vpn/`, next to the existing IKEv2 and L2TP packages. The shared directory is `root:admin`, mode `2775`; distributable files are `root:admin`, mode `0664`. Verified an admin can write, an ordinary lab account can download but not write, and existing package checksums still match. Leave previously private archive entries private.
@@ -43,5 +41,4 @@ The stock generator filtered OpenVPN lifecycle hooks from the generated server c
 - LAN forwarding (2026-12-09). Testing from a mazu container: the pushed `192.168.1.0/24` route captures the tunnel's own packets to 192.168.1.10. Add `ip route add 192.168.1.10/32 via <container default gw>` first, or the LAN wrongly looks unreachable. That artifact caused the false "LAN broken" report on 12-08.
 - After `service restart_firewall`, stock 388 builds `FORWARD -j OVPNSF` / `OVPNSF -i|-o tun21 ACCEPT` itself. Earlier the FORWARD chain was minimal and missing these. The only non-stock rule needed is `POSTROUTING -s 10.208.53.0/24 -d 192.168.1.0/24 -o br0 -j SNAT --to 192.168.1.10`, because Zyxel, not ASUS, is the LAN gateway.
 - Stock 388 does not run `/jffs/scripts`. The only boot-time nvram hooks are `script_usbmount`, `script_usbumount` and `script_usbhotplug`, and they fire only when USB storage is mounted. Since 2026-12-09, idempotent `/jffs/dvlab-vpnfw.sh` holds the FORWARD+SNAT rules. `script_usbmount` runs it and adds a `cru` job (`dvlabvpnfw`) that re-runs it every minute. This survives a reboot **only if a USB storage stick is plugged into the ASUS**. The pre-change iptables dump is `/jffs/.dvlab-iptables-before-20261209.txt`. ASUS SSH is enabled via applyapp `sshd_enable=2` (LAN only) + `restart_sshd;` and is now back to `0`. Paramiko is available on mazu for password SSH (no sshpass).
-- No-SNAT attempt (2026-12-09), rolled back. Zyxel had a static route 10.208.53.0/24 → 192.168.1.10 (lan1). With ASUS SNAT removed, lab hosts saw the real source 10.208.53.x and replied via their default gateway, Zyxel (dst MAC f4:4d:5c:75:2f:9a). Zyxel never hairpinned the replies back out lan1 to ASUS: ASUS conntrack stayed `SYN_SENT [UNREPLIED]`, and no ICMP redirect was seen. The ASUS side was fine (`OVPNSF -o tun21` + ESTABLISHED). Zyxel's same-interface/asymmetric-route handling must allow this before SNAT can go. A no-SNAT variant of the script is kept at `/jffs/dvlab-vpnfw-nosnat.sh.bak`.
 - When tcpdumping on mazu over SSH, start it with `sudo setsid … & disown` from `su_mazu`, or it dies with the session and shows nothing.

@@ -5,13 +5,13 @@ tool: Pi coding agent
 tags: [pi, openai-codex, oauth, login]
 status: active
 created: 2026-08-30
-updated: 2026-12-13
+updated: 2026-12-21
 ---
 
 # Pi 的 OpenAI Codex OAuth 登入與驗證
 
-Pi 的 ChatGPT／Codex 訂閱登入 provider 是 `openai-codex`，不是 `openai`、
-`google` 或 `meta`。Pi 0.84.2 沒有不帶 provider 的通用 auth status；以下命令
+Pi 的 ChatGPT／Codex 訂閱登入 provider 是 `openai-codex`，不是 `openai`
+或 `google`。Pi 沒有不帶 provider 的通用 auth status；以下命令
 會直接失敗：
 
 ```bash

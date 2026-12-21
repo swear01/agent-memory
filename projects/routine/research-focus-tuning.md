@@ -2,7 +2,7 @@
 title: "Routine 推薦相關度下降的修法與研究主軸"
 scope: projects/routine
 status: active
-updated: 2026-11-18
+updated: 2026-12-21
 ---
 
 # Routine 推薦相關度下降的修法與研究主軸
@@ -15,4 +15,4 @@ updated: 2026-11-18
   - 候選依 `POSITIVE_TERMS` 分數排序，只取前 30 篇送 LLM，新詞沒權重會被截掉。
   - arXiv 查詢裡沒加引號的詞，只會保留已知詞組，例如 `Dafny LLM` 會變成 `all:"llm"`。專有名詞要寫成 `'"Dafny" LLM'`。
 - `workflow_dispatch` 的 `dry_run=true` 仍會上傳 `daily-report` artifact，但不發 Discord、不更新 Gist 已看清單，適合測試。`dry_run=false` 會發送並記為已看。
-- 2026-11-18 在 `1cc59fb` 上驗證：[dry run 44317962414](https://github.com/swear01/routine/actions/runs/44317962414) 與 [正式 run 44319209110](https://github.com/swear01/routine/actions/runs/44319209110) 選出同三篇（LinguaArray、MASTA、FCP），使用者認可。同一篇兩次的分數差到 4 分（88→92），接近 84 分的論文進不進得了，可能每次不同。
+- 同一篇兩次的分數差到 4 分（88→92），接近 84 分的論文進不進得了，可能每次不同。

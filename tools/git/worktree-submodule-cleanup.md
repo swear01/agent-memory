@@ -5,7 +5,7 @@ tool: git
 tags: [git, worktree, submodule, cleanup]
 status: verified
 created: 2026-08-25
-updated: 2026-09-28
+updated: 2026-12-21
 ---
 
 # 症狀
@@ -34,8 +34,6 @@ git worktree remove --force <task-worktree>
 git branch -d <merged-task-branch>
 ```
 
-本次 `transfer_MAC` 的 commit-sync task worktree 在普通 remove 因子模組
-拒絕後，已用上述方式移除；路徑不存在、本機與遠端任務分支均已清除。
 `--force` 只處理已驗證的子模組限制，不代表可以丟棄其他人的未保存工作。
 
 # 歷史上已驗證的非 force 替代流程

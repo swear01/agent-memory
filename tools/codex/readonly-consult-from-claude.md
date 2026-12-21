@@ -3,12 +3,12 @@ title: 從 Claude Code 用 codex exec 問 ChatGPT（唯讀諮詢）
 scope: tools/codex
 tool: codex
 status: active
-updated: 2026-11-09
+updated: 2026-12-21
 ---
 
 # 從 Claude Code 用 codex exec 問 ChatGPT（唯讀諮詢）
 
-搜尋關鍵字：問 ChatGPT、問 GPT、consult GPT、second opinion、codex exec read-only、gpt-6.1-sol。
+搜尋關鍵字：問 ChatGPT、問 GPT、consult GPT、second opinion、codex exec read-only、gpt-6.2-sol。
 
 使用者說「問 ChatGPT」時，指的是用 codex CLI 背景唯讀諮詢（2026-11-08 至 11-09 的 CVSD HW3 共 9 輪都這樣做）：
 
@@ -17,7 +17,7 @@ S=<scratch dir>
 cat > $S/ask.md <<'EOF'
 <題目、目標數字、已量測結果、已排除清單、要讀的檔案絕對路徑、要求的輸出格式與字數上限>
 EOF
-(codex exec -m gpt-6.1-sol -s read-only -c model_reasoning_effort=high \
+(codex exec -m gpt-6.2-sol -s read-only -c model_reasoning_effort=high \
    -o $S/answer.md - < $S/ask.md > $S/log.txt 2>&1 &)
 ```
 

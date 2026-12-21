@@ -11,7 +11,8 @@
 - `domains/`: 可重複使用的技術領域知識
 - `projects/`: 特定 repository 的知識
 - `machines/`: 特定機器與環境的知識
-- `archive/`: 已被取代的歷史記錄。獨立封存用 `.txt`，可避開各機既有的 Markdown 索引範圍。
+
+過時的內容直接刪除，不另外封存；需要舊版時查 git 歷史。
 
 QMD 是唯一的搜尋與索引引擎，日常搜尋指定 `-c memory`。QMD SQLite/vector index、models 與 cache 都是本機可丟棄的 cache，不提交到這個 repository。
 

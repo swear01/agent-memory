@@ -2,7 +2,7 @@
 title: Verto 設定畫面：圖示慣例與音量設定位置
 scope: projects/verto
 status: verified
-updated: 2026-10-31
+updated: 2026-12-21
 tags: [Verto, PHASE, PhaseKeys, PhaseAudio, PlayerPrefs, UI]
 ---
 
@@ -11,4 +11,3 @@ tags: [Verto, PHASE, PhaseKeys, PhaseAudio, PlayerPrefs, UI]
 - 音量 0..10 存在 PlayerPrefs `phase.volume.v1`（`"sfx,music"`），由 `PhaseAudio.SetLevel(bool sfx, int level)` 讀寫，預設滿音量；音樂音量乘在 `MusicBase` 上。
 - 新增 Editor 測試要同步 `Verification/BuildWeb.py` 內寫死的各 filter 測試數。
 - Unity CLI：`unity command <name> --project-path "$PWD" -- <args>`，`--project-path` 必須在 `--` 之前。
-- 該 PR 的 Swear Review job 排隊停滯未完成，依 review-loop 規則在 CI 與 Gemini review 通過、僅剩 nit 時合併。

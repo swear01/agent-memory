@@ -4,7 +4,7 @@ scope: tools/git
 tool: gh
 status: active
 created: 2026-09-14
-updated: 2026-12-06
+updated: 2026-12-21
 tags: [git, worktree, gh, merge]
 ---
 
@@ -31,11 +31,7 @@ cannot delete branch '<feature>' used by worktree at <task-worktree>
 `git worktree remove` + `git worktree prune` → 在 main checkout
 `git branch -d <feature>`。若普通移除只因 submodule 被拒絕，完成歸屬、
 乾淨狀態與無使用中程序檢查後可用 `--force`；見
-[子模組清理](worktree-submodule-cleanup.md)。2026-09-28 使用者已要求移除
-`personal-pr-workflow` 的強制清理禁令。
-
-2026-09-12 在 `deepseek-latch-gateway` PR #14 與 docs PR #15 各發生一次，
-GitHub merge 都已成功，只有本機刪分支失敗。
+[子模組清理](worktree-submodule-cleanup.md)。
 
 ## 有相依 PR 時先保留已合併分支
 

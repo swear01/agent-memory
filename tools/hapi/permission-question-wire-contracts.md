@@ -14,7 +14,7 @@ tags:
 source_refs:
   - agent-memory:issue-15
 created: 2026-08-20
-updated: 2026-11-28
+updated: 2026-12-21
 generated_by: openai-codex/gpt-5.6-luna
 ---
 
@@ -35,8 +35,6 @@ A historical headless `cursor-agent` case returned `questions skipped` with
 `is_error=false` where no question UI was available. Require evidence from the
 operator or a verified interactive UI before treating any response as consent.
 The issue's closed state only establishes its lifecycle.
-[Historical case](../../archive/tools/hapi/synthetic-question-skip-is-not-consent.txt)
-
 This note remains `needs-review` until the released adapters and their
 operator-approval paths are verified together.
 

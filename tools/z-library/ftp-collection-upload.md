@@ -3,7 +3,7 @@ title: Z-Library FTP Collection 上傳流程與 0 字節錯誤根因
 scope: tools
 status: active
 created: 2026-09-21
-updated: 2026-09-21
+updated: 2026-12-21
 tags: [z-library, ftp, upload, ebook, publisher, non-ascii-filename]
 ---
 
@@ -42,7 +42,3 @@ Z-Library 網頁的 drag-drop 上傳在 76MB 這種檔案常卡在 `Uploading...
 - 走 raw CDP（`Target.attachToTarget` + flatten session）對 z-library 頁面常卡 `Runtime.evaluate` timeout / `Target crashed`；瀏覽器-level WS（`/json/version` 的 `webSocketDebuggerUrl`）較穩。
 - 用**同 session id**：attach 回傳的 `sessionId` 要帶在後續 `Runtime.evaluate` 的 `sessionId` 參數。attach 兩次會拿到不同 sid 而 `Session with given id not found`。
 - 卡住就 `Target.closeTarget` 關掉重開新 target；`Network.getAllCookies` 要 session-scoped，browser-level 會 `wasn't found`。
-
-## 實例
-
-- 2026-09-21：《大学の日本語 ともだち Vol.2》(76MB PDF, Honto 除 DRM) 用 FTP collection `collection27425`（ASCII `book.pdf`）+ 填 metadata → Z-Library Published。

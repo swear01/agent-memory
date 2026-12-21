@@ -2,7 +2,7 @@
 title: NTU COOL 批量選單消失：service worker 頂層 await 啟動失敗
 scope: projects/ntu-cool-video-downloader
 status: active
-updated: 2026-09-15
+updated: 2026-12-21
 ---
 
 ## 根因與修正
@@ -31,7 +31,6 @@ Brave 152.1.94.117，使用獨立暫存 profile 和程式副本，呼叫真實 c
 
 - 問題源自 commit `10f855802e0be5fe78f32ab8f9bdcfdb995ab92d`，1.2.1 原始碼已包含；不能把使用者重新載入後才看見失敗，直接當作 1.2.2 才引入的證據。先前實際快取版本未讀回，不能斷言。
 - PR #16 補了 popup 原生批量頁連結，這是改善入口可見性；真正背景啟動修正是 PR #17、1.2.3。
-- PR #17 受審 head `03ec5205b5ab875caef3584c2387f4fab281742a`；Swear Review 零 findings，79 項測試、CI、CodeQL、ClamAV 通過。合併 commit `245355771cbad1b80d44df2736a94201c392d277`。
 - 本次本機檔案與 ZIP 已比對一致；沒有發布商店或 tag，沒有重跑原批次。來源碼、ZIP、安裝中版本、已生效背景 worker 是不同驗證層次；更新檔案後仍須重新載入並讀回版本。
 - macOS 暫存 extension 路徑應先解析 realpath，再計算測試 extension ID；否則可能用錯 ID，看到 `ERR_BLOCKED_BY_CLIENT`。此錯誤不是 extension 啟動根因的證據。
 - 工具封鎖實際管理頁時，不得改用替代介面存取相同受限目標。獨立測試 profile 只用自己的副本與資料，結束後清理自己啟動的程序。

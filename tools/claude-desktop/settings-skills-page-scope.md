@@ -7,7 +7,7 @@ status: active
 confidence: high
 evidence: 2026-10-19 使用者截圖顯示設定頁只有「From Anthropic & Partners」與「From marketplaces you added」；同時 Code 分頁 session 確實載入了 `~/.claude/skills` 裡的 skillshare 連結。anthropics/claude-code issues #31597、#39994、#43095 回報同一現象，多數被關閉但沒有修正。
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-12-21
 tags:
   - claude-desktop
   - skillshare
@@ -23,7 +23,7 @@ Claude 桌面版的 Settings → Customize → Skills 列的是帳號層級的 s
 在 Code 分頁裡看不到某個 skillshare skill 時，先排除這些刻意設計的原因：
 
 - source 的 `.skillignore` 寫了 `shelf/**`：shelf 裡的 skill 不同步，要用 `skillshare-reveal` 個別連結到專案。
-- claude target 的 `exclude`（例如 `ponytail*`，因為已經由 plugin 提供）。
+- claude target 的 `exclude`（例如某個 skill 已經由 plugin 提供）。
 - frontmatter 有 `disable-model-invocation: true`：只能用 `/name` 手動呼叫，不會出現在模型的清單裡。
 - 資料夾裡沒有 `SKILL.md`：`doctor` 會回報 `skills_validity`。
 

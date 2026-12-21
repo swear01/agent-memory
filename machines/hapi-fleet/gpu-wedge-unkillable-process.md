@@ -4,7 +4,7 @@ scope: machines/hapi-fleet
 tags: [gpu, nvidia, xid, sudo, reboot, valkyrie]
 status: active
 created: 2026-11-12
-updated: 2026-12-11
+updated: 2026-12-21
 ---
 
 valkyrie 的 RTX 4090 若顯示 `GPU Recovery Action: Reset`，且 CUDA 程序同時卡在 `uvm_tracker_wait` 並有待處理的 SIGKILL，先停止派新 GPU 工作，由管理員保留故障日誌和程序堆疊。若官方單卡重置回 `Not Supported`，安排能看現場主控台、能切整機電源的維護時段。以新 boot ID、GPU `Recovery Action: None`、小型 CUDA 運算和 HAPI runner 狀態驗證復原。
@@ -23,7 +23,7 @@ valkyrie 的 RTX 4090 若顯示 `GPU Recovery Action: Reset`，且 CUDA 程序�
 - 在 valkyrie 這類 UVM 卡住的案例中，root SIGKILL 也無法讓程序退出。2026-12-11 經 SwairM5 的 `ssh su_valkyrie` 和 `sudo -n` 確認，驅動 620.70.10 的 `nvidia-smi --gpu-reset -i 0000:01:00.0` 與 `nvidia-smi -r bus -i 0000:01:00.0` 都回 `Not Supported`。
 - 重開前先看 `who` 和 `ps -eo user | sort | uniq -c`，有其他使用者的 process 就先問使用者。
 - 2026-11-12 15:57 在 valkyrie 下 `sudo systemctl reboot` 後，10 分鐘以上 ping 和 SSH 都沒有回應（同網段其他主機正常）。同日 17:16 經現場人工斷電後開機，GPU 回到 `P8`、本次開機 0 個 Xid、`gpu.lock` 沒有持有者、HAPI runner 自動起來。
-- 2026-12-11 先完成同步寫回再執行一次 `systemctl reboot --force`，命令回 0 後逾 10 分鐘仍讀不到新 boot ID。重開命令被接受後，仍需靠新 boot ID 判定是否完成。
+- 重開命令被接受後，仍需靠新 boot ID 判定是否完成。
 - 使用者規則（2026-11-12）：自己的 job 卡住太久就主動處理，不要一直排隊等 lock。
 
 ## 2026-12-11 後續交接

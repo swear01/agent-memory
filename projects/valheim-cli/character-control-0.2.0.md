@@ -2,7 +2,7 @@
 title: ValheimCli 0.2.0 game-internal character controls and reliability limits
 scope: projects/valheim-cli
 status: implemented-runtime-unverified
-updated: 2026-10-10
+updated: 2026-12-21
 ---
 
 # 人物控制：改用遊戲內部方法
@@ -31,7 +31,7 @@ updated: 2026-10-10
 
 使用者明確選擇「先保留目前遊戲，完成程式與自動測試」；未重開 SWOP 遊戲、未安裝新 DLL 至正式 profile、未操作人物。以上不是實際 Harmony patch、UI handler、GPU 截圖、多人、耐久或自主通關證明。內部私有方法／欄位可能因更新改變，必須安排獨立測試 profile、角色、世界後再按 docs/agent-play.md 實測。
 
-公開 Thunderstore 仍 ValheimCli 0.1.0；這份 0.2.0 未發佈 npm registry、Thunderstore 或 GitHub Release。先前 0.1.0 的短程實測不替代新功能驗證。只在本機研究實際遊戲 DLL／反編譯，不能提交或公開。
+先前 0.1.0 的短程實測不替代新功能驗證。只在本機研究實際遊戲 DLL／反編譯，不能提交或公開。
 
 ## 交付位置
 

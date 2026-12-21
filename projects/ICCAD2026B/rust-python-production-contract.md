@@ -4,20 +4,16 @@ project: ICCAD2026B
 tags: [rust, python, submission, parity, clustering, documentation]
 status: verified
 created: 2026-08-26
-updated: 2026-08-26
+updated: 2026-12-21
 ---
 
 # 現況
 
 Rust 是唯一正式 submission runtime；Python `src/` 是 reference／research 路徑。
-Issue `#174` 已由 PR `#176` 在 merge commit `ffc275c2` 完成。Rust 已同步 Python
+Rust 已同步 Python
 production defaults，包括 identity calibration、RV32M／trace semantics、counter
 cosine、fixed-scale normalization 與 large-N CLARA clustering。Python-only、
 default-off research features 仍可不同。
-
-Vichuang chunk 驗證結果：set5／set6／set7_2 的 Python、Rust partition 完全一致；
-set9 pair agreement `99.9758%`、ARI `0.997295`，BA 分別為 `0.790744`／`0.791862`。
-20-profile projected mean BA 為 Python `0.699376`、Rust `0.699432`，差 `0.000056`。
 
 # 長期規則
 
@@ -32,9 +28,6 @@ set9 pair agreement `99.9758%`、ARI `0.997295`，BA 分別為 `0.790744`／`0.7
   合併。
 
 # 追蹤與驗收
-
-GitHub issue `#174` 已完成 Rust 對齊 Python current defaults；PR `#176` 的 CI、
-nightly VI profiles、Rust checks 與 GitHub review 均通過後合併。
 
 Issue `#174` 刻意不要求一次移植所有 default-zero research features；Drain、char
 ngram、完整 selective LLM refine／merge 等需要各自的 evidence-backed promotion。

@@ -2,16 +2,16 @@
 title: Codex sub-agent MCP servers live until the parent Codex exits
 scope: Codex CLI sessions under HAPI that spawn sub-agents; process cleanup on fleet hosts
 status: active
-updated: 2026-12-18
+updated: 2026-12-21
 ---
 
 ## Symptom
 
-A host shows dozens of `context7-mcp` and `hapi mcp` processes (athena, 2026-12-18: 54, oldest about 831 minutes). They look like orphans from closed sessions.
+A host shows dozens of `hapi mcp` (at the time also `context7-mcp`) processes (athena, 2026-12-18: 54, oldest about 831 minutes). They look like orphans from closed sessions.
 
 ## Cause
 
-Each Codex sub-agent starts its own MCP server pair (`hapi mcp` + `context7-mcp`). Ending the sub-agent does not stop the pair. The pair stays a child of the parent `codex` process until that process exits. Observed with codex-cli 0.177.3.
+Each Codex sub-agent starts its own MCP servers (`hapi mcp`, at the time paired with `context7-mcp`). Ending the sub-agent does not stop them. They stay a child of the parent `codex` process until that process exits. Observed with codex-cli 0.177.3.
 
 ## Action
 

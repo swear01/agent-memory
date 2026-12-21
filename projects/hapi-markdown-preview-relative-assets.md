@@ -4,7 +4,7 @@ scope: projects/hapi-markdown-preview-relative-assets
 project: hapi
 status: active
 created: 2026-10-27
-updated: 2026-10-27
+updated: 2026-12-21
 tags:
   - hapi
   - web
@@ -14,7 +14,7 @@ tags:
 # 問題與修法
 
 - 根因：`web/src/routes/sessions/file.tsx` 的 standalone `MarkdownRenderer` 只拿到內容、不知道檔案路徑；沒有 chat context 時，相對 `.md` 連結落入 fail-closed policy 變成 inert，相對 `<img src>` 則對 web 頁面 URL 解析。
-- 修法（PR tiann/hapi#2211，HAPI Bot 在 head `9ac489e` 通過，等待 upstream merge）：`MarkdownFileBaseContext`（sessionId、filePath、workspacePath、fileSearch）＋ `resolveMarkdownRelativePath()`（`markdown-href-policy.ts`，重用 `resolveLexicalPath`／`isWithinWorkspace`）。連結重用 `FilePathAnchor`，圖片走 `api.readSessionFile` 轉成 `data:` URL。
+- 修法（tiann/hapi#2211，已合併）：`MarkdownFileBaseContext`（sessionId、filePath、workspacePath、fileSearch）＋ `resolveMarkdownRelativePath()`（`markdown-href-policy.ts`，重用 `resolveLexicalPath`／`isWithinWorkspace`）。連結重用 `FilePathAnchor`，圖片走 `api.readSessionFile` 轉成 `data:` URL。
 
 # 值得記住的坑（bot review 抓到的）
 

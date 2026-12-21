@@ -2,14 +2,14 @@
 title: "Valheim Duo QoL v61：模組更新、負重設定遷移與拾取網格設定"
 scope: projects/valheim
 status: verified-packaging-runtime-unverified
-updated: 2026-11-28
+updated: 2026-12-21
 ---
 
 2026-11-28 查 repository 的 tags 與 `main/history/` 皆指向 v61；GitHub 的 latest Release 仍是 v34。續作以 [lock.json](https://github.com/swear01/valheim-duo-qol/blob/main/lock.json) 與 [history/versions.json](https://github.com/swear01/valheim-duo-qol/blob/main/history/versions.json) 核對實際版本，再找同版私人交付。下文玩法與驗證範圍依 v61。
 
 - 專案 `<user-documents>/valheim-duo-qol`，公開 repo `swear01/valheim-duo-qol`。v61 檔名 `Valheim-Duo-QoL-v61.r2z`，profile `Valheim-Duo-QoL-20261018-v61`；51 個線上套件、42 份公開設定、43 份私人設定。
 - 雙人交付 `<project-root>/deliveries/2026-10-18/Valheim-Duo-QoL-v61.r2z`，與正式私人重建逐位元組相同，權限 0600。公開／私人同名，不能拿公開下載代替私人交付。
-- 核對 51 個線上套件與兩個 Nexus 模組後，只更新 ExtraSlots 1.2.20 → 1.2.21、SkilledCarryWeight 1.5.0 → 1.6.1；其餘 49 個線上套件及內附 DLL 保留。這是當次查核結果，不是之後仍為最新版的保證。
+
 - ExtraSlots 1.2.21 修正舊備份恢復出重複物品：只保留最新快照，每次新備份取代舊備份與未解決記錄。既有欄位數、食物格、進度與快捷鍵保留。不得推定它已修復另行回報的種植重疊／扣料問題。
 - SkilledCarryWeight 1.6.1 修正力量腰帶加成，新增基本負重設定，移除 Quick Cart 功能。既有快速拉車鍵為 None，因此不補裝替代模組；基本負重固定 300、只有 Run 啟用、Coefficient 4、Power 1，推車減重關閉。
 - 負重設定須實際遷移，不能只改版本：1.5.0 使用零寬字元章節／Enabled 鍵；1.6.1 改用 Jotunn `BindConfigInOrder`，章節是 `1 - Global`、`2 - Cart Mass`，技能也要編號。隱藏的 None 技能仍占第 3 個章節，因此 Swords 是 `4 - Swords`、Run 是 `20 - Run`、Ride 是 `27 - Ride`；Enabled 鍵改為普通字串。只刪零寬字元會讓覆寫失效。依據新版 DLL、Jotunn 2.30.2 的章節排序 helper，以及本機遊戲參考組件的 Skills enum／Enum.GetValues；尚未遊戲實測。

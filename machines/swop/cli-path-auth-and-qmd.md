@@ -5,7 +5,7 @@ machine: swop
 status: active
 confidence: high
 created: 2026-09-04
-updated: 2026-12-09
+updated: 2026-12-21
 tags:
   - windows
   - path
@@ -34,7 +34,7 @@ generated_by: openai-codex/gpt-5.6-sol
 
 ## 久未開機後的補同步（2026-12-09）
 
-swop 常關機，fleet 的批次作業會跳過它。開機後別只看 HAPI 版本，逐項讀 live 狀態再補：HAPI Runner、`agent-memory`、Skillshare source、`Documents\transfer_MAC`、agy、QMD 索引、Pi 的 model ID、Codex 登入政策。這次同時落後的有 HAPI 兩個版本、記憶 206 個 commit、shared-skills 19 個 commit，Pi 的 Meta model ID 還停在 2026-09-28 那次漏掉的舊值。
+swop 常關機，fleet 的批次作業會跳過它。開機後別只看 HAPI 版本，逐項讀 live 狀態再補：HAPI Runner、`agent-memory`、Skillshare source、`Documents\transfer_MAC`、agy、QMD 索引、Pi 的 model ID、Codex 登入政策。
 
 - **QMD 索引會整個不見。** 索引放在 `%LOCALAPPDATA%\Temp`，久未開機後 `index.yml` 只剩 `collections: {}`、0 份文件，lexical search 直接沒結果。先看 `qmd status` 的文件數；歸零就把 `memory` collection（`path: C:/Users/<user>/agent-memory`、`pattern: "**/*.md"`）寫回 `index.yml`，跑 `qmd update` 和 `qmd embed -c memory`（837 份、GPU 約 1 分鐘），再用 `qmd search` 讀回。
 - **Skillshare source 不在 `main`。** 本機 `main` 與 `origin/main` 分歧（各幾百個 commit），source 停在本機分支。確認 `git rev-list --count origin/main..HEAD` 為 0、工作樹乾淨後，用 `git merge --ff-only origin/main` 再 `skillshare sync`。

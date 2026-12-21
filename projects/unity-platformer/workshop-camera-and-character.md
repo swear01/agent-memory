@@ -2,7 +2,7 @@
 title: Unity Platformer 工作坊：手動換皮流程與保留入場效果
 scope: projects/Starter-Kit-3D-Platformer-for-Unity
 status: active
-updated: 2026-11-28
+updated: 2026-12-21
 tags: [unity, platformer, camera, character, prefab, manual-import]
 ---
 
@@ -29,14 +29,12 @@ tags: [unity, platformer, camera, character, prefab, manual-import]
 - 現成 Unity Prefab 必須帶齊模型、材質、貼圖、動畫與 .meta 引用。需移除來源控制／碰撞元件時，先在 Hierarchy 對實例用 Prefab → Unpack Completely，再整理並保存自己的 Prefab；不要依賴不能任意移除 inherited components 的 Variant。
 - 正式教學文件是 `<project-root>/Docs/CharacterWorkshop.md`，README 有入口。文件包含 Avatar 重建、現成 Prefab 匯入與手動 Play 檢查，不要求執行匯入工具或 CharacterSmoke。
 
-## 收尾證據：2026-09-29 快照
+## 驗證注意事項
 
-- Unity 為 `6000.6.0f1`。PR #3 恢復開場 camera 旋轉；PR #4 刪除 `Assets/Editor/SwapCharacter.cs`、script meta、空 Editor folder meta，更新手動教學與 README。
-- PR #4 已 MERGED 至使用者 fork main；head `02abfbe6ff2ebd501c78a59f9fa197dbdd0bc7bd`，merge `4378e9d0c0fef4375443c4e58c27a0fc0680cf88`。本機 main／origin/main／GitHub main 相同，僅原專案工作樹。這些是快照，後續修改前重新實查。
-- 移除工具後 AssetDatabase.Refresh、recompile／recompile_status 無編譯錯誤；loaded assemblies 找不到 SwapCharacter，現有 Player Model／Animator／Humanoid Avatar／專用 Controller 引用有效。29 個原有 dirty/untracked 檔案 SHA-256 保持相同。
-- 本次記憶更新再次實查成品：Avatar valid／human=true，humanScale `0.4499078`，外層 Scale `1`，內部模型 Euler Y `180°`。
+- Unity 為 `6000.6.0f1`。
+
 - PR #4 本次只做編譯、引用、來源文件與匯入設定檢查，沒有從頭重跑完整手動匯入；不要把先前工具準備成品說成已驗證完整手動操作。
-- Swear Review 因 no items selected 跳過，不能把 execution success 當 substantive clean review。Gemini 後續對精確 head 給出無意見終態；依 OR 規則完成合併。沒有 required CI checks，不宣稱遠端 build 通過。
+- Swear Review 因 no items selected 跳過，不能把 execution success 當 substantive clean review。沒有 required CI checks，不宣稱遠端 build 通過。
 
 ## Mac 上的專案位置
 

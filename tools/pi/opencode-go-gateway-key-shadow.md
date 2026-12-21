@@ -3,7 +3,7 @@ title: Pi 的 OpenCode Go 憑證會蓋掉本機 gateway
 scope: tools/pi
 status: active
 created: 2026-11-27
-updated: 2026-12-01
+updated: 2026-12-21
 tags:
   - pi
   - opencode-go
@@ -25,7 +25,7 @@ Pi 把 `opencode-go/deepseek-flash` 打到本機 gateway 時，若 agent auth �
 
 ## 2026-12-13 su_zeus 同樣問題
 
-部署 guard 時發現的。gateway 在 `127.0.0.1:35002/v1`，用 marker 打回 200。備份 auth.json 後只移除 `opencode-go`，`openai-codex` 和 `meta` 都留著，之後 DeepSeek 呼叫就正常了。
+部署 guard 時發現的。gateway 在 `127.0.0.1:35002/v1`，用 marker 打回 200。備份 auth.json 後只移除 `opencode-go`，`openai-codex` 留著，之後 DeepSeek 呼叫就正常了。
 
 ## 2026-12-01 cthulhu 同樣問題
 

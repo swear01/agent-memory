@@ -2,7 +2,7 @@
 title: Verto 世界編輯器（PhaseEditor）開發的踩雷與驗證流程
 scope: projects/verto
 status: verified
-updated: 2026-10-22
+updated: 2026-12-21
 tags: [Verto, Unity, Pipeline, PhaseEditor, PR14]
 ---
 ## 程式面
@@ -17,7 +17,7 @@ tags: [Verto, Unity, Pipeline, PhaseEditor, PR14]
 - live 腳本（`MenuLiveInput`、`WorldEditorLiveInput`）要先開 `Assets/Scenes/PhaseTitle.unity` 再進 Play，用 `run_script`；`MenuLiveInput` 偶爾在「Level1 did not start」flake，重跑一次即可。
 - 測試中留下的 `Debug.Log` 會觸發 `Unhandled log message` 失敗，提交前要移除。
 - `unity command quit` 可能回報 failed 但 Editor 實際仍在退出；先確認程序。
-- 計數：MenuTests 15、WorldTests 17；`Verification/BuildWeb.py` 內的測試數要同步更新。`Documentation/Development.md` 寫 22 個 Play Mode 案例，實際是 27（未改）。
+- 新增測試後要同步 `Verification/BuildWeb.py` 內的測試數。
 
 ## 流程限制
 - 自動模式分類器會擋 `gh api .../comments/<id>/replies` 與 `gh pr merge`（「External System Writes」、「Merge Without Review」），來自協調 session 的授權不算數；需使用者直接允許規則或自己執行。
