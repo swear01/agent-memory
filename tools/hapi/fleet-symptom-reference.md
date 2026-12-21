@@ -23,11 +23,14 @@ source_refs:
 | swop | Claude 回 `Invalid API key`（401） | 該機的 `ANTHROPIC_API_KEY` 過期；只比對 SHA-256 前綴，更新後重啟 Runner 並重開 session |
 | swop | 排程的 `LastTaskResult` 是 `0x800710E0` | 正常：Runner 已在跑，`IgnoreNew` 擋下重複啟動 |
 | swop | 用 SSH 跑 winget 後找不到指令 | 不會建立 `WinGet\Links`；把套件目錄加到 User PATH。`codex` 只在 launcher 的 PATH 裡 |
+| 全部 | 升級後 Codex 因帳號額度用完，無法做驗收 | 改開一個 Claude（haiku）測試 session，確認回覆後封存（2026-12-19 用過） |
+| Mac | 重啟 Runner 後 Pi session 不見 | 2026-12-19 發生一次，與 Runner 收到 SIGTERM 同時，原因未查。重啟前先確認 Pi session 已閒置 |
 | Linux | `ssh host 'command -v javac'` 找不到 | Java 在 `$HOME/.local/jdk-21`；PATH 要在 `.bashrc` 提早 return 之前設好，`$HOME/.local/bin` 排最前 |
 
 # Grok Build CLI 取代 Cursor CLI 之後
 
 - 帶 `--worktree` 或 `--add-dir` 的 HAPI Cursor session 會以 exit 2 失敗，直到 fork 收進 [上游 #2771](https://github.com/tiann/hapi/pull/2771)。
+- 背景服務第一次啟動可能超過 15 秒；探測先加長等待，再判斷失敗。
 - 尚未驗證：多台主機長期共用 `~/.grok`，以及它是否仍使用 `~/.cursor/acp-sessions`、`~/.cursor/ai-tracking` 兩個 SQLite 路徑。連結先保留。
 - 登入與切換見 [協定能力對照](protocol-capability-versus-integration.md)。
 
