@@ -19,5 +19,3 @@ tags:
 - 使用 transfer_MAC 的 canonical `render-codex-models`。共用 NFS home 只寫一次，各 host 各自讀回；既有 session 保留自己的模型。Windows 曾只修 live 檔卻在 restore 後缺 updater，因此 renderer 要同時驗 updater、catalog 結構、可見 slugs 和絕對路徑。缺依賴或無效 catalog 應停下。
 - 保留 Astra、Sol、Terra、Luna 四階最新一代，hidden `codex-auto-review` 例外；使用者已要求移除 Daybreak，updater／restore 不加回。以 generator policy 和 live 有效集合驗證，別用 JSON 筆數。2026-12-21 的快照是 6.3 Astra、6.2 Sol、6.1 Terra、6 Luna；同一份 catalog 讓 Astra／Sol 用極簡 prompt（264 字元），Terra／Luna 保留原廠。下次查當時 catalog。
 - Canonical generator 改動見 [shared-skills #67](https://github.com/swear01/shared-skills/pull/67) 和 [transfer_MAC #94](https://github.com/swear01/transfer_MAC/pull/94)。
-
-[整理前完整證據](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/tools/hapi/codex-model-catalog-allowlist.md)

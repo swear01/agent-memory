@@ -4,7 +4,7 @@ scope: tool-specific
 tool: Epubor Honto Converter
 status: active
 created: 2026-09-21
-updated: 2026-09-21
+updated: 2026-12-21
 tags: [honto, epubor, drm, windows, ebook, japanese]
 ---
 

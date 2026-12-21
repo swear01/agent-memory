@@ -2,7 +2,7 @@
 title: "完整性檢查應拒絕缺件與交換證據欄位"
 scope: "tools/build-verification"
 status: active
-updated: 2026-09-15
+updated: 2026-12-21
 ---
 
 # 兩份缺失證據相等不代表完整性
@@ -16,5 +16,3 @@ updated: 2026-09-15
 ## 每筆 marker 的完整關係
 
 Closure 曾各自比較 label 和 result-hash 集合，交換兩筆合法 marker 的 repetition 後仍判 valid。應依獨立 inventory 逐筆核對 `(label, repetition, role, result, definition)`，驗缺件、多件、一對一和型別。除同時缺失測試外，需有保留所有合法值但只交換配對的負例。當輪只有審查重現，沒有驗證後續修復。
-
-[換位案例](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/build-verification/paired-marker-identity.md)

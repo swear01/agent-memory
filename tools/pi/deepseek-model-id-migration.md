@@ -43,4 +43,4 @@ tags: [pi, deepseek, gateway, fleet, swop]
 
 swop 離線時錯過的 model ID 改名不會自己補上，上線後要補改 `settings.json` 的 `enabledModels` 與 `extensions/strict-model-allowlist.ts` 兩處。
 
-部署明細、當時的 Windows 步驟、備份與驗證可由 `git show 54da0f0adfdb3dacb3bca59a729b12975d44ec9b:tools/pi/deepseek-model-id-migration.md` 追溯。設定來源修正見 transfer_MAC PR #46、#47。
+設定來源修正見 transfer_MAC PR #46、#47。

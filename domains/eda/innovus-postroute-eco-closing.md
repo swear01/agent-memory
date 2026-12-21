@@ -31,7 +31,6 @@ CVSD 2026 期末 SCE（tsmc13，28 顆 SRAM macro，1.80 ns，margin-0 floorplan
 - Single-cell upsizing ECOs next to SRAM macros fail `refinePlace -eco` legalization (IMPSP-2021), and deleting plus ECO-rerouting marker nets clears the DRC but costs about 60 ps. Leave whitespace near macros if post-route ECOs are planned.
 - `reset_path_exception` on a restored DB needs interactive constraint mode, or it fails with TCLCMD-1048: `set_interactive_constraint_modes [all_constraint_modes -active]; reset_path_exception; set_interactive_constraint_modes {}`.
 
-
 ## Selected-net routing after manual SRAM stitches
 
 Innovus 25.10-p002_1 的 SCE-61 在已有手工跨層接點的 routed DB 上，指定 5 條 nets，使用 `setNanoRouteMode -route_selected_net_only true` 及 `ecoRoute -target -modifyOnlyLayers 1:4`。Router 日誌實為 13 條 selected。Fresh GDS 確認 3 條窗外 SRAM 網的 M2/M4 landing stubs 消失，7 個 layer-specific 端點脫離原根。DEF 邏輯負載、top comparator、antenna 和正式 DRC 都未報異常。

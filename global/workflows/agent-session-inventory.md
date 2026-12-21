@@ -2,7 +2,7 @@
 title: Session 清冊漏算與錯把在線當成工作中
 scope: global/workflows
 status: active
-updated: 2026-11-28
+updated: 2026-12-21
 created: 2026-08-20
 ---
 
@@ -12,5 +12,3 @@ created: 2026-08-20
 - **想在機群之間同步本機 agent store。** Codex、OpenCode、Cursor 可寫的 runtime state 應留 host-local，共用位置只作 seed。調查用 SQLite FTS5 是可重建本機索引。來源不明的 DB 先隔離，只讀核對 provenance。原始訊息、private browser context、憑證與 agent database 請留在受控位置。
 
 來源整理與同步見 [共享記憶流程](shared-memory.md)。
-
-[原始診斷與查證紀錄](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/global/workflows/agent-session-inventory.md)

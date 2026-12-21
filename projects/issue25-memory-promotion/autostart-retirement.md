@@ -2,7 +2,7 @@
 title: "Issue25 完成關卡後必須退役自動啟動鏈"
 scope: projects/issue25-memory-promotion
 status: active
-updated: 2026-09-09
+updated: 2026-12-21
 ---
 
 # Issue25 systemd 舊入口退役與熱保護
@@ -13,7 +13,3 @@ updated: 2026-09-09
 - 重開機後先讀前後 boot ID、pending jobs、enabled units、熱保護及現存 PID，再驗證保存輸出。取消相依 job 可能一併移除其它 ID，重新列出實際狀態再操作。stale 進度檔不能證明服務活著。啟動鏈錯序及 worker 選取錯誤各有不同證據，重開機根因未確認。
 
 [systemd 官方 unit semantics](https://github.com/systemd/systemd/blob/main/man/systemd.unit.xml)
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/issue25-memory-promotion/autostart-retirement.md)
-
-[合併原文](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/issue25-memory-promotion/thermal-guard-worker-selection.md)

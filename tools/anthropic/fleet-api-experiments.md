@@ -16,5 +16,3 @@ tags: [anthropic, fleet, credentials]
 ## 驗證界線
 
 `GET /v1/models?limit=1` 非空 200 只說明可連、認證及 workspace 通過該端點，生成要用另一次經授權的實際呼叫驗證。NFS 共用 home 可更新一次，各 host 的實際 caller 獨立讀回。舊記錄在各日期涵蓋不同機器，不能由 HAPI 在線或設定存在推定遺漏的機器曾完成驗證。
-
-[原始診斷與部署快照](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/anthropic/fleet-api-experiments.md)

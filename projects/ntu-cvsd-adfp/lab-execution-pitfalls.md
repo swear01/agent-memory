@@ -2,7 +2,7 @@
 title: CVSD Lab 的 SDF、PrimeTime、Innovus 與共用 ADFP 陷阱
 scope: projects/ntu-cvsd-adfp
 status: verified
-updated: 2026-12-16
+updated: 2026-12-21
 ---
 
 - **找不到獨立的 ADFP Lab，或擔心用了錯的 VM。** 先查 COOL 作業列表與[本次公告](https://cool.ntu.edu.tw/courses/62338/discussion_topics/556675)，只看編號 Lab 或教材會漏掉。115-1 全班須在 ADFP workstation 使用指定製程合成，交面積、時序和閘級模擬截圖。先按[帳號公告](https://cool.ntu.edu.tw/courses/62338/discussion_topics/528541)核對校信配發的個人帳號、課程入口、遠端提示字元與 home，再核對實際載入的合成庫和模擬庫。
@@ -18,7 +18,3 @@ updated: 2026-12-16
 - **多工作共用 ADFP，終端突然收到亂碼或停住。** 鍵盤送到同一 Guacamole 的前景視窗。先用既有 owner 的共享鎖、確認 target terminal 並通知其他同時作業者。取消持鎖指令可能留下無 PID 的鎖，先找 owner 核對或回收，勿把別人的終端當可關閉。新 terminal 為 tcsh，需 `cb` 再進 bash；下載失敗時先分段讀回必要輸出。COOL 已提交要讀回 receipt 和下載同一份檔案，是否需要繳交以本次抽查與規格為準。
 - **Innovus 照講義開 Timing Driven 繞線就停在 NREX-87。** 課程 mmmc 的 RC corner 在 ADFP 20.15 和 gups 25.1 上都會讓 NanoRoute 的 in-route extraction 報 "Inconsistent techfiles"，只開 timing-driven（SI 關掉）也一樣。照講義的退路關掉 Timing/SI Driven，post-route 用 `setExtractRCMode -engine postRoute -effortLevel low`，optDesign 仍能把 setup/hold 修到正值。25.1 的 `ccopt_design` 會拒絕 PODv2 DB，要改用 `clock_opt_design`。Lab7 腳本與兩台機器的結果在 CVSD2026 repo 的 `lab7/`。
 - **解釋 Lab7 結果前沒先數實物。** Clock Tree Debugger 那串主幹 buffer，是因為產生的 `ccopt.spec` 帶有 `target_insertion_delay 2.000`（等於 pre-CTS 的 `set_clock_latency 2`）。但 CTS 用的 SDC 已刪掉 latency，所以 2.000 的來源未查證；要先讀 spec 和 `out/cts_trees.rpt`（gups：21 buffer、depth 7、16 leaf net），不要直接推論。gups 的繞線一開始 antenna 就是 0，`CHIP_pr.v` 裡 `ANTENNA` 0 顆、`TIEHI` 3 顆（都在 SRAM BIST）。說「有插二極體」之前，要先 `grep -cE '^\s*ANTENNA\s'` 數過。SRAM pin 缺 `ANTENNAGATEAREA`（IMPLF-200），所以 antenna 0 不包含這些 pin。
-
-[Lab3 原始驗證與繳交](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/projects/ntu-cvsd-adfp/lab3-closeout.md) · [Lab4](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/projects/ntu-cvsd-adfp/lab4-closeout.md) · [Lab5](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/projects/ntu-cvsd-adfp/lab5-closeout.md)
-
-[Lab1／Lab2 來源與繳交驗證](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/ntu-cvsd-adfp/lab-archive.md)

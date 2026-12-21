@@ -2,7 +2,7 @@
 title: "測試隔離也必須回收 detached child"
 scope: tools/hapi
 status: active
-updated: 2026-09-16
+updated: 2026-12-21
 ---
 
 # 測試隔離也必須回收 detached child
@@ -13,4 +13,4 @@ updated: 2026-09-16
 
 ## Runner 由自己的 shutdown 路徑回收
 
-Session／terminal child registry 不宜殺 runner 本身；曾有 stage-2 tree-kill 先殺 runner，導致 `stopRunner` 的 graceful cleanup 被跳過，下一測讀到 stale PID。分開追蹤兩種程序的所有權，重用狀態時核對 PID 身分及實際可用性。若採 `pkill` 或字串比對，先排除清理 shell 自己，避免命令提前退出又留下程序。應逐項按本次擁有的身分回收、驗退出；兩個歷史證據未含最終修復。見 `git show 9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e:tools/hapi/test-cleanup-process-ownership.md`、`git show 9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e:tools/hapi/cleanup-self-matching-pattern.md`。
+Session／terminal child registry 不宜殺 runner 本身；曾有 stage-2 tree-kill 先殺 runner，導致 `stopRunner` 的 graceful cleanup 被跳過，下一測讀到 stale PID。分開追蹤兩種程序的所有權，重用狀態時核對 PID 身分及實際可用性。若採 `pkill` 或字串比對，先排除清理 shell 自己，避免命令提前退出又留下程序。應逐項按本次擁有的身分回收、驗退出；兩個歷史證據未含最終修復。

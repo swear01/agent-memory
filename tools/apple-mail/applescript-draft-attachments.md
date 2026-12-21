@@ -35,5 +35,3 @@ end run
 - 草稿的 `count of attachments of outgoing message` 曾回 0，讀 `mail attachments` 時也可能報 `-1728`。用草稿視窗核對附件圖示、檔名及郵件大小。寄出後對實際寄件帳號的 Sent mailbox 查該封信，`message` 物件上的 `count of mail attachments` 可作讀回。
 - 寄送前核對同一份草稿的 From、To、Subject 和附件。若透過 AppleScript 選取草稿，只有主旨相同不足以確認目標；需核對欄位和唯一性後才處理。
 - `close m saving no` 不會移除已儲存的草稿。需要移除時只處理已核對的目標草稿，並重新整理後讀回，因為同步可能略有延遲。
-
-[原始實測與歷史做法](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/apple-mail/applescript-draft-attachments.md)

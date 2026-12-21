@@ -2,7 +2,7 @@
 title: choke HUD 立繪直接切換與重疊淡化
 scope: projects/choke
 status: verified
-updated: "2026-10-04T15:12:30+08:00"
+updated: 2026-12-21
 ---
 
 - 使用者確認：`cough`、`hurt`、得分的 `love` 立繪切入及離開都直接換圖；`default`、`inhale`、`exhale` 才使用 0.2 秒重疊淡化，舊圖淡出時新圖同時淡入。
@@ -13,5 +13,3 @@ updated: "2026-10-04T15:12:30+08:00"
 - 測試教訓：咳嗽仍在作用時會優先於吸氣立繪；驗證受傷後恢復吸氣前需讓咳嗽結束。此測試框架使用既有 `PhysicsSeconds` 推進固定物理時間，另以 realtime deadline 等待逐幀 UI 完成，不以時間到點代替畫面斷言。
 
 - Editor 驗收雙圖透明度、快速反向、暫停倒數以及死亡／勝利；WebGL 成品另驗。
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/choke/hud-portrait-transitions.md)

@@ -2,7 +2,7 @@
 title: choke 低氧窒息視覺警示與 35% 門檻
 scope: projects/choke
 status: verified
-updated: "2026-10-04T16:02:45+08:00"
+updated: 2026-12-21
 ---
 
 - 使用者確認：氧氣低於 **35%** 就啟動視覺特效；35% 本身不啟動，34% 已有紅框與泛白。這取代先前視覺警示的 30% 門檻，適用 `Assets/Scenes/PlatformAirflowLab.unity` 的 `PlatformLabHUD`。
@@ -14,5 +14,3 @@ updated: "2026-10-04T16:02:45+08:00"
 - 渲染檢查另以暫時測試將 Panel Renderer 的 `panelSettings.targetTexture` 指向 1920×1080 RenderTexture，`ReadPixels`／`EncodeToPNG` 取得健康、低氧及嚴重缺氧的 HUD 畫面，完成後還原 target 並釋放資源。Batch Mode 的 `ScreenCapture.CaptureScreenshot` 在這次未產出檔案，不能只因呼叫成功就宣稱截圖成功；確認實際檔案與畫面。這是 HUD 渲染檢查，不能當作包含場景 Camera 的完整遊戲截圖。
 
 - Editor 驗收涵蓋 35%／34% 門檻、暫停、補氧／重生、窒息死亡與非窒息死亡／通關；實際 WebGL 發布另驗。
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/choke/hud-suffocation-warning.md)

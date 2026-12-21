@@ -4,7 +4,7 @@ scope: projects/swear-review
 project: swear-review
 status: active
 created: 2026-10-20
-updated: 2026-12-11
+updated: 2026-12-21
 tags: [swear-review, ocr, open-code-review, fixtures, upgrade, gateway]
 ---
 
@@ -13,8 +13,6 @@ tags: [swear-review, ocr, open-code-review, fixtures, upgrade, gateway]
 - **Cancelled 沒有 JSON、partial 變成全 failed。** 只向 native child 送一次 SIGTERM，group SIGTERM 可能由 shim 再送一次而丟 stdout。Partial 用三個可拆 group 的獨立目錄；1.13.13 的 50K budget 在 dispatch 前全失敗，120K 可作 fixture 起點。Failed 用本機 500 stub、skipped 用純 README 改動。1.13.12 起 complete／skipped／budget-only partial exit 0，failed／quota／cancelled exit 1；先解析 stdout，不能從 RC 單獨判定所有 groups。
 - **服務看似 idle 或 health 綠就報完成。** 在 Oracle 用唯讀 DB 確認 `review_jobs`／`review_runs` 無 queued/running，檢查 OCR 程序，累計 metrics 不能代替。保留 OCR 全域目錄、app dist、config 和適當 DB 備份，再升級 build/runtime，核 startup 及 health/ready。用 open PR 的真實 full review 核版本、terminal coverage 和結果；已合併 PR 上指令不建立 job。Rollback 同時復原 binary、app revision/dist 與 config，重啟後再驗。
 - **忙碌時段等不到佇列空檔就想直接裝。** 先用 `npm install --prefix <scratch>` 裝新版做回歸重播，不碰 `/usr/local/bin/ocr`；之後用一支遠端腳本迴圈等「DB 無非終態 job 且無 `opencodereview review` 程序」，再 `sudo npm install -g @alibaba-group/open-code-review@<ver>`、改 `ocr.version`、再等一次空檔才重啟（2026-12-11 1.14.11 實測，約 10 分鐘內等到）。備份在 `/opt/swear-review/data/backup-pre-ocr1411-20261210T182754Z`（舊套件 tgz、config、DB、app dist、重播 JSON）。
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e/projects/swear-review/ocr-upgrade-fixture-capture.md)
 
 - **大 PR review item timeout／compression exhausted。** 先查逐 item manifest、部署版本、工具與 `code_search` 回應尺寸，再確認 gateway 獨立 inference 和精確 PR head。1.13.13 曾成功處理 #288 的兩個大項目，單一樣本不足以保證其它 PR。舊 v1.12.9 的自訂 tools file 已退役。check 綠只證明 review 執行範圍，另讀實際 findings。
 - **小 diff 也報 `file review exhausted its task deadline (--timeout)`。** 不要先歸因於檔案大。OCR 1.13.13 的每 group 期限是 `--timeout × MAX_REVIEW_ROUNDS`（`internal/agent/agent.go`；`--effort` low/medium/high = 1/2/3 輪，預設 medium），所以 `timeout_minutes: 15` 實際是 30 分鐘，內含 plan 與兩輪 main loop；改 `--effort low` 會把期限一併砍成 15 分鐘，要同時把 `--timeout` 調到 30。2026-12-07 hapi fork PR #76／#77：逾時的是 400–500 行的 Swift 檔（同 PR 1,719 行的檔案完成），單一 item 的 job 剛好跑 30 分鐘；同時段 gateway 全為 200。當日 live session 量到 `deepseek-flash` 約 80 tok/s，`plan_task` 每 group 約 200 秒且 4 個裡 3 個頂到 `MAX_COMPLETION_TOKENS` 16384，main loop 每輪 10–50 秒。失敗 job 的 session 隨 workspace 刪除，這段是由 live job、原始碼與 gateway log 推得，沒有該次 item 的逐輪紀錄。
@@ -31,5 +29,3 @@ tags: [swear-review, ocr, open-code-review, fixtures, upgrade, gateway]
   - **調到 8 之後撞上 systemd `TasksMax=64`（unit 第 21 行，repo 的 `deploy/swear-review.service` 也是 64）。** cgroup 的 pids 會把執行緒一起算進去，所以 node、OCR（Go）和 git 的執行緒加總很快就超過 64。`pids.events` 記到 max 84 次，job 2385–2388 失敗，錯誤是 `OCR output is not valid JSON: Unexpected end`；job 2395 失敗，錯誤是 `git: unable to create thread: Resource temporarily unavailable`。用 `sudo systemctl set-property swear-review.service TasksMax=512` 即時改成 512，不需要重啟，會寫入 `/etc/systemd/system.control/.../50-TasksMax.conf`。之後 7 個 job 同時跑，pids 是 77/512。
 - 2026-12-10 app 部署到 `adb63e2`（PR #25）；2026-12-11 部署到 `bbcc652`（PR #26：修重啟殘留資料夾，repo unit 與 `/etc/systemd/system/swear-review.service` 都改成 `TasksMax=512`）。Oracle 的部署方式：`/opt/swear-review/app` 是 git checkout，在 `~/sr-build-<sha>` 開 worktree build 與測試，再 rsync `dist/`。最新備份 `dist.bak-pre-bbcc652-20261211T041253Z`、`data/backup-pre-bbcc652-20261211T041253Z.db`。
   量測方法：job 執行中讀 `workspaces/job-N/ocr-home/.opencodereview/sessions/*/*.jsonl`，依 `filePath`／`taskType` 加總 `llm_response.duration_ms` 與 `usage`；gateway 延遲看 `~/.local/log/deepseek-gateway.log` 的 gin 行（35001 現為 `cli-proxy-api`，`/status` 回 404）。
-
-[合併來源](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/swear-review/ocr-large-pr-recovery.md)

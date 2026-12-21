@@ -2,7 +2,7 @@
 title: HAPI Session 命名：原生名稱、觸發與 Hub 同步
 scope: tools/hapi
 status: active
-updated: 2026-11-28
+updated: 2026-12-21
 ---
 
 名稱問題先分清終端標題、原生 session name、第一則訊息的 fallback、Hub metadata 與手動名稱。沿 picker／sidebar 的來源、adapter、producer 和觸發檢查。工具已註冊或 adapter 有 receiver，只證明該步有程式碼；要讀 native state、raw event 和 Hub 可見值核對同一個 session。手動名稱仍優先。
@@ -16,5 +16,3 @@ updated: 2026-11-28
 ## Pi 名稱沒有同步
 
 Pi 的 session name、terminal title 與模型摘要各自驗證。曾有命名套件命令已註冊但 name=None，沒有證明真實觸發或同步。核對 extension 載入、實際命名觸發、session name 是否產生，再核對 Adapter 是否消費該 RPC 事件。擁有 fallback 顯示名無法證明原生摘要已完成；當時原因和修復未經 runtime 證實。
-
-[Codex 原始案例](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/hapi/codex-title-instruction-removal.md) · [Pi 名稱來源](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/hapi/pi-title-identity-layers.md) · [Pi 觸發案例](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/hapi/native-name-generation-boundary.md)

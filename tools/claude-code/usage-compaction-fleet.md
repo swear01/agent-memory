@@ -15,5 +15,3 @@ updated: 2026-12-21
 - 內建 idle compaction 只在 interactive terminal 生效；Desktop Code 使用 SDK 路徑。自有 `idle-compact@local` 的來源在 transfer_MAC `stow/agents/.agents/claude-plugins`，Mac 從 repo 載入，Linux 從 `~/.claude/local-plugins` 複本載入。程式在 `mods/idle-compact/hooks/register.ts`，閒置 50 分鐘且 ≥100K compact、超過 56 分鐘略過。Desktop 拒絕直接 compact 時 fallback 到 `/compact`。測過 mock-clock，未觀察真實 idle 觸發。Windows 部署只改 settings，沒有 plugin。
 - Archive 後已無存活程序可 compact。接近五小時使用上限由 handoff 收工；Desktop 用 `get_usage`，CLI statusline 讀 `rate_limits`。當時 hook 讀不到使用量。
 - 獨立 Desktop `start_session` 的 fork 可能忽略指定模型、沿用 parent。按使用者偏好選 Sonnet 與 fresh context；獨立 session 和 subagent 設定分見 [model fallback](subagent-model-force.md)。
-
-當時 fleet readbacks、備份與用量觀察見 `git show 9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e:tools/claude-code/usage-compaction-fleet.md`。

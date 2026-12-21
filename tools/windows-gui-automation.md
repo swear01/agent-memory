@@ -3,7 +3,7 @@ title: Windows GUI 自動化（截圖 + AutoHotkey）通用技巧
 scope: global
 status: active
 created: 2026-09-21
-updated: 2026-09-21
+updated: 2026-12-21
 tags: [windows, gui-automation, autohotkey, powershell, screenshots, brave]
 ---
 

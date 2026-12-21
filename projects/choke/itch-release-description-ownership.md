@@ -2,7 +2,7 @@
 title: choke itch.io 發布與手動 description 保護
 scope: projects/choke
 status: verified
-updated: "2026-10-04T15:58:33+08:00"
+updated: 2026-12-21
 ---
 
 ## 使用者維護的頁面內容
@@ -20,5 +20,3 @@ updated: "2026-10-04T15:58:33+08:00"
 - SharedArrayBuffer 支援當時維持關閉：這個建置 threadsSupport=false；只勾 itch.io 選項不會使遊戲獲得多執行緒效能。
 
 - 公開頁驗收開場、R、Space、死亡過場、重生狀態與瀏覽器錯誤。
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/choke/itch-release-description-ownership.md)

@@ -5,7 +5,7 @@ tool: PowerPoint, Synopsys presentation template, artifact-tool
 status: active
 confidence: high
 created: 2026-08-22
-updated: 2026-08-22
+updated: 2026-12-21
 tags:
   - powerpoint
   - pptx
@@ -38,4 +38,3 @@ tags:
 - Re-export the PPTX after every material edit, render all slides to images, run the slide overflow test, run the template-fidelity check, and visually inspect the slides with changed images or text.
 - The bundled presentation helpers require the runtime environment variables for Node, Node modules, Python, and override binaries. A missing `RUNTIME_NODE_MODULES` or `RUNTIME_NODE` causes helper scripts to fail before the deck is checked.
 - A passing automated test is not enough for image correctness: visual inspection caught the difference between an environment photo and a food/post-meal photo in this workflow.
-

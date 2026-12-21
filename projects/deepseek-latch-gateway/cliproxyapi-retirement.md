@@ -2,7 +2,7 @@
 title: CLIProxyAPI fleet 維運：Swear Review、session 與實際部署證據
 scope: projects/deepseek-latch-gateway
 status: active
-updated: 2026-11-12
+updated: 2026-12-21
 ---
 
 - **換 Gateway 連 Swear Review 都停掉。** 使用者只退役自製 DeepSeek Latch Gateway；Review、專用 tunnel、GitHub App 與最新 head gate 保持。正式走 transfer_MAC 的 CLIProxyAPI renderer；舊 Bun router 的 config／/status 不套用。先用真正 open PR full review 驗 caller 跑通新 gateway，再關已授權退役的舊元件。Health、gate-off success 或已合併 PR 留言都不能證實 inference 或 review 無 findings。
@@ -11,5 +11,4 @@ updated: 2026-11-12
 - **Mac 換 binary 後 checksum 相同卻 SIGKILL。** 從已核對 archive 建新 inode再原子替換，保留舊檔。每台只 drain/restart 正確的 gateway；不是把 HAPI 和子 session 都重啟。改 secrets 檔不會移除現行 runner env；若工作確實要改 Runner 再依該機 supervisor 保留子 session 手法處理。
 - **模型清單有 Flash、實際回空或換上游。** 用帶 session 的真實 completion 確認非空內容、served model、gateway active endpoint/attempt 和 usage。失敗保留同欄位，診斷 1010、欠款、配額、憑證撤銷與 client 取消，勿以重啟假裝清額度。[NVIDIA／Radeon 與 renderer 陷阱](radeon-fleet-fallback.md)
 
-[原始紀錄](https://github.com/swear01/agent-memory/blob/9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e/projects/deepseek-latch-gateway/cliproxyapi-retirement.md) · [舊 Latch Gateway 路由、failback 和舊 config](https://github.com/swear01/agent-memory/blob/9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e/projects/deepseek-latch-gateway/fleet-routing-and-failback.md)
 - **第三個 Command Code 槽已移除（2026-12-12 停用，2026-12-14 使用者決定刪除）。** 該帳號額度用盡，每次被選到就 400 `insufficient credits` + 60 秒 cooldown，cooldown 到期又回到 round-robin；fallback 可能落到沉默的上游，client 只能自己 timeout。`COMMAND_CODE_API_KEY_3` 已從三份 `.secrets` 刪除，備份也刪了，所以不能還原，要用就得重新申請 key。renderer 會依 key 是否存在決定要不要產生 `command-code-N` provider，因此 render 時不會再出現第三槽。若某台的 live `cliproxy.yaml` 還有 `command-code-3` block，可直接刪掉，config watcher 會在同一秒 reload，不需要重啟。

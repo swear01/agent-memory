@@ -2,7 +2,7 @@
 title: Google Drive 2026 年 10 月整理總結與保留邊界
 scope: domain
 status: verified-with-limits
-updated: 2026-10-12
+updated: 2026-12-21
 tags: [google-drive, cleanup, anime, mega, goodnotes, lda, sparse, motion-photo]
 ---
 
@@ -20,7 +20,3 @@ tags: [google-drive, cleanup, anime, mega, goodnotes, lda, sparse, motion-photo]
 - 去重查大小、完整 hash、程式引用、資料集分區。ZIP 與解壓樹比對完整路徑／目錄／CRC／逐檔內容；資料封存要驗還原與雲端讀回才清當批授權的來源。文字封存保留編碼和引用；PDB 被移除便失去原 binary 的符號資訊，C source 存在不證明可重編。
 - OOXML 保留 XML default namespace，ElementTree 寫成 `ns0:Types`／`ns0:Relationships` 曾使 LibreOffice 載入失敗。保留非影像部分 bytes，驗字型、全頁渲染與回下載。原生 PowerPoint 動畫、PDF 內嵌播放器與一般 1080p HEVC 檔案各需驗。
 - JPEG Motion Photo 要解析實體 MP4、HDR gainmap 和 MPF。若保留尾部元件，重算 MPF offset，依 ExifTool、byte comparison 和 decode 驗證；HDR gainmap 可見不等於 bytes 相等或手機實測成功。是否可以移除動態部分看該批授權。
-
-[校內講義、原位封存與素材復原收據](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/domains/storage/google-drive-school-cleanup.md)
-
-[整理前的完整證據與逐批紀錄](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/domains/storage/google-drive-cleanup-202610.md)

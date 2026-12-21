@@ -2,7 +2,7 @@
 title: 家目錄、Documents 與雲端資料夾的工作檔邊界
 scope: global/workflows
 status: active
-updated: 2026-12-16
+updated: 2026-12-21
 tags: [home-directory, documents, cloud-drive, cwd, scratch, cleanup, eda]
 ---
 
@@ -12,5 +12,3 @@ tags: [home-directory, documents, cloud-drive, cwd, scratch, cleanup, eda]
 - 2026-12 mazu 的 `~` 又累積約 70 個頂層雜物，來源有三種：dc_shell、innovus、pt_shell 以 `~` 為 cwd 時自動寫的 `command.log`、`filenames.log`、`default.svf`、`innovus.*`、`*.logv`、`Report/`；每次實驗開一個頂層資料夾（`cvsd_pat7_*`、`cvsd_r25xx_*`、`aig-round*`）；以及參數展開錯誤留下的空資料夾（`1.78`、`zeus_20p25`、`SCE_lwt.v`）。EDA 工具先 cd 到任務目錄再跑；實驗放專案目錄或 `/var/tmp/<task>/`。全域規則見 transfer_MAC `stow/agents/.agents/AGENTS.md`。清理後的位置：CVSD 實驗在 `~/cvsd_final/scratch-2026-11/`，不活躍的 AIG/CULS 實驗在 `~/Documents/archive/aig-archive/`。
 - 本機出現名為 `host:` 的資料夾（例如 `cthulhu:`），表示本來要送到遠端的副本落在本機，可能是唯一一份。這次裡面是 CVSD final 的 submission tarball，遠端已經沒有了，所以要先比對 hash 再歸位，不能直接丟掉。
 - mazu 的 `~` 在 NFS 上，`gio trash` 只是搬到 `~/.local/share/Trash`，不會釋放空間；對整個 `~` 跑 `du`/`find` 會跑好幾分鐘，請一次只看一個資料夾。
-
-[原始清理與課程檔案案例](https://github.com/swear01/agent-memory/blob/9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e/global/workflows/keep-home-directory-clean.md)

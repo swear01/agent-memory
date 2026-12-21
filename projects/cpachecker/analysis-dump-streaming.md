@@ -2,7 +2,7 @@
 title: VGuide JSONL streaming 與 Writer ownership
 scope: projects/cpachecker
 status: active
-updated: 2026-09-10
+updated: 2026-12-21
 ---
 
 大型 refinement dump 若先呼叫 `ObjectMapper.writeValueAsString(row)` 再寫檔，會在
@@ -23,7 +23,6 @@ writer.write('\n');
 保證任意大資料不會 OOM。Merge `d195e94cc51f5f14f620d3a1c0c6cb906a12eb2f`；
 source `src/org/sosy_lab/cpachecker/cpa/predicate/vguide/VGuideAnalysisDumper.java`，
 focused `VGuideAnalysisDumperTest` 5 tests 通過；實際 ECA replay 效果另行驗證。
-
 
 PR #249 補上 row-local block formula 字串快取，merge
 `00b891c3aabc82cb5f84a5fbb00c8690088f50dc`。#241 保留的 ECA refinement

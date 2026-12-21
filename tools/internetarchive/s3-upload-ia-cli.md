@@ -3,7 +3,7 @@ title: Internet Archive S3 上傳（ia CLI，網頁 uploader 卡住時的對策�
 scope: tools
 status: active
 created: 2026-09-21
-updated: 2026-09-21
+updated: 2026-12-21
 tags: [internet-archive, archive-org, ia-cli, s3, upload, mac]
 ---
 

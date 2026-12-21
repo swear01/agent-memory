@@ -5,7 +5,7 @@ tool: Brave Browser
 machine: swairM5
 status: active
 created: 2026-08-29
-updated: 2026-09-21
+updated: 2026-12-21
 tags:
   - brave
   - cdp
@@ -28,5 +28,3 @@ tags:
 從 HAPI runner 直接啟動的 Brave 曾被 TCC 歸責給 `xyz.hapi.cli`；該 build 缺 `com.apple.security.device.audio-input`。 `getUserMedia({audio:true})` 不返回，畫面卡 connecting、沒有 MediaRecorder 或 transcription POST，與同時切換 VPN 無因果證據。
 
 停止該測試 CDP 程序，從 Dock／Finder／LaunchServices 正常啟動 Brave。已驗證的恢復條件是命令列不再帶 debug 旗標、原 9222 不監聽、系統記錄 `launchedByLS=1` 且 TCC responsible 為 `com.brave.Browser`；再以使用者授權的實際功能測試查復原。
-
-[完整原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/brave/cdp-remote-control.md)

@@ -10,7 +10,7 @@ evidence: >-
   temporary copy built successfully, while Unity MCP resources were visible
   but instances reported zero despite a visible Unity window.
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-12-21
 tags:
   - unity
   - unity-mcp
@@ -28,5 +28,3 @@ MCP resource listing is not proof of an Editor connection. In the same session, 
 Do not claim Play Mode, runtime Console, or visual MCP validation until an instance is registered.
 
 For level acceptance, translate the designer’s intent into a real Play Mode path. Test standing and movement on the actual floor, interaction, and completion. This catches a one-stroke puzzle that looks valid in static checks but has no standable floor.
-
-[合併來源](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/WirePulling/level-intent-playability.md)

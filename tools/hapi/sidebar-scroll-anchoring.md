@@ -2,7 +2,7 @@
 title: HAPI Session sidebar：名稱優先與捲動錨點
 scope: tools/hapi
 status: verified
-updated: 2026-09-05
+updated: 2026-12-21
 ---
 
 SessionList 依置頂、連線狀態及 updatedAt 重排。路由的 resetScroll=false 只處理導航，不能保存背景更新前的閱讀位置。
@@ -18,5 +18,3 @@ React 的 getSnapshotBeforeUpdate 可在 DOM mutation 前讀取可見列及專�
 ## 窄視窗的名稱
 
 使用者要求側邊欄變窄時仍能辨識 session 名稱。響應式欄位要優先保留識別資訊，不能用均分收縮讓名稱幾乎看不到。以實際窄視窗驗名稱和截斷；沒有約定最小長度，也沒有本項修補或目視驗收。這與上述已經過 Chromium 驗證的捲動錨點不同。
-
-[名稱需求原文](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/hapi/sidebar-name-priority.md)

@@ -2,7 +2,7 @@
 title: Google Photos Q70 原件清理、完整 B2 備份與 Oracle 暫存收尾
 scope: domains/media
 status: verified-closeout
-updated: 2026-10-15
+updated: 2026-12-21
 tags: [Google Photos, Q70, HEIC, HEVC, Takeout, Backblaze, B2, quota, recoverable-trash]
 ---
 
@@ -18,5 +18,3 @@ tags: [Google Photos, Q70, HEIC, HEVC, Takeout, Backblaze, B2, quota, recoverabl
 - 2026-10-12 Drive snapshot 已驗實際還原，排除根 Share、垃圾桶和已刪祖先，保留 Git；owned extras、共用檔、My Maps 和 Forms 另有分項清單。Photos 只使用 2026-10-13 11:15 台北時間排除 Trash 的匯出，四卷 B2 完整讀回、ZIP CRC 與逐檔還原均通過。不是任意時點的即時快照或全庫 HEIC 完成證據。
 - 根目錄 `full-backup-closeout-receipt-20261015.json`、`final-backup/` 的 objects／SHA256SUMS／RESTORE.txt／RESTORE-MAPS.json 為恢復入口，優先於舊 frozen manifests 的 pending 欄位。還原 My Maps 時看根修正的 `restore_path`，早期清單有重複 `.kmz` 副檔名。
 - 對已授權 409 項驗精確 Trash／替代品，沒有清空 Google 垃圾桶。舊 B2 版本與 multipart 舊工作已收尾、監控維持 PAUSED。當時「Synology」口述是 Oracle，沒有對 NAS 清理。Oracle 已用逐項 Git／reflog／遠端保存／程序引用判斷舊 HAPI 工作樹，保留 dirty、claim、使用中和無獨立保存證據者，不因 mtime 或 node_modules 佔用就刪來源。
-
-[整理前的完整證據與逐批紀錄](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/domains/media/google-photos-b2-cleanup-20261013.md)

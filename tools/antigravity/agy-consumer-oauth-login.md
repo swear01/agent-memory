@@ -9,7 +9,7 @@ evidence: >-
   不符時的 Google 回應差異、量測 print 模式與 TUI 的等待上限、以 strace 確認
   token 落地路徑。
 created: 2026-09-11
-updated: 2026-11-28
+updated: 2026-12-21
 tags:
   - antigravity
   - agy
@@ -34,5 +34,3 @@ tags:
 - 無 keyring 時當時會 fallback 到 `~/.gemini/antigravity-cli/antigravity-oauth-token`。該版未發現 `GEMINI_FORCE_FILE_STORAGE`。只用檔案 metadata 查是否新寫入，不讀出憑證。
 - 啟動瞬間出現 `You are not logged into Antigravity` 可能是背景 worker 早於憑證載入。用 `agy -p "reply only with OK"` 驗同帳號的實際推論。
 - Oracle 已有 `agy-login` helper 使用寬 PTY，預設走 TUI。由其本輪完整 URL 進入瀏覽器。保留同一登入程序與 verifier；核對 token 檔變更後仍要驗推論。開始前只結束自己的舊登入嘗試。
-
-[完整原始紀錄](https://github.com/swear01/agent-memory/blob/a90d5791102e82884f021bff1b4feb7d74c35247/tools/antigravity/agy-consumer-oauth-login.md)

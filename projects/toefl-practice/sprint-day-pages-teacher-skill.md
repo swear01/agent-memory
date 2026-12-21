@@ -2,7 +2,7 @@
 title: TOEFL daily pages and precomputed teacher skill
 scope: projects/toefl-practice
 status: verified-with-limits
-updated: 2026-10-21
+updated: 2026-12-21
 ---
 
 # TOEFL daily pages and teacher preparation
@@ -45,5 +45,3 @@ All paths below are relative to `<project-root>`.
 ## Verification boundary
 
 The project records local checks for the teacher-bank hashes, page mappings, storage, exports, and responsive layout. Writing checks (`check.cjs`, `check-days.cjs`, `check-ets-layout.cjs`) pass after the rebuild. Speaking recording checks time out at `getUserMedia` in headless Chromium on this Mac for every day including Day 3, so that failure is environmental, not a content regression.
-
-

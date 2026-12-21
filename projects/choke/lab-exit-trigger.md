@@ -2,7 +2,7 @@
 title: choke Lab 出口判定底邊對齊管道口
 scope: projects/choke
 status: verified
-updated: "2026-10-04T13:48:47+08:00"
+updated: 2026-12-21
 ---
 
 - 使用者要求逃脫偵測不要向下延伸；適用 `Assets/Scenes/PlatformAirflowLab.unity`，不能推論其他場景也有同樣設定。
@@ -12,5 +12,3 @@ updated: "2026-10-04T13:48:47+08:00"
 - `PlatformAirflowLabTests` 驗證左右與中央在 `exitY - 0.5` 不成功，碰到出口則首個物理步成功。
 - 固定物理時間與逐幀動畫的完成點不同。糖果卡住後的縮小銷毀測試應等物件實際消失，設 realtime deadline；不能只看到 `Time.fixedTime` 到點就認定動畫已結束。這次加入最多 1 秒的完成等待，保留原有銷毀斷言。
 - 已實測 Editor。WebGL 與 itch.io 須按實際發布另外核對。
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/choke/lab-exit-trigger.md)

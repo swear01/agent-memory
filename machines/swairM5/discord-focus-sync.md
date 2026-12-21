@@ -4,7 +4,7 @@ scope: machine
 machine: swairM5
 tags: [macOS, Focus, Discord, Shortcuts, Social SDK, OAuth2, launchd, Live Activities, WidgetRenderer_Activities, WatchPaths]
 status: active
-updated: 2026-11-23
+updated: 2026-12-21
 ---
 
 # Discord Focus Sync
@@ -15,5 +15,3 @@ updated: 2026-11-23
 - The sampler writes `on` or `off` atomically into `~/Library/Application Support/Focus Sync/focus-state`. `local.focus-sync.watch` reconciles on state change with a 15-second fallback, skips stale samples, and retries transient failures with a 20-second same-edge cooldown. The fallback checks recorded state and does not rerun the Shortcut or launch the SDK without an unapplied change.
 - Inspect `launchctl print gui/$UID/local.focus-sync.sample` and `launchctl print gui/$UID/local.focus-sync.watch` and `~/Library/Application Support/Focus Sync/focus-sync.log`. A manual sample uses `shortcuts run 'Focus Sync Current Focus' --output-path <new-output-file> --output-type public.plain-text`; successful stdout may be empty. For recurring heat, inspect Shortcut assertions in `~/Library/Group Containers/group.com.apple.liveactivitiesd/liveactivitiesd.sql`; `Activities.request` carries base64 attributes containing the Shortcut title.
 - Real Focus on/off and online/DND readback worked with event triggers, and DND persisted after the SDK disconnected. Reboot, logout/login and actual notification sound were untested.
-
-[Prior install comparisons and dated verification](https://github.com/swear01/agent-memory/blob/a90d5791102e82884f021bff1b4feb7d74c35247/machines/swairM5/discord-focus-sync.md)

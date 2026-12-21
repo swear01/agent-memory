@@ -9,5 +9,3 @@ updated: 2026-12-21
 
 - 2026-10-22 重新載入設定頁驗證為 `Manual Only`，PR Summaries 為 `Off`。審查依 `personal-pr-workflow` 選擇 provider；選 Bugbot 時用 `bugbot run` 或 `@cursor review` 手動觸發。
 - 診斷觸發問題時，分別核對 GitHub App 的 repository access、Cursor 的 repository 開關和帳號層級 Trigger Mode。設定保存和最新 head 的審查結果應分開查證。
-
-[原始設定與驗證紀錄](https://github.com/swear01/agent-memory/blob/8696a2520bf54c862500a0fbea6b035a4db2ffd0/tools/cursor/bugbot-pr-review.md)

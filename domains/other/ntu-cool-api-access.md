@@ -3,7 +3,7 @@ title: "NTU COOL 繳交作業／上傳 PDF（Canvas API 三步法）與 API 存�
 scope: "domains/other"
 status: active
 confidence: high
-updated: 2026-11-13
+updated: 2026-12-21
 tags:
   - ntu-cool
   - submit-homework
@@ -25,7 +25,7 @@ tags:
 - 以授權介面申請或撤銷 token，不存正文、log 或截圖。頁面同源的 API request 可使用現有登入，Canvas 的 JSON 有時以 `while(1);` 前綴。HttpOnly cookie 無法從 JS 讀取，也不應移到另一台。頁面 API helper 以 `startsWith('/api')` 判斷完整 API path，避免把課程相對 `/assignments` 打到站根路徑。SSO 的真實欄位是頂層頁面，公告 iframe 和過期 snapshot ref 勿混用。
 - 課程 Files 為空也可能有教材。查 `/courses/<id>/modules?include[]=items` 的 ExternalUrl 和 `external_url`，一般 `url`／`html_url` 可能只是 Canvas redirect。授權下載用登入分頁或 API；若以 API 為該檔取得帶 verifier 的臨時下載連結，也當成私有資料，不留 log。PDF 章節頁序應由渲染或原文確認。
 
-2026 年數位系統設計的 course id 是 `45284`，大學部帳號。已下載教材存於 `gdrive:document/學校講義/大二/數位系統設計`。API 404 的舊檔曾標記 hidden_for_user，未下載不能說全量；Box 傳檔失聯時曾改核准 Drive 中繼再 rclone 拉取。[2026-09-29 個別教材、下載排除及傳檔收據](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/domains/other/ntu-cool-dsd-45284-materials.md)
+2026 年數位系統設計的 course id 是 `45284`，大學部帳號。已下載教材存於 `gdrive:document/學校講義/大二/數位系統設計`。API 404 的舊檔曾標記 hidden_for_user，未下載不能說全量；Box 傳檔失聯時曾改核准 Drive 中繼再 rclone 拉取。
 
 ## 上傳和繳交
 
@@ -39,16 +39,13 @@ tags:
 
 - 對學生用該作業 `submissions/<user_id>/comments/files` 上傳留言附件，再 PUT submission comment 的 `file_ids`。GET 帶 `include[]=submission_comments` 驗附件。輸入 `posted_grade` 後讀回 score，`post_manually` 下 `posted_at` 仍可為 null，學生還看不到。未發布作業曾拒絕打分 403；正式發布會讓學生看到、可能通知，不能為測試寫入私自打開。區分已儲存分數、已發布分數、留言附件和學期正式成績。
 
-[整理前的完整證據與逐批紀錄](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/domains/other/ntu-cool-api-access.md)
-
 ### SpeedGrader 的未公開儲存
 
 - 作業手動公布時仍需核對已公布狀態；寫入後以重新載入的分數和自己的留言回讀為證。SpeedGrader 僅 fill 可以顯示數值卻未儲存，實測逐字輸入且 Submit 後才為 graded／Hidden。不得把已儲存狀態視為已公布，禁止在未另取得授權時 Post Grades。既有的學生留言不當刪除候選。
-- 教學驗收用該次正式 rubric、指定 top 和原始測試資料。沒有新增要求時不以語言偏好、字數或同一缺失觸發多少 testcase 重複扣分。對人工作了未聲明的前處理或修改的測試，要和原始可直接重跑結果分開；私人逐人成績、留言和原始檔案留在受控來源。[HW1 原 rubric、cell-count 判斷與批改驗證](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/domains/eda/hw1-cell-count-grading-policy.md)
+- 教學驗收用該次正式 rubric、指定 top 和原始測試資料。沒有新增要求時不以語言偏好、字數或同一缺失觸發多少 testcase 重複扣分。對人工作了未聲明的前處理或修改的測試，要和原始可直接重跑結果分開；私人逐人成績、留言和原始檔案留在受控來源。
 
 ## UI 備案：內建瀏覽器 filechooser 逾時改按 Enter
 
 LSV HW1/HW2、CVSD Lab2（2026-10）都遇到：AX／locator click 不開檔案選擇器，`waitForEvent('filechooser')` 逾時，檔案尚未選取，不是上傳逾時。有 `tab.ax` 的環境改為先讀最新 AX 取 file input index，建立 filechooser 等待，再對該 index 按 Return，`chooser.setFiles([絕對路徑])`；對 Submit Assignment 按 Return 得「Submitted!」；下載連結 click 無效時同樣先建立 `waitForEvent('download')` 再按 Return。每步前重讀 AX，不沿用舊 index；`DOM.setFileInputFiles` 被拒，不要重試；顯示視窗、多輪 click、CDP、私人瀏覽器都不是解法。沒有 `tab.ax`／`setFiles` 的 `mcp__Claude_Browser__*` 直接用上面的三步 API。
 
 完成證據：正確課程與作業的回執、檔名、時間，並下載已交檔以 SHA-256 對本機；清單頁可能仍顯示 No submission，先看詳情頁，避免重交。登入與 CAPTCHA 留給使用者。使用者已明確授權該次繳交就直接送，不重問，授權不延伸到下次作業。`show_pane preview` 在 session 未顯示於視窗時不會出現，再呼叫一次。
-

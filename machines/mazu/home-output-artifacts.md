@@ -3,9 +3,8 @@ title: Mazu 共用 home 的工具輸出位置
 scope: machines/mazu
 status: active
 created: 2026-09-25
-updated: 2026-12-16
+updated: 2026-12-21
 ---
-
 
 HAPI runner 的 `--workspace-root` 限制可選工作區。工具以 session 的 cwd／命令的 `workdir` 解析相對路徑。排查 home 頂層新產物時先看實際工作目錄。
 
@@ -21,5 +20,3 @@ NeuroAbs 的 Pyverilog `VerilogParser`（含 `src/check.py`）預設 `outputdir=
 - AIG 舊測試資料在 `~/Documents/archive/aig-bench-real/`。照舊範例執行時，把 `--graph` 或 `--inputs` 的路徑改到新目錄的 `in/` 下。用 `provenance/normalized-inputs.tsv` 的 SHA-256 核對輸入。IWLS 腳本仍讀取 `~/aig-explore/` 與 `~/blindtt-solo/`，搬前先查引用。
 - 舊 HW2 和 PA2 資料在 `~/Documents/archive/IEDA/` 和 `~/Documents/archive/LSV-PA-pa2/`，已歸檔的 CVSD 作業在 `~/Documents/archive/CVSD/`。
 - 看活動時間須核對內部寫入和服務引用。NVIDIA 的 `.nv` 外層日期可早於 ComputeCache 寫入數月，Zeus 的 Discord bot 與 mazu 的 dgxvpn 也會依賴共用 home 的固定路徑。
-
-[原始驗證紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/machines/mazu/home-output-artifacts.md)

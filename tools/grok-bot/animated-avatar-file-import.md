@@ -3,7 +3,7 @@ title: Grok Bot GIF 頭像的原生設定入口與 Mac 播放驗證
 scope: tools/grok-bot
 status: verified
 created: 2026-10-09
-updated: 2026-12-15
+updated: 2026-12-21
 tags: [grok-bot, gif, avatar, macos, jxl, sprite-sheet]
 ---
 
@@ -45,5 +45,3 @@ AXPress 或 `NSRunningApplication.activate` 回報成功後仍要讀回實際視
 ## 本機連線異常排查
 
 - `Grok Bot.app` 若出現無法連線本機電腦，可檢查 `~/.grokbot/local-exec-daemon.log` 是否出現 `ConnectError (ENOTFOUND)` 或 `watch_outage`。若公網 DNS（`1.1.1.1`）正常而本機失敗，先執行 `sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder` 清快取並檢查 Tailscale DNS（`100.100.100.100`）；若為上游 gateway 波動，daemon 會於連線恢復後自動記錄 `outcome: "reconnected"`。
-
-歷代成品路徑、各角色規格、播放樣本與教材交接見 `git show 54da0f0adfdb3dacb3bca59a729b12975d44ec9b:tools/grok-bot/animated-avatar-file-import.md`。

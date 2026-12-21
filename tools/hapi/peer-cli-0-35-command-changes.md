@@ -5,7 +5,7 @@ tool: hapi
 status: active
 confidence: high
 created: 2026-11-18
-updated: 2026-12-13
+updated: 2026-12-21
 tags: [hapi, spawn-peer, ping-peer, inspect-peer, archive-peer, stop-peer, wait-peer, abort-peer, delete-peer, unknown-command, skills]
 ---
 
@@ -30,7 +30,7 @@ archive 之後讀回 lifecycle 已為 archived；`active=false` 也可能是 run
 
 `hapi-session-control` 改由 Skillshare 發布。v0.35.0.1 還包含 fork 的舊安裝器，啟動 agent 時可能把帶 `.hapi-managed` 的實體目錄更新成 bundled 版本；指令表或 archive script 不一定等於 Skillshare 版本。遇到工具引用已淘汰的 `archive-peer`，先核對該 agent 實際載入的 skill path／symlink 和 release，再按 HAPI 維護手冊移走確認屬舊安裝器的副本。不要覆寫本機自管 skill。
 
-把過去 Windows 的 target exclude 或暫未遷移狀況當成當批證據。現行 target 與機群範圍依 HAPI 手冊核對。原始部署歷史和版本對照見 [整理前紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/hapi/peer-cli-0-35-command-changes.md)。
+把過去 Windows 的 target exclude 或暫未遷移狀況當成當批證據。現行 target 與機群範圍依 HAPI 手冊核對。
 
 # Agent 自己 archive（archive-peer.py，2026-11-18 實測）
 

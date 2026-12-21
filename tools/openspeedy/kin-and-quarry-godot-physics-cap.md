@@ -2,7 +2,7 @@
 title: Kin and Quarry 的 OpenSpeedy 倍率、QPC 與採礦驗證陷阱
 scope: tools/openspeedy
 status: active
-updated: 2026-11-28
+updated: 2026-12-21
 ---
 
 ## 加速不符設定或降速後卡住
@@ -17,5 +17,3 @@ updated: 2026-11-28
 - **時鐘、畫面和挖礦量看似達標，卻沒有保住原版遊戲結果。** 同一 Day 9、50 單位的存檔比對真實按下開始到倒數歸零的牆鐘、原生加輕量攻擊的有效發射件數，以及歸零後已入帳的各種材料。重複配對並對齊開局地形與角色，保留一般亂數變異。較好的私有樣本在實際約 50× 的 OpenSpeedy 時鐘下，80 遊戲秒仍花 2.130／2.252 牆鐘秒（37.56×／35.52×）。08:08 研究版本即使入帳方塊更多，兩組 Hg 仍少 18.2%／16.8%。45–55× 且保住攻擊與產出的目標尚未達成，這些二進位檔是私有研究版。
 - **隔離 fixture 修好了個別機制，整天仍出現少打、少領。** 保留 native 接觸、攻擊與傷害 FIFO；依原生事件核對 FIND、實際接觸、首擊及入帳。Supervisor 隔離測試保留 child ground、inbound area 和 buff，一個完整日配對的 Nb 仍少約 9%。Exploder 的 Timer 防護讓真實開局 ACT 繼續，但全日有效齊射的兩組方向相反（96→101／96→89）。只把兩者當局部診斷，整日收益與速度要單獨通過。
 - **黑幕還在，容易把揭幕當作已開工。** 真實換日分別量倒數歸零、畫面揭幕與下一天開始，保留原版 autosave、地形完成與最新玩家狀態。既有交付在隔離實際加速下約 0.384–0.409 秒揭幕、0.481–0.521 秒開工；0.2 秒未達成。用途為正式採礦時，在 PowerShell 直接執行已交付的 `Auto Mining.ps1`，可留在同一視窗用一次 Ctrl+C 停止。
-
-[完整原始紀錄、原型結果與安裝驗證](https://github.com/swear01/agent-memory/blob/8696a2520bf54c862500a0fbea6b035a4db2ffd0/tools/openspeedy/kin-and-quarry-godot-physics-cap.md)

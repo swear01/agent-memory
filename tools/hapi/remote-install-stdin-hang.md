@@ -6,7 +6,7 @@ tool: hapi
 status: active
 confidence: high
 created: 2026-09-15
-updated: 2026-09-15
+updated: 2026-12-21
 tags:
   - hapi
   - deploy
@@ -39,5 +39,3 @@ tags:
 `grep darwin-arm64 checksums.txt` 會同時命中 `hapi-darwin-arm64.tar.gz` 與
 `hapi-desktop-darwin-arm64.zip`。應對單一檔名，或 `sha256sum -c` 前先過濾精確檔名。
 此次 tarball 本身的 SHA-256 是通過的。
-
-舊部署記錄見 `git show 9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e:tools/hapi/remote-install-stdin-hang.md`。

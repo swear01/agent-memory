@@ -5,7 +5,7 @@ scope: projects/cpachecker
 tags: [ant, ecj, verification, native-solvers]
 status: active
 created: 2026-08-26
-updated: 2026-09-08
+updated: 2026-12-21
 ---
 
 ## Build 與 native JVM
@@ -23,7 +23,3 @@ updated: 2026-09-08
 - **兩個絕對 `scripts/cpa.sh` 路徑竟跑同一套程式。** 每個 arm 明確設 `PATH_TO_CPACHECKER=<arm-worktree>`、JAVA/JAVA_HOME/PATH；先清掉 inherited CLASSPATH、JAVA_VM_ARGUMENTS、JAVA_GC、JAVA_ASSERTIONS 和無關 VGUIDE 設定，再套共同 recipe。Bash 用 `"${!VGUIDE_@}"` 列變數名逐一 unset，別用 filename glob。用 stub 和實際 wrapper argv/env/CWD 驗證身份及失敗傳播。
 - **600 CPU／900 wall 誤變成 610 wall，或外層提早回收 inner capture。** `VGUIDE_TIMEOUT_GRACE=300` 是 CPU 上另加的 wall allowance；outer capture 的 `--termination-grace 15` 用來包住內層預設 10 秒收尾。以實際每台 launcher 做 model-free 檢查，包含 nonzero stage 確實阻止後續階段。
 - **需復原 2026-09-02 已移除的 dirty worktree。** 先核對原 stash 內容，再在適合的乾淨 checkout 復原；舊清理批次的 7 個 stash SHA、原保留目錄和搬移收據見下方歷史連結。
-
-[完整原文](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/projects/cpachecker/build-verification.md) · [2026-09-02 清理及復原收據](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/projects/cpachecker/worktree-cleanup-2026-09-02.md)
-
-[舊 classes 紀錄](https://github.com/swear01/agent-memory/blob/9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e/projects/cpachecker/compiled-class-identity.md) · [Temurin／Stock crash 對照](https://github.com/swear01/agent-memory/blob/9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e/projects/cpachecker/native-predicate-test-baseline.md)

@@ -2,7 +2,7 @@
 title: "LLM predicate 的回饋缺口與不變量學習邊界"
 scope: "projects/cpachecker"
 status: active
-updated: 2026-09-28
+updated: 2026-12-21
 ---
 
 - 提議新回饋前先讀 production prompt。Native75 已有多輪排程、最近 4 輪 CE/outcome、precision 累積和 source slicing。曾看到 `CeSummaryBuilder` 每條 relation 截 280 字元、structured CE 缺 branch_conditions／ssa_values／assignments、infeasible pivot／ARG prune unavailable；source 仍可含分支和賦值，`G ! overflow` 亦有提供。模型增量與注入前 `native_delta` 分開。當次 usefulness gate disabled，raw whitespace 去重不等於 solver 等價。
@@ -12,5 +12,3 @@ updated: 2026-09-28
 - PredicateCPARefiner 先 `checkCounterexample` 再進 VGuide；`fallbackWithoutInterpolation` 可能在 non-interpolating UNSAT 後仍重拋原插值錯誤。INFO 訊息不足以證 UNSAT。Source-only 無實際 block/SSA/pointer context 時以 `native_c_context_unavailable` 拒 `c:`。#302 的恢復入口驗真正 UNSAT 後只新增 PRECISION_ONLY，再用 `ARGReachedSet.removeSubtree` 重排；SAT 走真實反例處理。
 - `recovery_precision_delta` 須扣 head 已有的 global/function/local，instance-only 不能視為整個 head 已有。用 CFA path hash、`firstGuardReason`、recheck 例外區分 `repeatedCounterexample` 與前置失敗。以 max rounds > 1 的固定重播排除 cap 混淆；該次重播仍 UNKNOWN。
 - 診斷 jar 的 `config/specification/sv-comp-reachability.spc` 可能從 jar 路徑解譯，保留相對 `config`（可用 symlink），切 CWD 不夠。配置失敗維持 INVALID。
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/cpachecker/predicate-generation-feedback-boundaries.md)

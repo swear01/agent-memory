@@ -3,7 +3,7 @@ title: "多路研究的 comparator 與確認範圍必須分層"
 scope: "projects/cpachecker"
 status: active
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-12-21
 ---
 
 # 多路研究 comparator、配置與確認範圍
@@ -13,7 +13,3 @@ updated: 2026-09-28
 - 每個比較的 observed NEW/LOST 各自保留並獨立確認。固定 response replay 能確認 response-to-outcome，fresh provider draw 另測。clean UNKNOWN 保留 interpolation、memory、CPU 等原因。實際執行證據正確、只有 frozen 摘要誤植時，保留原 hash 並加 hash-pinned correction sidecar。
 - 核 `budget_compliant` 以及整個 service 的 final CPU/wall。Watchdog 觸發後的 provenance hashing 與 receipt 仍耗預算，reserve 要用實際 worker 驗證。超限保持 INVALID；如做替代對照，同時保留原 paired 結果和原因。
 - 多階段控制組還查 `overflow/console.log`、`integer/console.log`，以同 execution directory 的事件 multiplicity 去重，勿漏算 HTTP。Replay 使用量是歷史回答所載的 provider 成本，另計該次 CPU/wall。
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/cpachecker/research-comparator-confirmation-scope.md)
-
-合併自 [portfolio 歸因](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/cpachecker/portfolio-hook-attribution-boundary.md) 和 [單一 analysis／portfolio 核對](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/cpachecker/benchmark-analysis-config-identity.md)。

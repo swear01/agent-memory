@@ -5,7 +5,7 @@ machine: SwairM5
 tags: [pmset, lid-close, clamshell, hapi, claude-code, launchd, betterdisplay, lid-display-switch, backlight]
 status: active
 created: 2026-10-25
-updated: 2026-12-20
+updated: 2026-12-21
 ---
 
 用 `pmset -g` 檢查 `SleepDisabled 1`。Claude Desktop 的 keep-awake、`caffeinate` 和 Amphetamine 類 assertion 擋 idle sleep，在電池合蓋仍可能出現 `Clamshell Sleep`。BetterDisplay 與 `xyz.hapi.auto-virtual-display` 負責顯示器切換。
@@ -41,5 +41,3 @@ updated: 2026-12-20
   - 嚴格單一執行排程（`isReconcileRunning` + 清除 `weakWork`）：`health check` 與失敗期間的 `display reconfiguration` 不再重置退避，僅 `lid change` / `screens wake` / `session active` 會立即搶佔。
   - **外接螢幕避讓（2026-12-14）**：`detectExternalDisplayConnected` 以 `CGGetOnlineDisplayList` 扣除內建與虛擬螢幕判斷外接螢幕在線；有外接螢幕時，合蓋不掛載（若已掛載或鏡像則斷開）`HAPI Virtual Display`，開蓋亦不強制覆蓋外接主螢幕設定。
 - **部署與驗證**：依 `macos-launchagent-ad-hoc-binary-deploy.md` 以新 inode 替換並執行 `launchctl bootout` + `bootstrap`。已通過 `xcrun swiftc`、`--self-test`、`codesign --verify` 與啟動零 CLI 呼叫驗證；2026-12-11 已實測兩次合蓋／開蓋，2026-12-14 已實測合蓋接外接螢幕自動斷開虛擬螢幕；BetterDisplay 實機卡死復原仍未驗證。2026-11-22 舊版備份位於 HAPI 目錄的 `backups/lid-display-switch-20261122-pre-plan-b/`。
-
-[舊版診斷與逐次驗證](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/machines/swairM5/hapi-smart-sleep-lid-close.md)

@@ -5,7 +5,7 @@ tool: skillshare
 status: active
 confidence: high
 created: 2026-10-19
-updated: 2026-11-30
+updated: 2026-12-21
 tags:
   - skillshare
   - fleet
@@ -29,5 +29,3 @@ Mac source 採 detached submodule；依 [transfer_MAC Skillshare 維運](../../p
 ## 有無關本地改動時 pull 被拒
 
 `skillshare pull` 遇到任何未提交改動都會拒絕。若 source 落後 0 ahead、且 `git diff --name-only HEAD origin/main` 不含該改動檔案，可改用 `git merge --ff-only origin/main` 再 `skillshare sync`，保留本地改動（2026-11-30 zeus NFS source 的 `shared-memory/SKILL.md`）。有重疊或有 ahead commits 時仍要停下回報。
-
-[原始部署批次與驗證](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/skillshare/fleet-cli-and-skill-upgrade.md)

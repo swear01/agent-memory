@@ -3,7 +3,7 @@ title: Sixty Four 的 Electron agent API 接入與原生操作語意
 scope: project
 project: sixtyfour
 status: active
-updated: 2026-10-31
+updated: 2026-12-21
 ---
 
 ## 原生操作與存檔
@@ -20,5 +20,3 @@ updated: 2026-10-31
 - **模擬和畫面一方停住，另一方仍活著。** 兩個都有真實故障：舊 100→10 rollback 可讓 worker 停但 rAF 活著，另有 renderer/rAF 停而 sim／API 前進。用實體 canvas、render timestamp、simulation 與外部 clock 同時驗。舊 rollback 防護從仍更新的 render loop 重建 clock worker；現行 `-EnableSpeedControl` 隔離實際原生時鐘，只依有效 OpenSpeedy enable flag 縮放遊戲 dt。新 PID 設定值 1000 且 Off 仍為 1×；超過 2 秒無樣本回 1×。逐步模擬有 backlog／cooperative 限制，autosave、日曆、render 和 audio 時間仍走真實時間。
 - **高倍數快速跑但卡頓被全歸給聲音。** 同程序交錯 native/bounded/silent 及復測，長時段才分得出 renderer/JS、AudioOutputDevice、server outlier。100× 實測 bounded 降低本場景 audio CPU，state 延遲不隨靜音單調下降；未證長期穩定。換 DLL/遊戲版本先核隔離支援和實機 marker，再驗 sim、audio、render 與 save。
 - **看到歷史 `debugEval` 自訂診斷入口。** 正式 API 保持固定白名單且不接受任意 JavaScript。若工作樹留有舊實驗，停用並重啟該程序，再從正式介面核對拒絕和相同功能讀回；改設定不會即時替換已啟動程序的配置。
-
-[完整原文](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/projects/sixtyfour/electron-agent-api.md)

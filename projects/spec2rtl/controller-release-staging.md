@@ -3,7 +3,7 @@ title: Spec2RTL CI controller release 部署到 Mazu
 scope: projects/spec2rtl
 machine: mazu
 status: active
-updated: 2026-10-20
+updated: 2026-12-21
 ---
 
 # Controller release 部署
@@ -27,5 +27,3 @@ Fingerprint：對 `scripts/ci` 下排序後的相對路徑與檔案內容做 sha
 - 報 `Required synthesis/STA failed or is stale for the current RTL/contract` 時，核 `ppa/comparison/result.json` 的 source hashes 是否等於最終 `rtl/`、contract/library hash、報告及 symlink。revert timing candidate 常留下未採用版本的報告。
 - 用同一 driver 對每組 candidate 只換 `--rtl`、`--output output/<DESIGN>/ppa/candidate-<n>/`。若採用版本與 candidate 的檔名和內容完全相同，保留原 comparison 為編號 sibling，再將 matching candidate 搬成 `comparison/`。其他情況用同指令重跑。報告以相對路徑讀取，CI 合成按 RTL hash 做 cache。
 - 推修正後查 develop 實際納入最新 head。單次 Regression 要下載 evidence 才知道是否觸發 candidate 路徑。舊 CI PR 需比較 develop code 和 run 證據，non-ancestor 本身不能證明尚缺功能。
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/spec2rtl/controller-release-staging.md)

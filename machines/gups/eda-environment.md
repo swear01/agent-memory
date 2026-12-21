@@ -3,7 +3,7 @@ title: GUPS workstation EDA environment (Innovus/Genus/Xcelium/Calibre, U18 PDK)
 scope: machines/gups
 machine: gups
 status: active
-updated: 2026-12-01
+updated: 2026-12-21
 ---
 
 # GUPS 工作站 EDA 環境
@@ -36,5 +36,3 @@ updated: 2026-12-01
 - AMD Threadripper 的 `mcelog.service` 曾報 unsupported CPU，服務已停用。OpenSSH 8.0p1 的 curve25519 KEX 可讓 10.1 以上 client 發 post-quantum 警告，應與連線失敗分開。
 
 相關：[[cadence-innovus-stylus-vs-legacy-flow]]、[[innovus-physical-check-points]]。
-
-[舊套件盤點、UART／CTS 逐次量測與維護收據](https://github.com/swear01/agent-memory/blob/a90d5791102e82884f021bff1b4feb7d74c35247/machines/gups/eda-environment.md)

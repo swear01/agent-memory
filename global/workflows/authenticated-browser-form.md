@@ -3,7 +3,7 @@ title: Authenticated browser form continuity and submission gates
 scope: global
 status: active
 created: 2026-09-03
-updated: 2026-11-28
+updated: 2026-12-21
 tags:
   - browser
   - forms
@@ -23,5 +23,3 @@ tags:
 - **Photos 剛上傳找不到中文關鍵字。** 用影像上的英文或「最近新增」定位，單張 `Shift+D` 下載，再核對新檔格式與內容。
 - **Forms 檔案 picker 讀得到、卻不能用頁面 JS 塞本機檔案。** 頁面對 loopback 的 fetch 曾回 `Failed to fetch`。已驗證可放進既有 Google Drive for desktop 同步目錄，再在 picker 的「我的雲端硬碟」選取。內建瀏覽器 `window.open` 曾取代原分頁，草稿恢復後重查單選與附件。送出後確認已複製到表單，也再決定清理備用檔。只收 PDF 時，先合併、逐頁驗證。
 - 共用記憶只留去識別規則。私人表單網址、姓名、聯絡資料、代碼與正文留在受控來源。
-
-[整理前完整證據](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/global/workflows/authenticated-browser-form.md)

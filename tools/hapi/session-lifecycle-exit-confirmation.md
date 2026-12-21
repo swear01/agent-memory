@@ -2,7 +2,7 @@
 title: HAPI inactive lease 不能代替 runner 程序退出確認
 scope: tools/hapi
 status: verified
-updated: 2026-11-28
+updated: 2026-12-21
 ---
 
 Hub `Session.active` 是心跳 lease；30 秒失聯即可變為 false，並不證明 detached runner child 已退出。新 lifecycle 操作不能只依賴 inactive 就 archive 或 delete，否則程序可能仍在跑，Hub 紀錄卻已消失。
@@ -35,7 +35,6 @@ Shared Codex runtime 的 KillSession 已將指定 root binding 設為 inactive�
 上游 PR `tiann/hapi#1930`，head `86abb6b8a5667d055d5de0c355fd6a7c6a60c8b3`，將 registry binding 的確認移出 sibling 條件：inactive binding 可確認指定 root 已封存；active binding 仍回 still_alive，absent binding 且沒有其他退出證據仍保持 unknown。Sibling 存在本身不是封存證明，也不能停掉共用 wrapper 的其他 roots。這是官方 main 也有的 runner 問題，與未合併 #1771 的 fresh-remit binding 整合缺口分開。
 
 七個 stopSession 回歸案例通過，上游 PR CI／Codex review 通過；2026-09-28 查核 PR 仍 OPEN，等待 maintainer，未合併。個人維護版 `.4` 已 carry 此 head，Mac／mazu 新 Codex session 的首次 archive 實際通過，六個既有 session roots 維持原 PID／start time。舊未部署主機或其他 Agent 的封存結果仍須個別驗證。
-
 
 ## Shared Codex 升版與待送附件（0.36.7.1）
 

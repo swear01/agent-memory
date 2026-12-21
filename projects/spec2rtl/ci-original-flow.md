@@ -2,7 +2,7 @@
 title: Spec2RTL CI must preserve the original project flow
 scope: projects/spec2rtl
 status: active
-updated: 2026-10-18
+updated: 2026-12-21
 ---
 
 # CI 的流程邊界
@@ -17,9 +17,6 @@ updated: 2026-10-18
 
 此要求由使用者於 2026-10-10 直接重申，並要求加入共享記憶；不是由 CI 失敗或模型推論自行得出的政策。
 
-
 - 2026-10-18 使用者停止該輪 CI 研究及排程，保留正常 GitHub CI、已部署版本、固定參照及失敗證據。重新啟動研究、模型實驗或重建排程需新指示。
 - 判斷缺 lint summary 時可查工具原始證據；SpyGlass 跑過但模型未交摘要仍是交付缺口。生成的定向測試與獨立 functional gate 分開，alignment pass 仍可能漏掉架構承諾沒有落實。PPA 的 AT 使用 mapped area × cycles × 通過 STA 的週期，重點是同一固定參照及實際關鍵路徑。
 - 保留生成 RTL、原始失敗及固定 baseline。CI-only 維護的使用者工作流為隔離驗證後整合 develop；skills 用獨立 PR。
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/spec2rtl/ci-original-flow.md)

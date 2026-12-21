@@ -3,7 +3,7 @@ title: GUPS EDA Final Project 教材包與工具陷阱
 scope: projects/ntu-gups
 project: ntu-gups
 status: active
-updated: 2026-11-04
+updated: 2026-12-21
 ---
 
 # GUPS EDA Final Project 教材包
@@ -30,5 +30,3 @@ updated: 2026-11-04
 - 在 `genus -files x.tcl` 裡用 `vwait` 會卡住不進事件迴圈；用阻塞的 `after N` 即可。
 - 遠端 X11（MobaXterm）視窗：用 Windows `SetCursorPos`/`mouse_event` 點擊座標要以截圖原始像素 ×1（視窗 rect 為實體像素），y 約偏一列；Qt 右鍵選單不會出現在 `CopyFromScreen` 截圖裡。能用工具自己的 snapshot 指令就別用滑鼠驅動。另見 [[interactive-desktop-screenshot]]。
 - 正式教材使用 MobaXterm。舊 VcXsrv/PuTTY 路徑的 fixed display 178 造成 `remote port forwarding failed for listen port 6178`，只能同時一人。網站獨立指南與課程包須各查實際發布。截圖只取目標視窗，避免拍入私人內容。
-
-[原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/projects/ntu-gups/final-project-package.md)

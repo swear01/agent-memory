@@ -3,7 +3,7 @@ title: HAPI 初始 runtime 心跳與 atomic spawn 權限誤判
 scope: tools/hapi
 project: hapi
 status: active
-updated: 2026-10-18
+updated: 2026-12-21
 ---
 
 ## Active 比實際 runtime 設定早到
@@ -14,5 +14,3 @@ updated: 2026-10-18
 - Hub 預填 model/effort 或從 DB 讀 permission 不等於 runtime 已套用。用 `SessionCache.getReportedRuntime()` 讀過 stale-watermark 檢查的 CLI 心跳，累積分批報到。明確 `null` 是已回報，`undefined` 是未回報；end、lease expiry、activation、delete 與 Hub restart 後不能沿用舊證據。
 - 等待與 transport/native ready 共用同一 deadline。已回報但不合是 `spawn_selection_mismatch`，未報到期是 `spawn_timeout`，中途結束是 `spawn_ended`。這些都走原 compensating cleanup，未確認前不交付 remit。不要以固定 sleep 拉長窗口。
 - 回歸要覆蓋 runtime/connect 先後兩種順序、重連、lazy state、只預填設定、真 mismatch/null、過期或重啟和已耗盡的 deadline。當時 candidate CI 和整合測試有驗證；0.30.7.4 已 carry #1771 更早 head，不能以 release version 推定含這組後續修正。
-
-候選版本與完整驗證範圍見 `git show 9b2d556e370f3a71736d5dc0a63f3b1e1c8c3a0e:tools/hapi/initial-runtime-heartbeat-race.md`。

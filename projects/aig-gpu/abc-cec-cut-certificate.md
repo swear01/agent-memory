@@ -2,12 +2,11 @@
 title: 大型 AIG 單次 ABC CEC 逾時時用逐替換證明
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-18
+updated: 2026-12-21
 tags: [AIG, ABC, CEC, resub, verification]
 ---
 
 大型 AIG 的 `abc -q 'cec -n INPUT OUTPUT'` 可能卡在 FRAIG 或 SAT，EPFL hyp 和 hyp×2 即使分 PO 或驗證連續的替換前綴也曾逾時。若每個替換對切窗的全部輸入列都等價，可先逐替換做位置 CEC，再獨立重建全圖。只從原圖與同批已提交替換取資料，並把證明綁到實際輸出的 SHA-256。
-
 
 **`&r IN; &r -s OUT; &cec` 不是 CEC。** 不帶檔名的 `&cec` 拿目前網路與它自己的 `pSpec`（最後一次 `&r` 讀的檔）比，所以這串指令把 OUT 跟 OUT 比，永遠回 equivalent。2026-12-18 用把 div 輸出第 0 個 PO 反相的 AIG 驗證：舊寫法回 equivalent（0.01 s），`&r IN; &cec OUT` 回 NOT EQUIVALENT；真正的等價證明 div 要約 7.7 s。正確寫法是 `&r IN; &cec OUT` 或 `cec -n IN OUT`。CULS-fast [#79](https://github.com/swear01/CULS-fast/pull/79) 的 PR 本文用了舊寫法，用它得到的等價結論不算數。CEC 腳本先用一組刻意不等價的檔案自我測試；大電路秒回 equivalent 時要起疑。
 

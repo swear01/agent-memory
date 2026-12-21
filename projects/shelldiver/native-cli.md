@@ -2,7 +2,7 @@
 title: Shelldiver 原生 CLI 的輸入、返航與存檔陷阱
 scope: projects/shelldiver
 status: active
-updated: 2026-11-28
+updated: 2026-12-21
 ---
 
 ## 啟動、輸入與停止
@@ -40,8 +40,6 @@ CLI ack 只證明命令收到了。宣告一輪完成前，依序查原生結果
 - **全技能與吊床結局的驗收。** PID 30656 在 2026-11-27 20:39:06.831 UTC 的同一份原版存檔回讀為 800／800，241 個節點逐一達到原版上限。水晶、黑曜石、廢料、藥劑和蘑菇五個終點各 1／1，Hammock Repair 1／1，原版即時與存檔 `has_played_hammock_cutscene` 為真，已回 `rm_main_menu`。驗收時加總 `skills_saved` 並對照 `total_skill_levels_upgraded` 和 `all_skill_levels`，再逐節點核對 `rank == maxRank`。原版上限包含 228 個固定價節點合計 766 級、11 個條件價節點合計 32 級、潛艇與吊床各 1 級。1200m 是第 12 海域 `rm_ocean_magma_03`，解鎖後是此任務的主要捕撈和採礦地點。
 - **靜態價格表漏掉最後幾級。** 依原版解鎖、可購前置和錢包排出便宜優先的批次，每批讀回實際新增等級與扣款。PID 30656 黑曜石採購由 749 到 780，31 級在 46.830 秒寫入，總扣 1,870,500 黑曜石。終局最後一趟 1200m 回島後黑曜石為 2,343,865，最後兩級依序花 2,000,000 黑曜石和 10Q 貝殼。以原版技能資料解析當前版本的條件價和前置需求。Bubble Size II 正式版需要 Bubble Damage VII 至少 1 級，兩級各 2,000 黑曜石。水晶採集時先保留通訊器的 10,000 水晶。
 
-[完整原始紀錄、命令與各深度實測](https://github.com/swear01/agent-memory/blob/8696a2520bf54c862500a0fbea6b035a4db2ffd0/projects/shelldiver/native-cli.md) · [1100m 原始量測](https://github.com/swear01/agent-memory/blob/86f38610525e57a230a7c3b87405fea76530bb1c/projects/shelldiver/native-cli.md)
-
 - **倉庫或轉換台還有空量卻搬不進去。** 單格 99 的原版配置應按物種與稀有度核對相容空間。已佔格的餘量只屬該組型別，空格才能分配給別的堆疊。轉運後用原版存檔查來源減少及去向增量。
 
 ## 動態路線、滿包與加速驗收
@@ -58,7 +56,5 @@ PID 30656 的 1200m 實測由原生滿包旗標到唯讀旁路記錄約 137 毫�
 - **把顯示更新率或要求值當成已達倍速。** Shelldiver 用 `game_set_speed` 設引擎目標，以 `display_set_timing_method` 選原生排程。原生時間方法、作業系統計時解析度、螢幕 Hz 和引擎實際完整 Step 各自核對。同一 1200m 戰鬥比較原版 1 倍與原生 System 計時加四分之一殘影，實測 59.95 → 206.055 Step／牆鐘秒，約 3.44 倍，單發 16 Step 的世界飛行距離仍相近。此遊戲的 10 倍目標為約 600 完整 Step／秒，實測尚待達成。
 
 - **用同距離投射物驗證實際速度。** 同一 PID 的 1200m 樣本，完整 Step 為原速 59.993 與加速 182.367／牆鐘秒，短窗約 3.04 倍。另以每發約 165.72 px／16 Step 比對，加速七段及原速兩段的世界速度中位數為 1,896.18 和 622.12 px／秒，約 3.05 倍。原速整窗最後觸發滿包，第二段加速抵達島上，完整 Step 對照只涵蓋短窗。用滿包前的同距離投射物核對物理速度，保留兩種讀數。
-
-[動態路線、滿包與倍速原始驗證](https://github.com/swear01/agent-memory/blob/032d62af4ea9b36fbb96534768e7df7688db6155/projects/shelldiver/native-cli.md)
 
 - **技能樹關閉後水下仍有大量技能粒子。** 原版 `o_upgrade_area` 直接建立 `ps_skill_can_buy`（PSYS28），停用自動畫圖，仍會自動更新。房間離開的 CleanUp 只釋放技能 UI 表面，重建節點時會失去舊粒子系統的控制代號。原版 Save and Exit 返回同一程序的標題畫面。原版重設只清理登記在 `part_system_holders` 的系統，PSYS28 走直接建立路徑。唯讀抽樣曾在水下發現 1,140 套仍自動更新的 PSYS28，以及 12,683 顆活粒子。用同程序、同交戰區的粒子數和完整原版 Step 確認任何效能修復。

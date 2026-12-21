@@ -5,7 +5,7 @@ project: dvlab-mis
 status: active
 confidence: high
 created: 2026-09-11
-updated: 2026-12-14
+updated: 2026-12-21
 tags:
   - eda
   - abc
@@ -20,8 +20,8 @@ tags:
 - **同一個 Synopsys pointer 回 socket error。** Athena 的 Calibre 隨附 Siemens lmstat 曾失敗，`/apps/eda/cadence/IC/cur/tools.lnx86/bin/lmstat -c "$SNPSLMD_LICENSE_FILE" -f Design-Compiler` 與 `-f DC-Ultra-Opt` 查詢均成功。先換這支 FlexNet lmstat 複查席位，再用實際工具證明 checkout。
 - 正式目錄 `/apps/eda/<vendor>/<package>/<full-version>`。乾淨 shell 用 `source /apps/eda/<vendor>/<tool>.sh @ver` 列版，再選 full version；舊 CIC 腳本是固定版。登入只載必要入口或 license pointer。License checkout 要實際跑功能，不能只看 source／lmstat。版本切換避免疊加 PATH、LD_LIBRARY_PATH 與 VCS GCC shim。
 - `/apps` 由多台共用 NFS，更新只做一次，逐台以一般帳號和正式路徑驗證。`/etc/environment`、早期 service、非登入 zshenv 不放 NFS PATH。模擬產物、FSDB、simv、csrc 和 Verdi log 用本機 `/tmp` 或 `/var/tmp`；工具 cold start 的小檔延遲不是 simulation 計算本身變慢。不因舊快照批次 remount 或 reboot。
-- 登入 `dvlab-env.sh` 會把自己的目錄插在最前，用較晚執行的 `/etc/profile.d/zz-dvlab-apps-path.sh` 提供 `/apps/bin`。`Z20-dvlab-apps.sh` 提供共用登入環境；不可恢復 `/etc/environment` 的 NFS PATH 或從非登入 zshenv 存取 NFS。驗證 login shell 的命令解析及 shared env，功能 smoke 在新 Bash 手動選版。別用 `nobody` 模擬 login（它是 nologin），也別因啟用工具就直接讀出 license／NIS 設定的敏感內容。[Mazu PATH 排序的原始證據](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/machines/mazu/apps-login-path.md)
-- Fleet `/apps` 共用 Gaia `192.168.1.200:/volume1/apps` NFSv4，詳細 ACL 和 automount 驗證見 [Mazu 掛載](../mazu/apps-nfs-mount.md)。首次掛載先以一般帳號查可達與讀取，不批次 chmod。沒有額外複製 EDA 樹，也不重建 `/usr/cad`。[四台初次掛載與歷史登入配置收據](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/machines/hapi-fleet/apps-nfs-login.md)
+- 登入 `dvlab-env.sh` 會把自己的目錄插在最前，用較晚執行的 `/etc/profile.d/zz-dvlab-apps-path.sh` 提供 `/apps/bin`。`Z20-dvlab-apps.sh` 提供共用登入環境；不可恢復 `/etc/environment` 的 NFS PATH 或從非登入 zshenv 存取 NFS。驗證 login shell 的命令解析及 shared env，功能 smoke 在新 Bash 手動選版。別用 `nobody` 模擬 login（它是 nologin），也別因啟用工具就直接讀出 license／NIS 設定的敏感內容。
+- Fleet `/apps` 共用 Gaia `192.168.1.200:/volume1/apps` NFSv4，詳細 ACL 和 automount 驗證見 [Mazu 掛載](../mazu/apps-nfs-mount.md)。首次掛載先以一般帳號查可達與讀取，不批次 chmod。沒有額外複製 EDA 樹，也不重建 `/usr/cad`。
 - 選工具版和相容 container 是兩件事。缺 library 先在 launcher 真實環境查依賴，再選相容容器或該版局部 compat lib，避免改系統 SONAME、全域 LD path 或原廠 binary。功能 smoke 通過才發布 `.eda-installed`／`cur`；保留舊版與容器使用的 `/apps/cad`，不可直接改共享 hardlink inode。
 - `docker-shell` 用 `--cidfile` 追蹤自建 container、保留 stdin、Bash wait/trap，只清該實例；直接殺 Docker CLI 可能留下服務與 license。ADMS host-network vendor RPC 報 bind error，查短主機名是否走到公網/NAT；已用容器內本機 host mapping 修復。VC Formal 等吃 heredoc stdin 時用 `</dev/null`，否則後續 assertions 可能未執行。Exit 0 需加完成 marker、功能證據與 Error scan。
 - vManager 24.03 和 Xcelium 25.03.005 使用本機磁碟專案和 `/apps/eda/cadence/vmanager-session -exec regression.tcl`，state 綁 owner/版本/主機並鎖定，拒絕 symlink/NFS/CIFS。Client profile localhost 不保證 Jetty 無 wildcard listener；走 helper 認證與退出後 stop，驗錯密碼及 ports closed。狀態要自備份，舊 `-local` 已退役。Batch 不等於 GUI 或 coverage merge 通過。
@@ -47,5 +47,3 @@ tags:
 - `EDA_DC_RUNTIME=1` 只在子程序防遞迴；passwd/group 遮蔽認證欄位。用 `/apps/eda/.compat/dc-2022/check.sh` 驗空格路徑、重複 source、無效版和同 shell 換版被拒，確認 mapped Verilog 由 caller 擁有。Tcl `analyze` 對空格檔名用 `[list $env(EDA_CHECK_RTL)]`。一般帳號還需實際編譯和模擬，不能以 command resolution 代替。原始改動備份查 `/apps/eda/.admin/dc-entry-20260928/`；Design Vision GUI 和其他版本需各驗。
 
 - 部分工具的特定版本有公開 source 的 smoke，不能推論全部 GUI/PDK/signoff。如果 IC Workbench 官方範例只能選取、不能編輯，先查 `cell edit_state 1`。VC Formal smoke 要有 proven 且 non_vacuous；IC Validator 至少有正常及刻意違規 GDS 對照。
-
-[PrimeTime、DC 版本精確雜湊、安裝範圍和六組功能測試收據](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/machines/hapi-fleet/eda-install-inventory.md) · [整理前的完整證據與逐批紀錄](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/machines/hapi-fleet/eda-install-inventory.md) · [Athena 席位核對](https://github.com/swear01/agent-memory/blob/86f38610525e57a230a7c3b87405fea76530bb1c/machines/hapi-fleet/eda-install-inventory.md)

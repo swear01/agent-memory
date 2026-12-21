@@ -6,7 +6,7 @@ machine: SwairM5
 status: active
 confidence: high
 created: 2026-10-25
-updated: 2026-10-31
+updated: 2026-12-21
 tags:
   - claude-desktop
   - auto-archive
@@ -20,5 +20,3 @@ tags:
 - `gh pr create`／`git push` tool.call hook 可能早於 App 判讀輸出及建立 binding；當時改在回合結束查。若同一 session 之後綁新 PR，需分開讀回。
 - 在 Mac 歷史版，auto 模式拒絕 plugin 自行呼叫，log 為 `classifier gave no verdict ... the request that produced this action did not ask for one`。加 `permissions.allow` 未解；不要重試已被拒的動作。部署過「由 agent 在明確需要時呼叫」的版本；真實 auto child PR 尚未有端到端驗證。查 `main*.log` 的 `permissionMode ... effective=`，以及 `Session <id> auto-archive on PR close set to true`，勿把 plugin tests 當成已歸檔。
 - 來源在 transfer_MAC `stow/agents/.agents/claude-plugins/mods/child-auto-archive`。當時 `claude plugin validate` 要求接收 `$` 的 helper 是檔案頂層 function，放 `register` closure 會載入失敗；在 register 重設模組層狀態。Session dev-mod 僅熱載入當次，folder marketplace 和 user scope 是不同發佈入口。
-
-[完整原始紀錄](https://github.com/swear01/agent-memory/blob/f4e2dfbea776667f5b468d76c07353fb4e0977a4/tools/claude-desktop/child-session-auto-archive.md)
