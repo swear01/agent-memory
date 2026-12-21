@@ -38,4 +38,4 @@ DSM 管理頁可登入時，Linux 客戶端可能仍在恢復 NFS。每階段從
 - NFS 規則：`SYNO.Core.FileServ.NFS.SharePrivilege` `load` 讀、`save` 整份 `rule` 列表覆寫。只對目標 `share_name` 呼叫 `save`。
 - `root_squash=root` 對應 GUI「No mapping」，與現役 `nfs-home` 相同；不要改成 all-squash。
 - 不要用 `192.168.1.201/29` 當 apps 匯出：會把 NAS `.200` 與未列入的 `.205`/`.206` 一併納入。
-- 2026-12-21（DSM 7.4.1）：`nfs-home` 七筆規則中 utux 的 `.54` 換成 `.205`（現為 `.201`–`.207` 扣掉沒有列入的 `.200`，即 `.201` `.202` `.203` `.204` `.205` `.206` `.207`）。`SharePrivilege` `load`/`save` version 1 格式不變（`share_name` + `rule`），整份覆寫後重新 load 比對一致。
+- 2026-12-21（DSM 7.4.1）：`nfs-home` 七筆規則中 utux 的 `.54` 換成 `.205`（現為 `.201`–`.207` 共七台）。`SharePrivilege` `load`/`save` version 1 格式不變（`share_name` + `rule`），整份覆寫後重新 load 比對一致。
