@@ -39,4 +39,4 @@ A synthetic Claude mapping case dropped a selected answer when the adapter
 skipped entries with empty question text. The fixture isolates data loss in
 the mapper, but does not establish whether live Claude emits empty text or
 how often it hangs. Verify actual provider identity and handle missing fields
-explicitly, including multi-question partial answers. See
+explicitly, including multi-question partial answers.
