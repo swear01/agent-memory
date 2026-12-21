@@ -2,10 +2,12 @@
 title: DVLab Minecraft Discord Bot implementation plan
 scope: projects/dvlab-mis
 status: live
-updated: 2026-09-29
+updated: 2026-12-21
 ---
 
 # DVLab Minecraft Discord Bot（已上線）
+
+> 它監看的 utux 遊戲伺服器已於 2026-11-19 停用，見 [[vault-hunters-remastered-operations]]。bot 本身的現況未查。
 
 ## Goal
 Discord bot on **zeus** that shows Vault Hunters (utux, MOTD `dvlab server`) online count in presence, and answers slash commands for server info and online player IDs. Owned under Google account **dvlabdvlab** via Discord Developer Portal.
