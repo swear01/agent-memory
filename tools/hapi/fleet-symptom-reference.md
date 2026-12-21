@@ -4,7 +4,7 @@ scope: tools/hapi
 project: hapi
 status: active
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [hapi, fleet, troubleshooting, macos, windows, oracle]
 ---
 
@@ -18,7 +18,8 @@ tags: [hapi, fleet, troubleshooting, macos, windows, oracle]
 | 全部 | 部署後第一次開 Codex 回 HTTP 502（`codex ETIMEDOUT`） | 重試一次 |
 | 全部 | 用 Python urllib 打公開 API 回 403 `error code: 1010` | 預設 User-Agent 被 edge 擋；改用類似 curl 的 User-Agent |
 | oracle | SSH banner timeout、`Exceeded MaxStartups` | 多半是 RAM 和 swap 用完；看 `~/.local/log/memory-snapshot.log`。重置方式見 skill |
-| swop | Claude 回 `Invalid API key`（401） | 該機的 `ANTHROPIC_API_KEY` 過期；只比對 SHA-256 前綴，更新後重啟 Runner 並重開 session |
+| swop | Claude 回 `Invalid API key`（401）或 `Credit balance is too low` | Claude 沒走訂閱入口，見 [訂閱入口](../anthropic/claude-subscription-launcher.md)；不要換 key 或改環境變數 |
+| swop | Codex 沙箱跑不了任何指令：`orchestrator_helper_launch_failed ... (os error 3)` | npm 裝在 WinGet Node 目錄下，`codex-windows-sandbox-setup.exe` 完整路徑 274 字元，超過 260 就啟動不了。從短路徑啟動 `codex.exe` 能過這關，但 SSH 下接著回 `timed out after 15000ms connecting runner pipe-in`，尚未解決 |
 | swop | 排程的 `LastTaskResult` 是 `0x800710E0` | 正常：Runner 已在跑，`IgnoreNew` 擋下重複啟動 |
 | swop | 用 SSH 跑 winget 後找不到指令 | 不會建立 `WinGet\Links`；把套件目錄加到 User PATH。`codex` 只在 launcher 的 PATH 裡 |
 | 全部 | 升級後 Codex 因帳號額度用完，無法做驗收 | 改開一個 Claude（haiku）測試 session，確認回覆後封存（2026-12-19 用過） |

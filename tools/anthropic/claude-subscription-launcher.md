@@ -2,7 +2,7 @@
 title: Claude Code fleet 訂閱啟動入口
 scope: tools/anthropic
 status: active
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # 訂閱入口與更新方式
@@ -27,6 +27,15 @@ ln -sfn "$HOME/.local/bin/claude" "$(npm prefix -g)/bin/claude"
 claude --version
 claude auth status
 ```
+
+## 某台機器的 Claude 走成 API 計費時
+
+症狀：`Credit balance is too low`，或 `claude auth status` 顯示 `authMethod: api_key`。**先看其他機器怎麼設，再照同一套補那台**，不要自己想新做法：
+
+- 不要刪除或改名 `ANTHROPIC_API_KEY`，也不要從 HAPI runner 的環境拿掉。每台的 shell 和 runner 都帶著它，只有 Claude 入口濾掉。
+- 缺的通常是入口，或那台還沒有訂閱登入。登入由使用者執行 `claude auth login --claudeai`，遠端機器用 `ssh -t`。
+- Windows `swop` 的入口是 `~\.local\bin\claude.exe`，由 transfer_MAC `scripts/windows/claude-launcher.cs` 編譯。HAPI 在 Windows 最先找這個路徑，而且無法啟動 `.cmd`，所以 `claude.cmd` 會被繞過。
+- 驗證要從 HAPI 開一個 Claude session，確認程序是 `hapi` → 入口 → 真正的 `claude`，並實際回一句話。
 
 ## 更新後入口被覆寫
 
