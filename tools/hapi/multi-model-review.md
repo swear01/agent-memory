@@ -17,7 +17,7 @@ tags: [hapi, review, codex, claude, agy, gemini, cursor, grok, dsh, pi, deepseek
 | agent | 高權限值 | 備註 |
 |---|---|---|
 | claude | `auto` | 省略時是 `default`（Manual） |
-| codex | `yolo` | `read-only` 連 FINDINGS.md 都寫不了 |
+| codex | `yolo` | 只限這種審查，平常的 session 用 `autoReview`。`read-only` 連 FINDINGS.md 都寫不了 |
 | agy（Gemini） | `always-proceed` | 另一個是 `request-review` |
 | cursor | `yolo` | |
 | grok | `bypassPermissions` | 明確傳 `yolo` 會被拒（bad_args），claude、agy 也一樣。upstream 讓 `yolo` 自動轉成各 agent 的模式；裝到含此修正的版本前仍用原生名稱 |
