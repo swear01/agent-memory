@@ -16,12 +16,13 @@ tags: [minimal-harness, context, claude-desktop, codex, antigravity, grok-build,
 | Antigravity | 模型選單 → Main Agent → `minimal`（讀 `~/.gemini/config/agents/minimal.md`）；選一次後新對話沿用，舊對話不變 | `~/.gemini/antigravity/conversations/*.db` 的 `gen_metadata`（protobuf） |
 | Grok Build（Cursor） | 沒有換 system prompt 的方法 | 本機對話：`~/.grok/agent-host-daemon/sessions/<id>/session.sqlite` 的 root blob 有各類別 token；雲端對話只在 UI 的 Context Usage 看得到 |
 
-GUI 的 agent 忘記內建瀏覽器或檔案面板時：
+GUI 的 agent 忘記內建瀏覽器或檔案檢視時：
 
-- Claude：`lean-tools` 要讓 `preview_start` 和 `show_pane` 保持載入。App 的 prompt 說瀏覽器工具已載入，延後載入時 agent 就以為沒有。
-- Codex：瀏覽器和檔案連結的提醒靠全域 `AGENTS.md`，極簡 prompt 沒有。
-- Antigravity：自訂 agent 叫內建瀏覽器會得到 `subagent "browser" not found or not allowed to be invoked`，frontmatter 沒有欄位能放行；要用瀏覽器就換回預設 agent 開新對話。檔案連結要用 `file://`。
-- Grok Build：不讀全域 `AGENTS.md`，跨專案規則只能放帳號的 Customize → Rules。瀏覽器是 `cursor-ide-browser`，開檔案是 `cursor-app-control` 的 `open_resource`，都要先用 `GetDynamicTools` 查。
+- Codex 會忘：它用 shell 的 `open` 開檔案和自己做的網頁，結果跑到外部 app。由 `render-codex-quota` 裝的 `SessionStart` hook 提醒，只認桌面版才有的 `CODEX_INTERNAL_ORIGINATOR_OVERRIDE=Codex Desktop`，終端機不受影響。改 hook 後要重開 app。
+- Claude 不會忘，不用加提醒。用沒有顯示在視窗的 session 測，`show_pane` 會失敗，它才改用 `open`，不要當成忘記。
+- Antigravity 的自訂 agent 叫任何內建子代理都得到 `subagent "browser" not found or not allowed to be invoked`，GUI 和終端機都一樣，是[上游 bug](https://github.com/google-antigravity/antigravity-cli/issues/1225)。`inheritCustomizations`、`allowedSubagents`、先 `define_subagent` 再轉叫都沒用。修好前，要用瀏覽器就換回預設 agent 開新對話。檔案連結要用 `file://`。
+- Grok Build 不讀全域 `AGENTS.md`，跨專案規則只能放帳號的 Customize → Rules。
+- 測外掛修改前後時，`local` marketplace 的外掛是從 repo 資料夾直接載入，只改 `~/.claude/plugins/cache` 沒有效果。
 
 容易踩的點：
 
