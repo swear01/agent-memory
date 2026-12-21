@@ -21,7 +21,7 @@ GUI 的 agent 忘記內建瀏覽器或檔案檢視時：
 - Codex 會忘：它用 shell 的 `open` 開檔案和自己做的網頁，結果跑到外部 app。由 `render-codex-quota` 裝的 `SessionStart` hook 提醒，只認桌面版才有的 `CODEX_INTERNAL_ORIGINATOR_OVERRIDE=Codex Desktop`，終端機不受影響。改 hook 後要重開 app。
 - Claude 不會忘，不用加提醒。用沒有顯示在視窗的 session 測，`show_pane` 會失敗，它才改用 `open`，不要當成忘記。
 - Antigravity 的自訂 agent 叫任何內建子代理都得到 `subagent "browser" not found or not allowed to be invoked`，GUI 和終端機都一樣，是[上游 bug](https://github.com/google-antigravity/antigravity-cli/issues/1225)。`inheritCustomizations`、`allowedSubagents`、先 `define_subagent` 再轉叫都沒用。修好前，要用瀏覽器就換回預設 agent 開新對話。檔案連結要用 `file://`。
-- Grok Build 不讀全域 `AGENTS.md`，跨專案規則只能放帳號的 Customize → Rules。
+- Grok Build 不會忘（使用者實測），不用加提醒。它不讀全域 `AGENTS.md`，跨專案規則只能放帳號的 Customize → Rules。Claude 的電腦操控不能在裡面打字，要測得請使用者送出題目。
 - 測外掛修改前後時，`local` marketplace 的外掛是從 repo 資料夾直接載入，只改 `~/.claude/plugins/cache` 沒有效果。
 
 容易踩的點：
