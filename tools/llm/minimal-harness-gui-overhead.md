@@ -3,7 +3,7 @@ title: 量各家 GUI 的預設 context，以及極簡 prompt 在 GUI 怎麼才�
 scope: tools/llm
 status: active
 created: 2026-12-21
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [minimal-harness, context, claude-desktop, codex, antigravity, grok-build, cursor]
 ---
 
@@ -31,4 +31,6 @@ tags: [minimal-harness, context, claude-desktop, codex, antigravity, grok-build,
 - 先 `git pull` skillshare 來源並 `skillshare sync`，再跑 `shelf/tools/minimal-harness/install.py`、Codex catalog 更新、`render-codex-quota`。設定備份在各 home 的 `~/.local/share/minimal-harness-backup-20261221/`。
 - **不要在 Linux 跑 `sync-ai-agent-configs.py render-mcp`**：它會建立 `~/Library/Application Support/Claude/` 和 Zed 設定。改為 import 該檔案，只對存在的檔案呼叫 `update_json_object`、`update_codex_config`。
 - **headless 測試沒給核准時，`grok -p` 和 `agy -p` 會「成功」結束（exit 0）但沒跑指令**，原廠也一樣，別當成部署壞掉。Grok 用 `--permission-mode auto`（`acceptEdits` 不夠），agy 用 `--dangerously-skip-permissions`。讓 Grok 用 `grok -p` 開子代理時也要帶 auto（shared-skills#106）。
+- Windows `swop`：只裝得上 Pi extension、Grok agent 和 Codex catalog；Claude 與 agy 的 launcher 不支援 Windows，維持原廠。
+- 更新 catalog 後核對 `~/.codex/config.toml` 的 `model` 仍在清單內。舊世代不會報錯，只警告 `Model metadata for ... not found`，一句話約 12 萬 token。
 - HAPI 驗證用 `hapi spawn-peer --machine <host>`，`--dir` 必須在該 runner 使用者的家目錄底下；zeus runner 是 `swear02`。

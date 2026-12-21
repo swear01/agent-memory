@@ -5,7 +5,7 @@ project: hapi
 tags: [pi, deepseek, hapi, nfs, peer-tools, approval, stall]
 status: active
 created: 2026-12-13
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # Pi 呼叫 tool 後「突然停住」通常不是 DeepSeek 斷線
@@ -31,12 +31,11 @@ updated: 2026-12-21
 - 實驗：任務是「在這台機器上找 epfl 目錄」，用 `--append-system-prompt` 比較，每組跑 6 次、每次取前 3 個 bash 呼叫。不加提示時 18 次只有 5 次設 timeout。加上 4 個字的 `Always pass bash timeout.` 之後 18/18 都有設，值多半是 60 或 120 秒。加 9 個字的版本是 16/18。樣本小，只有一種任務。
 - 社群做法：`@cad0p/pi-bash-timeout` 和 `@mrclrchtr/supi-bash-timeout`（設定檔 `~/.pi/agent/supi/config.json`）會在模型沒給 timeout 時補 120 秒，模型自己給的值不動。Claude Code 的 bash 預設 2 分鐘（`BASH_DEFAULT_TIMEOUT_MS`），Codex 在 issue #4775 之後也加了預設 timeout。
 
-## 目前部署狀態（2026-12-13）
+## 目前部署狀態
 
 - **guard v2**（sha256 `689928be…ecb0c0`）：在原本擋 home 掃描的功能之外，`before_agent_start` 只對 DeepSeek 在 system prompt 加上 `Always pass bash timeout.`。統一的 AGENTS.md 是 Claude、Codex、Pi 共用的捷徑，所以 Pi 專用的提示放在擴充裡（另一個選項是 `~/.pi/agent/APPEND_SYSTEM.md`，但會套用到所有模型）。`sync-ai-agent-configs.py` 不管 Pi 的擴充和套件，transfer_MAC 裡的 `config/snapshot/home/.pi/` 是舊的快照，不會被套用回機器上。
 - **`npm:@cad0p/pi-bash-timeout@0.1.1`**：使用者選的，裝在 `settings.json` 的 `packages`。它把 Pi 的 bash tool 包一層，模型沒給 timeout 時補 120 秒，模型自己給的值不動。原始碼 124 行，沒有依賴。
-- **已部署並驗證**：Linux 共用 home（mazu、athena、zeus、cthulhu、valkyrie，`settings.json` 的 inode 完全相同）、Mac、oracle、su_zeus。每台都驗證了三件事：DeepSeek 掃 home 被擋、DeepSeek 自己設 timeout、模型不給 timeout 的 `sleep 140` 在 120 秒被砍。
-- **swop 還沒裝**：部署時離線（Tailscale 顯示 52 分鐘沒上線），上面還是 v1 guard、沒有套件。等它上線後要補裝。
+- **已部署並驗證**：Linux 共用 home（mazu、athena、zeus、cthulhu、valkyrie，`settings.json` 的 inode 完全相同）、Mac、oracle、su_zeus、swop。每台都驗證了三件事：DeepSeek 掃 home 被擋、DeepSeek 自己設 timeout、模型不給 timeout 的 `sleep 140` 在 120 秒被砍。
 
 ## DeepSeek 專用防護
 
