@@ -16,6 +16,13 @@ tags: [minimal-harness, context, claude-desktop, codex, antigravity, grok-build,
 | Antigravity | 模型選單 → Main Agent → `minimal`（讀 `~/.gemini/config/agents/minimal.md`）；選一次後新對話沿用，舊對話不變 | `~/.gemini/antigravity/conversations/*.db` 的 `gen_metadata`（protobuf） |
 | Grok Build（Cursor） | 沒有換 system prompt 的方法 | 本機對話：`~/.grok/agent-host-daemon/sessions/<id>/session.sqlite` 的 root blob 有各類別 token；雲端對話只在 UI 的 Context Usage 看得到 |
 
+GUI 的 agent 忘記內建瀏覽器或檔案面板時：
+
+- Claude：`lean-tools` 要讓 `preview_start` 和 `show_pane` 保持載入。App 的 prompt 說瀏覽器工具已載入，延後載入時 agent 就以為沒有。
+- Codex：瀏覽器和檔案連結的提醒靠全域 `AGENTS.md`，極簡 prompt 沒有。
+- Antigravity：自訂 agent 叫內建瀏覽器會得到 `subagent "browser" not found or not allowed to be invoked`，frontmatter 沒有欄位能放行；要用瀏覽器就換回預設 agent 開新對話。檔案連結要用 `file://`。
+- Grok Build：不讀全域 `AGENTS.md`，跨專案規則只能放帳號的 Customize → Rules。瀏覽器是 `cursor-ide-browser`，開檔案是 `cursor-app-control` 的 `open_resource`，都要先用 `GetDynamicTools` 查。
+
 容易踩的點：
 
 - Claude 桌面版自己附加約 26,700 字元的 system prompt，關不掉。能省的是工具定義：mod 用 `tool.describe` 回 `isDeferred: true`。`ccd_turn__*` 和 `Claude_Browser__get_page_text`／`read_page` 要保持載入，中途才載入會讓整段 prompt cache 失效。
