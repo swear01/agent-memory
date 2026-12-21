@@ -7,7 +7,7 @@ updated: 2026-12-21
 
 # Vault Hunters Remastered small-server operations
 
-> **遊戲伺服器已停用**：`vault-hunters.service` 於 2026-11-19 依使用者要求 `disable --now`；2026-12-21 使用者再次確認已停止，兩個公開入口的 TCP 25565 皆連不上。以下「執行中」的描述是停用前的狀態，規劃 utux 資源時不必替它保留。備份計時器 11/19 時仍在排程，之後未再查。
+> **遊戲伺服器已停用**：`vault-hunters.service` 於 2026-11-19 依使用者要求 `disable --now`；2026-12-21 使用者再次確認已停止，兩個公開入口的 TCP 25565 皆連不上。以下「執行中」的描述是停用前的狀態，規劃 utux 資源時不必替它保留。備份計時器於 2026-12-21 依使用者要求 `disable --now`，舊備份已清除，只留 Gaia 上 swear02 家目錄 `backups/utux-vault-hunters/daily-20261221T052441Z.tar.gz`（與伺服器目錄逐檔比對一致）。重啟伺服器時要一併 `enable --now vault-hunters-backup.timer`。
 
 - 非正式、無獨顯主機上的朋友服使用官方 Server Pack 2.0.4（CurseForge file 8502840），客戶端對應 CurseForge 2.0.3（file 8502758）；兩者底層核心模組皆為 `the_vault-1.18.2-20.0.3-remastered.6872.jar`（SHA256: fc6adfeb... 一致）、Minecraft 1.18.2、Forge 40.3.11、Java 17，官方 ZIP 的 manifest 殘留 2.0.1 字樣。官方 Server Pack 的 `config/bcc-common.toml` 殘留 `modpackVersion = "2.0.2"`，導致 Better Compatibility Checker 判斷版本不合報紅叉，已手動修正為 `2.0.3` 與主流客戶端一致。升級前重新核對官方版本與 client/server 相容性；不要把舊版 Third Edition 當作同一模組包。
 - 伺服器說明（MOTD）設為 `dvlab server`；伺服器圖示 `server-icon.png` 採用 DVLab 官方 Logo（64x64 RGBA）。
