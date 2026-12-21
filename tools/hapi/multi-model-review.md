@@ -23,7 +23,7 @@ tags: [hapi, review, codex, claude, agy, gemini, cursor, grok, dsh, pi, deepseek
 | codex | `yolo` | `read-only` 連 FINDINGS.md 都寫不了 |
 | agy（Gemini） | `always-proceed` | 另一個是 `request-review` |
 | cursor | `yolo` | |
-| grok | `bypassPermissions` | 不接受 `yolo`（bad_args） |
+| grok | `bypassPermissions` | 明確傳 `yolo` 會被拒（bad_args），claude、agy 也一樣；[#3025](https://github.com/tiann/hapi/pull/3025) 讓 `yolo` 自動轉成各 agent 的模式，2026-12-21 開 PR，裝到含此修正的版本前仍用原生名稱 |
 | opencode | `yolo` | |
 | dsh（DeepSeek） | 無 | 只接受 `read-only`／`default`（`auto`、`safe-yolo` 都被拒）；只支援 remote mode |
 | pi | `yolo` | 2026-12-14 實測：`yolo` 開成功，`auto` 被拒（`not supported by pi`）；省略模式會被 Claude auto 分類器擋成「Undermining Oversight」，所以 pi 一律明確帶 `yolo` |
