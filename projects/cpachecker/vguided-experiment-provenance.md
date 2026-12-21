@@ -5,7 +5,7 @@ scope: project
 tags: [vguide, experiments, provenance, preregistration]
 status: active
 created: 2026-08-30
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 ## 凍結與啟動
@@ -28,7 +28,4 @@ updated: 2026-12-21
 - **STOP sentinel 已出現但 coordinator 沒收到結果。** 等真實 supervisor 寫完 summary，再送 hash、計數、exit 與 STOP reason，核驗送出回條。CLI accepted 不等於已讀。保存 frozen runtime 與當前 PR head 的區別；review 通過、merge、分派結案和實驗受採納分開。
 
 - 啟動前核對實際選集用途、成員順序及內容，避免把 `excluded_trivial_solved` 當 non-trivial 目標。誤跑結果保留其真實範圍，重跑用獨立輸出目錄。
-- **2026-12-15 已瘦身 `~/cpachecker-experiments`（140G → 12G）。** 已刪除 solver/JNI libs、jar、`.venv`、`lib/native`、`cfa.dot`、CPAchecker `Report.html`／`Counterexample.*.html`、`source.tar` 與 runtime tarball。其餘 >1M 的檔案（如 `refinements.jsonl`、`task_summary.json`、`REGISTRY-DIRECT.json`、`CPALog.txt`、`cpa.log`、benchexec table）都原地壓成 `*.zst`，用 `zstdcat` 讀；README 與各 `REPORT.md` 不變。舊報告的 runnable checker 讀原始路徑會失敗，要先 `zstd -d` 對應檔案；被刪的 runtime 和 viewer 需從 cpachecker repo 重建。
-
-- **2026-12-16 研究資料歸檔。** 查舊 issue 的本機證據路徑時，先在共用 home 的 `~/Documents/archive/` 執行 `sha256sum -c cpachecker-experiments.tar.zst.sha256`，再用 `tar --zstd -xf cpachecker-experiments.tar.zst -C <task-dir>` 解到已有的任務目錄。解出的 `cpachecker-experiments/` 保留論文、清單、結果、日誌、分析腳本與後期報告，個別檔案仍可能需要 zstd 解壓。舊絕對路徑請對應到解壓根目錄。
-- 此次捨棄 `runs/` 下的 `refinements.jsonl` 和 `refinements.jsonl.zst`、生成的 `cfa__*.dot`、Java class、Python 快取及舊鎖檔。若分析依賴這些逐步軌跡，先查 `reports/` 或 `records/` 是否有獨立證據，缺資料時註明重現限制。GitHub issue 摘要與 Zenodo 早期版本均無法還原所有本機紀錄。
+- 目錄瘦身與研究資料歸檔後，讀舊路徑或舊報告的方法見 [實驗目錄歸檔紀錄](vguide-experiment-archive-2026-12.md)。

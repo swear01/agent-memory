@@ -4,11 +4,11 @@ scope: tools/pi
 status: active
 confidence: high
 created: 2026-08-26
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [pi, pi-web-access, web-search, fleet]
 ---
 
-以 `playground/docs/web-search-toolkit-plan.md` 及現行安裝的 extension 核對版本與能力。2026-08-26 的實測為 `pi-web-access` 0.25.0，8/30 已有 0.27.0 部署紀錄。不要從這些歷史 rollout 推定目前安裝、可用 provider 或帳戶額度；[Pi 安裝核對](../hapi/fleet-codex-pi-install.md) 說明如何讀回實際本機入口。
+以 `playground/docs/web-search-toolkit-plan.md` 及現行安裝的 extension 核對版本與能力。2026-08-26 的實測為 `pi-web-access` 0.25.0，8/30 已有 0.27.0 部署紀錄。不要從這些歷史 rollout 推定目前安裝、可用 provider 或帳戶額度；[Pi 安裝核對](../cli/fleet-agent-tools-upgrade.md) 說明如何讀回實際本機入口。
 
 ## 可重現的設定坑
 

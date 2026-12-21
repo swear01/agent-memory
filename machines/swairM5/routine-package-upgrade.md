@@ -5,9 +5,8 @@ machine: swairM5
 tool: homebrew, npm, mas, pi
 status: active
 confidence: high
-evidence: 2026-11-19 季度升級實測（brew formula/cask、npm global、uv tool、skillshare CLI、pi 0.87.1→1.5.2）。
 created: 2026-11-19
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - upgrade
   - npm

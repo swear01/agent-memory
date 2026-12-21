@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: HAPI v0.36.7 和 upstream 6f7420aa6 原始碼、定向測試、Claude Code 2.1.302 stream-json 實測；2026-11-28 GitHub 讀回 #2259、#1981、#2229 皆已合併。
 created: 2026-10-21
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - hapi
   - claude

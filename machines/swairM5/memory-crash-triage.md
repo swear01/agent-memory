@@ -4,13 +4,13 @@ scope: machines/swairM5
 machine: swairM5
 status: active
 created: 2026-11-30
-updated: 2026-11-30
+updated: 2026-12-22
 tags: [macOS, jetsam, memory, Chromium, Electron, renderer, Godot, subagents]
 ---
 
 # swairM5 「記憶體 bug」排查
 
-使用者說「常有記憶體 bug」時，不要只看當下的 `memory_pressure`。等到查的時候高峰通常已經過了，例如 2026-11-30 查時空閒 72%、swap 只用 0.6 GB。
+使用者說「常有記憶體 bug」時，不要只看當下的 `memory_pressure`。等到查的時候，高峰通常已經過了。
 
 ## 每天的 JetsamEvent 多為良性
 
@@ -23,9 +23,7 @@ tags: [macOS, jetsam, memory, Chromium, Electron, renderer, Godot, subagents]
 
 Brave 分頁當掉、Antigravity／Claude／Codex 黑屏時，Chromium 和 Electron 常常不留 crash dump，`log show` 在那幾秒也可能是空的。
 
-可以用 `ps -axo pid,lstart,command | grep type=renderer` 比對各 App renderer 的啟動時間。
-
-2026-11-30 02:03:56，四個 App 的 renderer 在同一秒一起重啟，但 GPU 程序都沒有重啟。同一時間，Ascend 約有 8 個背景 subagent 正在並行跑 Godot 測試，其中幾個開了有視窗的 Godot（透過 `launch.sh`），負載到 9。
+用 `ps -axo pid,lstart,command | grep type=renderer` 比對各 App renderer 的啟動時間。曾觀察到四個 App 的 renderer 在同一秒一起重啟、GPU 程序卻沒有重啟，同時約 8 個背景 subagent 正並行跑 Godot 測試，其中幾個開了有視窗的 Godot（透過 `launch.sh`），負載曾到 9。
 
 因果還沒證實，但這種情況應先懷疑並行的 Godot／GPU 負載。
 

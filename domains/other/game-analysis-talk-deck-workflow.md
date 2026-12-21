@@ -4,9 +4,8 @@ scope: domains/other
 tool: Claude Artifact (Slides type), agy/Gemini, Pillow, pdftoppm
 status: active
 confidence: high
-evidence: 2026-11 前程似錦與 TIS-100 兩場讀書會簡報實作；TIS-100 於 2026-11-17 實際報告完畢。
 created: 2026-11-17
-updated: 2026-11-24
+updated: 2026-12-22
 tags:
   - slides
   - artifact
@@ -43,7 +42,7 @@ tags:
 ## 審稿
 
 - Gemini 審稿：`agy -p "<prompt>" --model gemini-4-hydrogen-high --print-timeout 600s`。每條意見都要查證；它會錯（按鈕名、彩蛋指令）也會抓到真問題。
-- agy 非互動模式會拒絕 read_file，結果沒有輸出。要把所有內容直接寫進 prompt，開頭加「不要使用任何工具或讀檔」，並在空目錄執行（2026-11-21 GSAT 實習報告驗證過）。
+- agy 非互動模式會拒絕 read_file，結果沒有輸出。要把所有內容直接寫進 prompt，開頭加「不要使用任何工具或讀檔」，並在空目錄執行。
 - 要對講稿做深改時，先請 Gemini 列出缺少的資訊、問使用者，拿到答案再改寫，不要只用手邊素材硬寫。
 
 ## pptx 渲染檢查

@@ -2,20 +2,47 @@
 title: Correct2026 考試 AI app：畫面只放答案
 scope: projects/correct2026
 status: verified
-updated: 2026-12-14
+updated: 2026-12-22
 tags: [Correct2026, ExamAI, UI, android, webview]
 ---
 
-- **答案頁只顯示重點（答案）。** 使用者明確要求：不要長篇規則原文、提示、說明、網路標籤之類擋住答案；學號參數只列算好的值，規則文字不顯示，只有出錯才顯示一行短警告。新增任何 UI 文字前先問「考試當下需要嗎」。
-- **回報也要短。** 使用者不想聽額外解釋（例如連線細節），只講結果。
-- **APK 裡 worker 不能從 file:///android_asset 載入。** WebView 讀不到該路徑的 worker 腳本（fetch/XHR 也失敗），onerror 無訊息→「沙盒錯誤」。改用 Blob URL（`calcWorker` 函式原始碼），頁面 CSP 需 `worker-src blob:` 與 `'unsafe-eval'`。e2e 用 http 載入測不到這類問題。
-- **真機除錯法。** 本機有 SDK（/opt/homebrew/share/android-commandlinetools）與 `~/.android/correct2026-release.keystore`（密碼 vault 項目「Correct2026-final-solution Android Keystore」）；暫時加 `WebView.setWebContentsDebuggingEnabled(true)` 自建、同簽章 `adb install -r -d` 不丟資料，`adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>` 後用 Playwright `connectOverCDP` 在手機 WebView 內跑 JS。
-- **答案別存 localStorage。** 約 5 MB 上限，滿了 `setItem` 丟例外被吞掉，重開 app 只剩舊快照（答案「消失」）。答案已改存 IndexedDB `kv`。
-- **MIUI 背景斷網。** app 切到背景，請求就變成 Failed to fetch；作答中開 dataSync 前景服務（KeepAlive）才保得住網路。
-- **裝新版前先確認沒在作答。** 裝版會重啟 app，中斷正在作答的工作。`adb forward tcp:8090 tcp:8080` 後 `curl /state`（loopback 免熱點）看 jobs 有沒有 `run`。dbg 版的 VERSION_CODE 不要超過下一個 release，否則會 INSTALL_FAILED_VERSION_DOWNGRADE。
+考試 app 的畫面只放答案，其他文字不可以擋住答案。遇到 WebView、APK、MIUI 或安裝問題時，看下面對應的段落。
 
-- The user's name (for exam name questions) is stored only on the phone (the 姓名 field, localStorage `eai_sname`) because the repo is public; never put it in the code.
-- Answer board: no "我寫的" column. Wrong answers show in red text; confidence shows as the row tint (yellow = medium, red = low).
-- Phone providers (2026-12-14): claude-haiku-5-5, gpt-6-luna (gpt-6.1-luna doesn't exist), gemini-4-hydrogen, OpenCode hy4-flash, all enabled.
-- Computer viewer: columns read top to bottom so consecutive questions can be copied in order. A left-to-right masonry grid was tried and rejected. A wide answer stays in its column, shrunk to as small as 55%, then scrolls sideways.
-- Reply to the user in Chinese, briefly.
+## 畫面與回覆
+
+- 答案頁只顯示答案與重點。不要顯示長篇規則原文、提示、說明或網路標籤。
+- 學號參數只列算好的值。規則文字不顯示，只有出錯時才顯示一行短警告。
+- 新增任何 UI 文字前先問：考試當下需要嗎？
+- 答案看板沒有「我寫的」欄。錯誤答案用紅字；信心度用列底色（黃 = 中，紅 = 低）。
+- 電腦版檢視器的欄位由上到下排，讓連續題目可以依序複製。試過由左到右的 masonry grid，已棄用。寬答案留在原欄，縮到最小 55%，再橫向捲動。
+- 回覆使用者用中文，簡短，只講結果。使用者不想聽額外解釋（例如連線細節）。
+
+## APK 與 WebView
+
+- APK 裡 worker 不能從 `file:///android_asset` 載入。WebView 讀不到該路徑的 worker 腳本（fetch/XHR 也失敗），onerror 沒有訊息，頁面就顯示「沙盒錯誤」。
+- 改用 Blob URL（見 `calcWorker` 函式原始碼）。頁面 CSP 需要 `worker-src blob:` 與 `'unsafe-eval'`。
+- e2e 用 http 載入測不到這類問題。
+
+## 真機除錯
+
+- 本機有 SDK（`/opt/homebrew/share/android-commandlinetools`）與 `~/.android/correct2026-release.keystore`。密碼在 vault 項目「Correct2026-final-solution Android Keystore」。
+- 暫時加 `WebView.setWebContentsDebuggingEnabled(true)` 自建，用同簽章的 `adb install -r -d`，資料不會丟。
+- `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>` 後，用 Playwright `connectOverCDP` 在手機 WebView 內跑 JS。
+
+## 儲存
+
+- 答案不要存 localStorage。它約 5 MB 上限，滿了時 `setItem` 丟出的例外會被吞掉，重開 app 只剩舊快照，答案會「消失」。答案改存 IndexedDB `kv`。
+- 使用者的姓名（考試姓名題用）只存在手機上（姓名欄，localStorage `eai_sname`），因為 repo 是公開的。不要放進程式碼。
+
+## 網路
+
+- MIUI 會在 app 切到背景時斷網，請求變成 Failed to fetch。作答中要開 dataSync 前景服務（KeepAlive）才保得住網路。
+
+## 安裝新版
+
+- 裝版會重啟 app，會中斷正在作答的工作。裝前先確認沒在作答：`adb forward tcp:8090 tcp:8080` 後 `curl /state`（loopback，不需熱點），看 jobs 有沒有 `run`。
+- dbg 版的 VERSION_CODE 不要超過下一個 release，否則會出現 INSTALL_FAILED_VERSION_DOWNGRADE。
+
+## Providers
+
+- 手機上的 providers：claude-haiku-5-5、gpt-6-luna（gpt-6.1-luna 不存在）、gemini-4-hydrogen、OpenCode hy4-flash，全部啟用。

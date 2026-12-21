@@ -3,7 +3,7 @@ title: Personal application writing and artifact verification
 scope: domains/other
 status: active
 confidence: high
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - application-writing
   - autobiography

@@ -12,7 +12,7 @@ tags:
   - backfill
   - recovery
 created: 2026-08-26
-updated: 2026-08-26
+updated: 2026-12-22
 ---
 
 # Interrupted Codex state DB backfill
@@ -26,14 +26,9 @@ Confirm the runner, Codex login, `sqlite_home`, DB integrity, active Codex
 processes, and the `backfill_state` row before changing anything. Do not delete
 or replace a healthy database. If there is no live worker and `updated_at` is
 older than the lease, start Codex directly on that host and let it run until
-the state becomes `complete`; a short HAPI launch timeout is not long enough
-for a large shared rollout directory.
+the state becomes `complete`; a short HAPI launch timeout is not long enough for
+a large shared rollout directory.
 
-On cthulhu, a direct Codex 0.149.0 YOLO exec safely reclaimed the expired lease,
-expanded the state DB from 82 to 953 thread rows, marked the backfill complete,
-and returned `OK`. `codex doctor --json` separately confirmed the installation,
-auth, network, database integrity, and host-local `sqlite_home` were healthy. A
-new runner-spawned HAPI Codex YOLO session then started normally and returned
-`OK`. The concurrent `stale arg0 temp dirs` cleanup warning also appeared during
-the successful run, so it was not the crash cause; do not clean shared temp
-state while other agents are active.
+- 實際案例中，直接執行 Codex 0.149.0 的 YOLO exec 接手了過期的 lease，並把 backfill 推到 `complete`。這只是一次觀察。
+- 用 `codex doctor --json` 檢查安裝、auth、網路、database integrity 與 host-local `sqlite_home`。
+- 執行中出現的 `stale arg0 temp dirs` 清理警告不是崩潰原因。其他 agent 運作時不要清理共用 temp 狀態。

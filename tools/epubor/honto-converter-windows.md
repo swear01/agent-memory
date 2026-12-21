@@ -4,7 +4,7 @@ scope: tool-specific
 tool: Epubor Honto Converter
 status: active
 created: 2026-09-21
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [honto, epubor, drm, windows, ebook, japanese]
 ---
 
@@ -31,4 +31,4 @@ tags: [honto, epubor, drm, windows, ebook, japanese]
 
 ## 實例
 
-- 2026-09-21：《大学の日本語 初級 ともだち Vol.2［第2版］》（Honto ¥2,750，DIVF4，133MB）→ 370 頁 PDF（79.6MB），放 `G:\My Drive\document\學校講義\碩一\日文二上\大學的日本語 ともだちVol.2 課本.pdf`。
+- DIVF4 書（133MB）轉出 370 頁、79.6MB 的 PDF，輸出於 `G:\My Drive\document\學校講義\碩一\日文二上\大學的日本語 ともだちVol.2 課本.pdf`。

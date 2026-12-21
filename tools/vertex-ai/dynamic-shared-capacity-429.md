@@ -2,7 +2,7 @@
 title: Vertex AI Gemini shared capacity and 429 RESOURCE_EXHAUSTED
 scope: tools/vertex-ai
 status: verified-with-limits
-updated: 2026-10-21
+updated: 2026-12-22
 ---
 
 # Vertex AI Gemini throughput and 429
@@ -11,4 +11,8 @@ Vertex AI Gemini pay-as-you-go can use Dynamic Shared Quota (DSQ): requests draw
 
 Google's error guide also lists project quota exhaustion as another 429 cause, so inspect the exact error and quota state before attributing every 429 to shared capacity. For `Resource exhausted, please try again` on pay-as-you-go/DSQ, Google describes temporary shared-pool demand and recommends retrying with exponential backoff; avoid rapid repeated requests. A 429 may clear as capacity changes. See [Vertex AI inference API errors](https://cloud.google.com/vertex-ai/generative-ai/docs/model-reference/api-errors) and [throughput quota / DSQ](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/resources/throughput-quota).
 
-Verified 2026-10-21 in the TOEFL sprint project: a global-endpoint Gemini audio request succeeded for Q01 on retry and Q08 on first attempt, while Q01's first request and Q02 returned HTTP 429 `RESOURCE_EXHAUSTED` with `Resource exhausted. Please try again later.` A quota-info CLI query did not complete, so this run could not distinguish project quota from shared-pool contention conclusively. The safe response was to stop the batch and preserve successful results, rather than hammer the endpoint. Audio upload/response success proves the path works, not that generated pronunciation or TOEFL scores are calibrated.
+## 429 batch 的處理
+
+- 在 global endpoint 上出現 `Resource exhausted. Please try again later.` 時，停止該 batch，保留已成功的結果，稍後再重試。不要快速連續重送，避免打爆 endpoint。
+- 區分 project quota 與 shared-pool 競爭需要檢查 quota 狀態。quota-info CLI 查詢沒有完成，因此兩者目前無法確定（未驗證）。
+- 成功的 audio 上傳與回應只證明路徑可用，不代表產出的發音或 TOEFL 分數經過校準。

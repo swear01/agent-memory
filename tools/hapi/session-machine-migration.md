@@ -19,7 +19,7 @@ tags: [hapi, hub, resume, migration, nfs, codex, claude]
 
 **做法**（hub 在 mazu，`/var/tmp/hapi-hub/hapi.db`）：
 1. 用 hub API 或 `hapi ping-peer --list --all` 篩出舊 machineId 的 session。
-2. 用有 sudo 的帳號執行 `sudo systemctl stop hapi-hub.service`（2026-12-22 起是 system unit），確認 inactive 後才開 DB。hub 執行中直接開 DB 會崩，見 [[tools/hapi/hub-sqlite-lock-crash]]。DB 約 7 GB，整份備份太慢，改成把要動的列（`id, machine_id, metadata, metadata_version`）存成 JSON 留作回滾。
+2. 用有 sudo 的帳號執行 `sudo systemctl stop hapi-hub.service`（system unit），確認 inactive 後才開 DB。hub 執行中直接開 DB 會崩，見 [[tools/hapi/hub-sqlite-lock-crash]]。DB 約 7 GB，整份備份太慢，改成把要動的列（`id, machine_id, metadata, metadata_version`）存成 JSON 留作回滾。
 3. 用 Python `sqlite3` 在一個 transaction 裡改：`machine_id` 欄、`metadata.machineId`、`metadata.host`，`metadata_version` +1。
 4. 啟動 hub，確認本機與公網 HTTP 200，再逐一呼叫 resume API（空 body）。
 5. 被打斷的 session 要送接續提示：說明換了主機、背景程序和 `/tmp` 都沒了，請它先查狀態再從中斷處重跑。用 `hapi ping-peer <id> --message-file <f> --delivery-mode queue`。預設 auto 模式對 idle 目標可能卡好幾分鐘不回；queue 模式幾秒就 accepted。
@@ -36,7 +36,5 @@ tags: [hapi, hub, resume, migration, nfs, codex, claude]
 4. 來源機已經不在線、檔案拿不到的話，就沒辦法接著原 thread 繼續。改用 `hapi spawn-peer --machine <目標>` 開新 session，把舊 session 的摘要貼給它。
 
 **判斷誰要叫醒：** 看最後幾則訊息。最後一則是 agent 的最終回報或問答回覆的，不用叫；最後一則是任務指令、或只有工具呼叫沒有文字的，就是做到一半被打斷。
-
-**驗證（2026-12-11）：** valkyrie 的 13 個 session（6 Claude、6 Codex、1 Grok）全部遷到 athena，resume 後都是 `active`，程序在 athena 用原 thread 起來。舊主機回來後，這些 session 仍屬於目標機，不會和舊主機衝突。
 
 相關：[[tools/hapi/planned-reboot-session-resume]]（同一台重開後自動續跑）。

@@ -2,18 +2,18 @@
 title: "Codex 語音 WebRTC 斷線與更換網路後改善的驗證界線"
 scope: tools/codex
 status: observed-improvement-root-cause-unconfirmed
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # 已確認的桌面語音斷線
 
-2026-10-15 檢查 macOS ChatGPT/Codex 桌面 App 的保留紀錄，找到八次成功建立通話後的 `Realtime voice connection failed`，來源均為 `source=webrtc`。建立通話到失敗約為 25.5、30.8、44.1、418.4、16.5、57.4、76.0、36.1 秒，沒有固定一分鐘截止的規律。
+macOS ChatGPT/Codex 桌面 App 的保留紀錄中，成功建立通話後仍出現 `Realtime voice connection failed`，來源均為 `source=webrtc`。失敗時間沒有固定的一分鐘截止規律。
 
-失敗通話屬於舊程序 build 20156。App 在台北時間 03:21 重啟後，程序紀錄為 build 20398；安裝版本為 26.1007.71326，當次 updater 檢查顯示 `up_to_date`。未驗證新版是否修復語音，不要把目前安裝版本套用到重啟前的失敗紀錄。
+失敗通話屬於舊程序 build 20156。App 重啟後，程序紀錄為 build 20398；安裝版本為 26.1007.71326，updater 檢查顯示 `up_to_date`。未驗證新版是否修復語音，不要把目前安裝版本套用到重啟前的失敗紀錄。
 
 # 使用者回報的改善
 
-同日使用者表示：換到實驗室網路後，語音「好上不少」。把這記為使用者觀察到的改善；原本網路到語音服務的路徑值得優先比較，但根因尚未確定。
+使用者表示：換到實驗室網路後，語音「好上不少」。把這記為使用者觀察到的改善；原本網路到語音服務的路徑值得優先比較，但根因尚未確定。
 
 這段期間 App 也曾重啟並切換 build，不能把改善完全歸因於網路，或宣稱已永久修復。
 

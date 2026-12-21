@@ -2,7 +2,7 @@
 title: HW-Benchmark 七個 40nm designs 的 ASAP7 與 RAM ROM 整合研究
 scope: projects/spec2rtl
 status: subset-timing-verified-full-mamba-and-sram-pending
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 - **七個 40nm 設計被當成既有 ASAP7／CI 涵蓋。** upstream snapshot 的七個完成項是 Keccak、LBP、BCH、Ed25519、Mamba in-proj、Conv、RLE；現有 CI 固定較舊 benchmark 與 Conv/BCH。隔離 ASAP7 實測是 Keccak 三組、LBP 一組、Mamba Exp 單 lane，非完整 Mamba。ASAP7 predictive PDK 的 RVT TT 0.7 V／25 C 與 foundry 40nm SS 0.81 V／125 C 不能視為等條件 PPA。

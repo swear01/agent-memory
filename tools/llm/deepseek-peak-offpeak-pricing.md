@@ -5,7 +5,7 @@ tool: deepseek
 status: active
 confidence: high
 created: 2026-11-02
-updated: 2026-11-02
+updated: 2026-12-22
 tags:
   - deepseek
   - pricing
@@ -16,8 +16,9 @@ tags:
 
 # 規則
 
-來源：DeepSeek 官方價目頁 `https://api-docs.deepseek.com/quick_start/pricing`（2026-11-02 查證）。
-2026-08-16 16:00 UTC 起生效。
+來源：DeepSeek 官方價目頁
+`https://api-docs.deepseek.com/quick_start/pricing`
+自 2026-08-16 16:00 UTC 起生效。
 
 - **尖峰**：週一到週五 01:00–04:00 與 06:00–10:00 UTC，
   也就是北京／台灣時間（UTC+8）**09:00–12:00 與 14:00–18:00**。每天共 7 小時。
@@ -30,8 +31,8 @@ tags:
 # 不要用的舊時段
 
 `16:30–00:30 UTC`（UTC+8 的 **00:30–08:30**）是舊 V3/R1 的夜間折扣，已停用。
-2026-11-02 曾憑模型記憶直接用了這個舊時段，沒查官方頁，結果讓 agentic-ic3 的 gate
-在真正的離峰（平日晚上）乾等，被使用者糾正。
+憑模型記憶使用這個舊時段，會讓 agentic-ic3 的 gate 在真正的離峰（平日晚上）仍然乾等。
 
-**教訓**：價格、時段、配額這類會變的商業規則，一律先查官方頁再用，不要憑記憶；
-寫進排程或轉交給其他 session 前也要附上來源。
+**教訓**：
+- 價格、時段、配額這類會變的商業規則，先查官方頁再用，不要憑記憶。
+- 寫進排程或轉交給其他 session 前，附上來源。

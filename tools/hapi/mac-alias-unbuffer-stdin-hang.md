@@ -6,7 +6,7 @@ machine: mac
 status: active
 confidence: high
 created: 2026-11-12
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - hapi
   - ping-peer
@@ -25,7 +25,7 @@ tags:
 Mac 的 `~/.zshrc` 有 `alias hapi='unbuffer $HOME/.local/bin/hapi'`。Agent 的 Bash tool 也會載入這個 alias。
 `unbuffer`（沒加 `-p`）會把子程序的 stdin 換成 pty，所以 heredoc 或 pipe 的內容根本送不到 hapi。
 hapi 的 fd 0/1/2 都指向 `/dev/ttysNNN`，也沒有任何 TCP 連線，就這樣一直等 stdin 的 EOF。
-`spawn-peer-worktree-grouping.md` 已經記過「不要加 unbuffer」，但這次是 alias 自動加上的，從指令表面看不出來。
+`spawn-peer-failure-triage.md` 已經記過「不要加 unbuffer」，但這次是 alias 自動加上的，從指令表面看不出來。
 
 # 做法
 

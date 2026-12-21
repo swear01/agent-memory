@@ -2,15 +2,16 @@
 title: "新增 drag-drop 路徑要沿用排程附件限制"
 scope: tools/hapi
 status: active
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # 新增 drag-drop 路徑要沿用排程附件限制
 
-保存的 bot finding 指出 drag-drop 只檢查 inactive／sending，略過 attach button 與 paste 既有的 pendingSchedule guard，於是可能送出 backend schema 禁止的排程加附件組合。
+症狀：drag-drop 只檢查 inactive／sending，沒有檢查附件按鈕與貼上已有的 `pendingSchedule` guard，因此可能送出 backend schema 禁止的排程加附件組合。
 
-在共同附件入口保留同一契約，並讓 drop overlay 與游標提示一致反映 disabled。來源回報 overlay 位置與離開行為通過，但未提供排程拒收或真正右側檔案上傳的端到端結果；不能用畫面測試代替整條附件路徑，也不採用其關於合成 DragEvent 絕不可能帶 File 的廣泛說法。
+- 在共同的附件入口保留同一份限制。附件 disabled 時，drop overlay 與游標提示也要一致顯示 disabled。
+- 只有在 dragover 與 drop 辨識出 `Files` payload 後，才呼叫 preventDefault。附件 disabled 時仍要阻止瀏覽器開啟檔案，但不加入附件。
+- 非檔案拖放保留原生行為，例如把選取的文字拖進 composer。
+- 不採用「合成 DragEvent 絕不會帶 File」這個說法。
 
-## 檔案 drop 的預設動作
-
-在 dragover 與 drop 識別 `Files` payload 後才 preventDefault。附件 disabled 時仍須阻止瀏覽器開啟檔案，但不加入附件。非檔案拖放保留原生行為，例如把選取文字拖進 composer。歷史 review 確認兩個拖放問題已被處理，仍有 locale 問題，未重跑瀏覽器驗收。
+未驗證：排程拒收，以及真正從右側拖入檔案上傳的端到端結果。畫面測試不能代替整條附件路徑。另外兩個拖放問題已處理；locale 問題仍在，瀏覽器驗收尚未重跑。

@@ -2,7 +2,7 @@
 title: SCE 的 CCOpt skew-group 要從繞線後的 clock sink 驗證
 scope: projects/cvsd-final-sce
 status: active
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 SCE 用 CCOpt 指定群組 insertion delay 時，先確認成員與設定值，再從完成繞線與 trim 的同一份 DB 量實際到達時間。SCE383 draw d 在 CTS 的 `setup.late` 對 SRAM 和 launch hubs 分別報 1.077、1.159 ns，繞線後 G2 慢角的群組均值卻是 1.2469、1.2032 ns。

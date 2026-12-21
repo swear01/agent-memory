@@ -5,9 +5,8 @@ project: transfer_MAC
 tool: skillshare
 status: active
 confidence: high
-evidence: Successful target sync, nested-skill naming fix, explicit migration precedence, and separate MCP workflow; legacy overlap remains a verification caveat.
 created: 2026-08-18
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - skillshare
   - skills

@@ -8,7 +8,7 @@ evidence: >-
   HAPI web and hub tests cover voice/draft reconciliation, queued-send
   settlements, cancellation races, and restart-safe ambiguous delivery.
 created: 2026-08-20
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - hapi
   - message-delivery
@@ -45,16 +45,14 @@ stale-state problem.
 
 ## Recheck before parking
 
-A historical steer-RPC race lost a wakeup while trySteerActiveTurn awaited the app-server reply, before a waiter was installed. Before parking, recheck the steering mode and whether the queue is nonempty; re-loop only when no pending fallback owns the deferred message. Preserve the non-steerable or ended-turn fallback so it handles the message as a fresh turn.
-
-## Verification of parking fix
-
-## Spawn retry identity after ambiguous HTTP responses
-
-`spawnPeer` 使用 `validateStatus: () => true`，所以 gateway 502/504 會走一般 response 分支，而非 transport catch；此時 Hub 可能已經建立 child。只有明確的 Hub 結構化失敗（`type: error` 且有字串 `code`）能排除一般 ambiguous response；其他錯誤、格式不完整的 success、回傳 remit ID 不符都需保留原請求的 `remitId`。清理未確認時也保留原 ID，不能信任錯誤回應中的另一個 ID。JSON、一般 CLI 文字與 MCP 錯誤皆需提供同一 ID，讓呼叫者用相同參數重試。
-
-這是 HTTP mock 與 CLI 單元驗證，不是實際 gateway 整合測試。
+A steer-RPC race can lose a wakeup while `trySteerActiveTurn` awaits the
+app-server reply, before a waiter is installed. Before parking, recheck the
+steering mode and whether the queue is nonempty. Re-loop only when no pending
+fallback owns the deferred message. Preserve the non-steerable or ended-turn
+fallback so it handles the message as a fresh turn.
 
 ## Claude 消費訊息前的 flush
 
-若 Claude `nextMessage` 即將取走下一筆，而送出佇列以其他 callback 延後排程，應在共同消費入口等待 `messageQueue.flush()`。驗證真實 callback 與 await 順序，不用微任務／宏任務的一般規則推定交付。這份歷史證據只確認程式 diff，未證明端到端或 PR 合併。
+若 Claude `nextMessage` 即將取走下一筆，而送出佇列以其他 callback 延後排程，應在共同消費入口等待 `messageQueue.flush()`。驗證真實 callback 與 await 順序，不用微任務／宏任務的一般規則推定交付。
+
+目前只有程式 diff 的證據，未驗證端到端行為或合併。

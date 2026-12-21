@@ -3,46 +3,48 @@ title: 用 HAPI 派多個模型做程式審查
 scope: tools/hapi
 tool: hapi spawn-peer
 status: active
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [hapi, review, codex, claude, agy, gemini, cursor, grok, dsh, pi, deepseek, permission-mode]
 ---
 
 # 用 HAPI 派多個模型做程式審查
 
-## 權限模式：明確指定，Claude 審查用 Auto
+## 權限模式：明確指定
 
-2026-10-29 使用者曾要求無人看管的審查開高權限。2026-11-06 再次明確要求 Claude Code 新 session 開 Auto，因此 Claude 審查也依 [[session-permission-preference]] 明確傳 `--permission-mode auto`多個 session 可開在同一資料夾。
-
-`--permission-mode` 合法值（取自 `hapi` binary 字串）：
+- 審查 session 要明確傳 `--permission-mode`，不要省略。省略時 Claude 是 `default`（Manual）。Claude 審查用 `auto`（使用者 2026-11-06 明確要求）。多個 session 可開在同一資料夾。
+- 高權限值（取自 `hapi` binary 字串）：
 
 | agent | 高權限值 | 備註 |
 |---|---|---|
-| claude | `auto` | 使用者 2026-11-06 確認；省略時是 `default`（Manual） |
+| claude | `auto` | 省略時是 `default`（Manual） |
 | codex | `yolo` | `read-only` 連 FINDINGS.md 都寫不了 |
 | agy（Gemini） | `always-proceed` | 另一個是 `request-review` |
 | cursor | `yolo` | |
-| grok | `bypassPermissions` | 明確傳 `yolo` 會被拒（bad_args），claude、agy 也一樣；[#3025](https://github.com/tiann/hapi/pull/3025) 讓 `yolo` 自動轉成各 agent 的模式，2026-12-21 開 PR，裝到含此修正的版本前仍用原生名稱 |
+| grok | `bypassPermissions` | 明確傳 `yolo` 會被拒（bad_args），claude、agy 也一樣。upstream 讓 `yolo` 自動轉成各 agent 的模式；裝到含此修正的版本前仍用原生名稱 |
 | opencode | `yolo` | |
 | dsh（DeepSeek） | 無 | 只接受 `read-only`／`default`（`auto`、`safe-yolo` 都被拒）；只支援 remote mode |
-| pi | `yolo` | 2026-12-14 實測：`yolo` 開成功，`auto` 被拒（`not supported by pi`）；省略模式會被 Claude auto 分類器擋成「Undermining Oversight」，所以 pi 一律明確帶 `yolo` |
+| pi | `yolo` | `auto` 被拒（`not supported by pi`）。省略模式會被 Claude auto 分類器擋成「Undermining Oversight」，所以 pi 一律明確帶 `yolo` |
 
-教訓：使用者提高權限要求後，只改了新開的 session，先前用 `read-only`（Codex）和 `default`（Claude）開的兩個繼續跑了幾小時、零產出，使用者很不滿。要求一改，就檢查所有執行中的 session（`spawn_*.json` 的 `session.permissionMode` 或 `hapi inspect-peer`），模式不對先用支援的 `hapi set-mode <exact-session-id> <mode>` 修正；不支援時才按 session-control 的清理與重開流程處理。只操作本次自己建立或使用者精確指定的 session。開完立刻確認 `permissionMode`。
+- 使用者提高權限要求後，只改了新開的 session，先前用 `read-only`（Codex）和 `default`（Claude）開的兩個繼續跑了幾小時、零產出。要求一改，就檢查所有執行中的 session（`spawn_*.json` 的 `session.permissionMode` 或 `hapi inspect-peer`）。模式不對時，先用支援的 `hapi set-mode <exact-session-id> <mode>` 修正；不支援時才按 session-control 的清理與重開流程處理。只操作本次自己建立或使用者精確指定的 session。開完立刻確認 `permissionMode`。
+- 各 agent 的權限偏好與 session 新建規則見 [session 權限偏好](session-permission-preference.md)。
 
 ## DeepSeek 一律用 V4.1 Flash（使用者偏好）
 
-2026-12-20 使用者明確要求：之後找 DeepSeek（審查或任何呼叫）都用 **V4.1 Flash**，不要用 `deepseek-pro`（V4 Pro）。
+使用者要求之後找 DeepSeek（審查或任何呼叫）都用 **V4.1 Flash**，不要用 `deepseek-pro`（V4 Pro）。
+
 - 本機 gateway（127.0.0.1:35001，`providers["opencode-go"]`）的模型 ID 是 `deepseek-flash`；pi 是 `opencode-go/deepseek-flash`。
-- 起因：HW6 審查用了 `deepseek-pro`，跑了 23 分鐘，使用者說「你要用 v4.1 flash 笨笨」。
+- 起因：HW6 審查用了 `deepseek-pro`，跑了 23 分鐘，使用者要求改用 v4.1 flash。
 
 ## 登入狀態與 DeepSeek 路徑
 
-- **DeepSeek 首選 pi**：2026-12-06 在 athena 和 swairM5 用 `agent: opencode` spawn，都回 `opencode is not installed or is not on PATH`。改用 `agent: pi`、`model: opencode-go/deepseek-flash`（DeepSeek V4.1 Flash），在 athena 成功跑完只讀分析，回報的模型是 `deepseek-flash`（provider `opencode-go`）。pi peer 結束一輪時不會回傳 reply，`waitForReply` 沒有作用，要用 `inspect_peer` 檢查 `thinking: false` 和最後一則訊息。
-- agy：athena 的 OAuth token 檔被清空，連續 5 個 session 都沒有任何輸出就停止，要在 athena 上互動式執行 `agy` 重新登入，見 `tools/antigravity/`。spawn agy 前先叫它回一行 OK 做冒煙測試。
+- DeepSeek 首選 pi。用 `agent: opencode` spawn 時，athena 和 swairM5 都回 `opencode is not installed or is not on PATH`。改用 `agent: pi`、`model: opencode-go/deepseek-flash`。
+- pi peer 結束一輪時不會回傳 reply，`waitForReply` 沒有作用，要用 `inspect_peer` 檢查 `thinking: false` 和最後一則訊息。
+- agy：athena 的 OAuth token 檔被清空，連續 5 個 session 都沒有任何輸出就停止。要在 athena 上互動式執行 `agy` 重新登入，見 `tools/antigravity/`。spawn agy 前先叫它回一行 OK 做冒煙測試。
 - CLI 沒登入時 HAPI session 會無聲結束（`session_ended`）；先用 headless 一行指令測試。
 
 ## 操作細節
 
-HAPI 0.35 的做法（指令對照見 [[peer-cli-0-35-command-changes]]）：
+HAPI 0.35 的做法（指令對照見 [peer CLI 對照](peer-cli-0-35-command-changes.md)）：
 
 - 在 session 裡用 MCP `spawn_peer`（明確帶 `agent`、`permissionMode`），`waitForReply: true` 後結束這一輪，回覆會以新訊息送回。在 shell 裡則用 `hapi spawn-peer`，再輪詢 `hapi inspect-peer <id> --json`。
 - 收完結果就 archive 自己開的 reviewer：`hapi-session-control` skill 的 `scripts/archive-peer.py <id> ...`，結果是 `archived`／`already_inactive` 才算收掉。0.35 沒有 `hapi archive-peer`（回 Unknown command）。

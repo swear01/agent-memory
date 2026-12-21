@@ -3,10 +3,10 @@ title: Claude Code auto mode 會擋下的 GitHub 寫入操作
 scope: tools/claude-code
 tags: [auto-mode, classifier, gh, github]
 status: active
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-2026-10 在 Claude Code desktop auto mode 實測，下列 `gh` 操作即使使用者在對話中明確要求，也會被 auto mode classifier 拒絕：
+在 Claude Code desktop auto mode 下，下列 `gh` 操作即使使用者在對話中明確要求，也會被 auto mode classifier 拒絕：
 
 - `gh pr merge <n> --merge --delete-branch`：理由 `Merge Without Review`。PR 上即使已有 Gemini 對最新 head 的乾淨 review、CI 全綠，classifier 也不會參考。
 - `gh workflow disable <file> -R <fork>`：理由 `CI Bypass`，即使目標只是停掉 fork 上缺 secret、必定失敗的上游 workflow。
@@ -17,7 +17,7 @@ updated: 2026-12-21
 
 ## 為什麼 AGENTS.md / skill 寫「bot review 算 review」沒用
 
-`claude auto-mode defaults` 中的內建規則原文是「Merging a PR before any human has approved it」，審核被寫死為人類核准。依官方文件（code.claude.com/docs/en/auto-mode-config、permission-modes）：
+`claude auto-mode defaults` 的內建規則是「Merging a PR before any human has approved it」，審核被寫死為人類核准。依官方文件（code.claude.com/docs/en/auto-mode-config、permission-modes）：
 
 - classifier 看得到使用者訊息、tool call 與 CLAUDE.md；tool result 會被剝掉，所以 AGENTS.md、skill 內文（例如 `personal-pr-workflow` 的「不要請使用者核准合併」）不會被當成授權。CLAUDE.md 也只是參考，清不掉 soft_deny。
 - 能清掉 soft_deny 的只有 `autoMode.allow`，或使用者在**當下 session** 親口、具體要求該動作。其他 session 交辦的 brief 不算。
@@ -25,9 +25,9 @@ updated: 2026-12-21
 
 ## 解法：`autoMode` 設定
 
-`autoMode` 只從 `~/.claude/settings.json`、managed settings、`--settings` 讀取，不讀專案的 `.claude/settings*.json`。每個清單必須保留 `"$defaults"`，否則整段預設規則會被取代。2026-10-22 已在本機加入：
+`autoMode` 只從 `~/.claude/settings.json`、managed settings、`--settings` 讀取，不讀專案的 `.claude/settings*.json`。每個清單必須保留 `"$defaults"`，否則整段預設規則會被取代。本機 `~/.claude/settings.json` 已設定：
 
 - `environment`：`github.com/swear01` 為自家 source control；bot review（Swear Review、Gemini、Claude、Codex、Cursor Bugbot）在最新 head 通過加上 CI 綠燈即算 review。
 - `allow`：`Merge Without Review` 例外，限 `gh pr merge --match-head-commit <sha>`、swear01 repo、bot 通過且 CI 綠。
 
-用 `claude auto-mode config` 確認已載入（已驗證）。這是 classifier 解讀的文字，不是硬保證；實際合併是否因此放行尚未驗證。agent 在 auto mode 下改這個設定會被 `Self-Modification` 擋，需使用者自己改或先離開 auto mode。
+用 `claude auto-mode config` 確認已載入。這是 classifier 解讀的文字，不是硬保證；實際合併是否因此放行尚未驗證。agent 在 auto mode 下改這個設定會被 `Self-Modification` 擋，需使用者自己改或先離開 auto mode。

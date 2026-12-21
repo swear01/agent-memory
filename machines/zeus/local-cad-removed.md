@@ -4,7 +4,7 @@ scope: machines/zeus
 machine: zeus
 status: active
 created: 2026-09-14
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - cad
   - fuser
@@ -13,9 +13,9 @@ tags:
   - apps
 ---
 
-# 結果
+# 現況
 
-- 2026-09-14 在 Zeus（SSH `su_zeus`）刪掉本機 `/cad`（約 7.2G）與 `/usr/cad` → `/cad` symlink。沒有重建 `/usr/cad`。
+- zeus 本機的 `/cad` 已刪除，`/usr/cad` 指向 `/cad` 的 symlink 也沒有重建。
 - 樹內是舊 Cadence Genus／Conformal 與 `eda.bashrc`，外加 `synopsys/verdi` 指到學生家目錄的 symlink。沒有把 Genus／Conformal 遷到 `/apps`。`rm -rf /cad` 只刪 symlink，不刪學生樹。
 - `libpng12-0` 仍安裝，另案再決定。NFS `/apps` 仍是 `192.168.1.200:/volume1/apps` nfs4。Login `vcs`／`verdi` 仍是 `/apps/bin/...`。
 

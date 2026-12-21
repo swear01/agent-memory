@@ -5,7 +5,7 @@ tool: hapi
 status: active
 confidence: high
 created: 2026-11-18
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [hapi, spawn-peer, ping-peer, inspect-peer, archive-peer, stop-peer, wait-peer, abort-peer, delete-peer, unknown-command, skills]
 ---
 
@@ -22,7 +22,7 @@ tags: [hapi, spawn-peer, ping-peer, inspect-peer, archive-peer, stop-peer, wait-
 | `hapi stop-peer` | 沒有替代品。runner `stop-session` 會順便 archive，不是 process-only stop。 |
 | `hapi abort-peer` | 沒有 CLI 替代品，從 Web UI 中斷這一輪。 |
 
-archive 之後讀回 lifecycle 已為 archived；`active=false` 也可能是 runner 斷線，不能單獨當成已封存。見 [runner 程序查證](supervisor-safe-operations.md)。
+archive 之後讀回 `lifecycle: archived`；`active=false` 也可能是 runner 斷線，不能單獨當成已封存。見 [runner 程序查證](supervisor-safe-operations.md)。
 
 ## 舊的 bundled skill 與 Skillshare
 
@@ -30,8 +30,8 @@ archive 之後讀回 lifecycle 已為 archived；`active=false` 也可能是 run
 
 把過去 Windows 的 target exclude 或暫未遷移狀況當成當批證據。現行 target 與機群範圍依 HAPI 手冊核對。
 
-# Agent 自己 archive（archive-peer.py，2026-11-18 實測）
+# Agent 自己 archive（archive-peer.py）
 
-- 認證用環境變數 `CLI_API_TOKEN`（runner 從 `runner.env` 繼承給子程序）；Mac 的 `~/.hapi/settings.json` `cliApiToken` 對公開 hub 回 `Invalid access token`，只當備援。Mac 的 Claude Code shell 已 export `CLI_API_TOKEN`（`hapi-ctl.sh`、Hub `/api/auth` 直接可用，只檢查 `${#CLI_API_TOKEN}`，不要印值）；Vaultwarden 的 `HAPI` 項目沒有 password，也沒有 token 欄位，不要再到 vault 裡找（2026-12-13）。
+- 認證用環境變數 `CLI_API_TOKEN`（runner 從 `runner.env` 繼承給子程序）；Mac 的 `~/.hapi/settings.json` `cliApiToken` 對公開 hub 回 `Invalid access token`，只當備援。Mac 的 Claude Code shell 已 export `CLI_API_TOKEN`（`hapi-ctl.sh`、Hub `/api/auth` 直接可用，只檢查 `${#CLI_API_TOKEN}`，不要印值）；Vaultwarden 的 `HAPI` 項目沒有 password，也沒有 token 欄位，不要再到 vault 裡找。
 - 公開 hub 在 Cloudflare 後面：Python 預設 User-Agent 會被擋（403 `error code: 1010`），要送自訂 UA。
-- 已用一次性 Claude session 驗證：archive 後 `inspect-peer` 讀回 `lifecycle: archived`，再跑一次回 `already_inactive`，不存在的 id 回 `not_found`；測試 session 已 `DELETE /api/sessions/<id>`。
+- archive 後再跑一次回 `already_inactive`，不存在的 id 回 `not_found`。

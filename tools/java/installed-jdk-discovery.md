@@ -2,41 +2,32 @@
 title: "建置找不到 Java 時先查已安裝 JDK"
 scope: tools/java
 status: active
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
 # 建置找不到 Java 時先查已安裝 JDK
 
-歷史助手誤以為需要另裝 Java，後承認本機已有 Homebrew keg-only JDK，只是沒有進入 shell 的 JAVA_HOME/PATH；使用者要求直接完成設定。
+症狀：建置找不到 Java。本機可能已有 Homebrew keg-only JDK，只是沒有進入 shell 的 `JAVA_HOME`／`PATH`。先不要另裝 Java。使用者要求直接完成設定。
 
-先核對已有工具鏈、專案要求與實際 shell 環境，再安裝或更換。keg-only 不等於未安裝，JRE 也不等於具備建置用 JDK。未驗證。
+- 先核對已安裝的工具鏈、專案要求與實際 shell 環境，再決定安裝或更換。
+- keg-only 不等於未安裝。
+- JRE 不等於可用於建置的 JDK。
 
-## 重複 JDK 清理：mazu / athena，2026-09-20 實測
+## 刪除重複 JDK 前
 
-「不是目前預設的 Java」不足以證明某套 JDK 可以刪除。先查套件、實際
-`java` / `javac` 路徑、`JAVA_HOME`、腳本與符號連結；NFS home 還必須查
-共用該目錄的其他主機，避免只看本機程序就刪掉共用工具鏈。
+「不是目前預設的 Java」不足以證明某套 JDK 可以刪除。
 
-- mazu 已安裝系統 OpenJDK JDK / JRE 21.0.12，位置為
-  `/usr/lib/jvm/java-21-openjdk-amd64`；athena 的同一路徑也已實際執行
-  `java -version` 與 `javac -version` 確認正常。
-- mazu 的互動環境 `java` / `javac` 仍使用 `<remote-home>/.local/jdk-21`
-  的 Temurin 21.0.10；`/usr/bin/java` / `javac` 則指向系統 OpenJDK
-  25.0.4。系統已安裝版本、shell 預設與 alternatives 預設必須分開查。
-- 額外的 `<remote-home>/jdk21` 安裝已刪除，釋放約 346 MiB；沒有移除
-  系統 Java 21，也沒有變更 shell 預設。刪除前查 mazu / athena 可讀取的
-  程序 executable、cwd、memory maps 與 Java 環境，未發現引用；少數
-  systemd、PAM、SSH 程序的 environment 無法讀取，不視為完整環境稽核。
+- 查套件、實際 `java`／`javac` 路徑、`JAVA_HOME`、腳本與符號連結。
+- NFS home 還要查共用該目錄的其他主機（mazu、athena），避免只看本機就刪掉共用工具鏈。
+- 查程序的 executable、cwd、memory maps 與 Java 環境。部分 systemd、PAM、SSH 程序的 environment 無法讀取，所以這不是完整稽核。
+- 系統已安裝的版本、shell 預設與 alternatives 預設要分開查。例：mazu 的互動 `java`／`javac` 指向 `<remote-home>/.local/jdk-21`（Temurin 21.0.10），`/usr/bin/java` 則指向系統 OpenJDK 25.0.4。
+- 系統 OpenJDK 21 位於 `/usr/lib/jvm/java-21-openjdk-amd64`，用 `java -version` 與 `javac -version` 確認可用。
+- 若腳本或設定寫死 `<remote-home>/jdk21` 這類舊安裝路徑，刪除前要改掉引用。
 
-清理時發現本機 CPAchecker 舊版
-`scripts/vguided-cegar/launch_isolated_run.sh` 的 build fallback 仍引用
-`$HOME/jdk21`。已改成系統 OpenJDK 21 路徑，保留顯式 `JAVA_HOME` override，
-同步更新該 checkout 的 `docs/notes.md`。`JAVA_HOME` 未設定、空值與指定
-另一套 JDK 三種情境，皆使用腳本的實際 build command 完成 Ant 編譯及
-執行 Java 21 測試程式；另通過 `bash -n` 與 `git diff --check`。這不代表
-重新執行 CPAchecker 全套測試或正式實驗。
+## 舊腳本寫死 JDK 路徑
 
-修正保存在本機分支 `chore/local-jdk21-cleanup-20260920`，commit
-`f75119cfe0`，並已套用本機原 checkout；沒有推送遠端。遠端主線早在
-`8ce4edd683` 已刪除該舊腳本，因此沒有為此重加腳本或建立 PR。回放更舊
-版本前仍需確認 JDK 路徑，不能假設歷史 commit 已包含這次本機修正。
+- CPAchecker 的 `scripts/vguided-cegar/launch_isolated_run.sh` build fallback 曾寫死 `$HOME/jdk21`。刪 JDK 前要 grep 腳本與 checkout（含 `docs/notes.md`）找寫死路徑。
+- 改成系統路徑時要保留顯式 `JAVA_HOME` override。
+- 改完後分別在 `JAVA_HOME` 未設定、空值、指定另一套 JDK 三種情況執行腳本的實際 build command，確認 Ant 編譯與 Java 21 測試程式都能完成。
+- 另跑 `bash -n` 與 `git diff --check`。這不代表全套測試或正式實驗已通過。
+- 修正在本機分支 `chore/local-jdk21-cleanup-20260920`（commit `f75119cfe0`），未推送。遠端主線早在 `8ce4edd683` 已刪除該腳本，因此沒有為此重加腳本或建立 PR。回放舊 commit 前要確認 JDK 路徑，不能假設歷史 commit 已包含本機修正。

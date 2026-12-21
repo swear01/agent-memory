@@ -5,12 +5,8 @@ project: WirePulling
 tool: Unity
 status: active
 confidence: high
-evidence: >-
-  Presentation-layer regeneration completed and the targeted Unity EditMode
-  suite reported 42/42 passed, including truth-table, missing-input, and
-  terminal-compatibility coverage.
 created: 2026-08-18
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - unity
   - logic-gates

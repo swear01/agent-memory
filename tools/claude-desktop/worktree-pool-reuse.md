@@ -5,9 +5,8 @@ tool: Claude desktop app
 machine: SwairM5
 status: active
 confidence: high
-evidence: 2026-10-31 app log（`[WorktreePool] Reused worktree ...`、`[rebindWorktree] Rebound ...`）與 `ccd_session_mgmt list_sessions` 的 `cwd` 對照查證；Verto 專案實際發生。
 created: 2026-10-31
-updated: 2026-10-31
+updated: 2026-12-22
 tags:
   - claude-desktop
   - worktree
@@ -22,14 +21,14 @@ tags:
 - log 長這樣：
   - `[WorktreePool] Reused worktree level16-chaos-4dd1b5 for session local_<id> (was leased by none, untouched since parked)`
   - `[rebindWorktree] Rebound <project-root>/.claude/worktrees/level16-chaos-4dd1b5 ... on branch cld/level-b-redesign-218cee`
-- 所以 `level16-chaos-*` 這個 worktree 裡的未提交改動，其實是另一個 session「Redesign level-b」正在做的工作，跟 level16 無關。
+- 所以 `level16-chaos-*` 這個 worktree 裡的未提交改動，可能是另一個 session「Redesign level-b」正在做的工作，跟 level16 無關。
 
 ## 動 worktree 之前
 
 - 先用 `mcp__ccd_session_mgmt__list_sessions` 找出 `cwd` 等於該 worktree 的 session（`get_session` 的 `worktreePath` 也可以），再看 `git -C <worktree> branch --show-current`。不要從目錄名稱推斷擁有者。
 - 有現任 session 在用的 worktree，不要 stash、checkout、clean 或 remove，即使那個 session 沒在跑。
-- 2026-10-31 的錯誤：想在歸檔前保住改動，就把 `level16-chaos-*` 的未提交工作 `git stash -u` 了，結果動到另一個 session 的進行中工作；一分鐘內 `git stash pop` 原樣還原。教訓：先查擁有者，再決定要不要碰。
-- 補充：`git stash` 存在共用的 `.git`，worktree 被刪掉 stash 還在；但 pop 時要回到原本的 worktree。
+- 曾在未確認擁有者時對 `level16-chaos-*` 執行 `git stash -u`，動到另一個 session 的進行中工作；一分鐘內 `git stash pop` 原樣還原。先查擁有者再決定要不要碰，不要再直接 stash。
+- `git stash` 存在共用的 `.git`，worktree 被刪掉後 stash 仍在；但 pop 時要回到原本的 worktree。
 
 ## 清理已歸檔 session 留下的 dirty worktree
 

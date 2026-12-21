@@ -4,42 +4,29 @@ scope: projects/hapi-mobile-ci-benchmarks
 project: hapi
 status: active
 created: 2026-12-11
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [hapi, ci, github-actions, xcode, gradle]
 ---
 
-- 用 attempt 和 job ID 固定比較對象。分開量 runner 等待、build、裝置就緒、實際 suite、Xcode 收尾和結果上傳。沒有 runner、沒有 steps 而被取消時，查 check annotations。沒有 `needs` 的 checks 可以同時等 runner。遇到 `The job was not acquired by Runner of type hosted even after multiple attempts`，不要把取消時間算成測試執行時間。[例](https://github.com/swear01/hapi/actions/runs/48852281829/job/150259867202)
-- iOS 即使全綠也可能產生 `simctl_diagnostics`，而且發生在 `xcodebuild` 結束與 artifact upload 前。查原始 `.xcresult` 的 diagnosticsRef 與 hasCoverageData，不能只看測試 stdout。實測 `-collect-test-diagnostics never` 保留 testcase 狀態、`.xcresult` 和測試自行加的 PNG／JSON 附件，移除 verbose simulator 蒐集。若 stdout 被截斷或平行 clone 改變 log 格式，用 `xcresulttool get test-results tests --path <bundle>` 比對完整 testcase 身分與結果。[原慢輪](https://github.com/swear01/hapi/actions/runs/48852281829/job/150292182125) · [實測](https://github.com/swear01/hapi/actions/runs/48875802935)
-- 在 ARM64 runner 上對 generic iOS simulator 做 build-for-testing，要明確限定 native ARCHS，避免白編 x86_64。Xcode 27.1 使用 custom Derived Data 時，Swift compiler log 的 CAS 路徑是該目錄內的 CompilationCache.noindex。用相容的 toolchain、image、架構、lockfile 區分快取，warm run 另確認實際 compiler cache hits。[實測](https://github.com/swear01/hapi/actions/runs/48846565639/attempts/2)
-- 把 `simctl bootstatus -b` 放在開機計時起點，另記錄設定裝置、測試 invocation 到首個 suite。解包後才查 `already booted` 只得到開機耗時的上限。GitHub Xcode 27.1 image 上，預置和新建 iPhone 17 首次開機皆執行 Data Migration，只有同 VM 同裝置第二次開機省掉 migration。選預置裝置須比對 device type 與 runtime，不能以不同型號的開機 probe 代替正式測試。[首次對照](https://github.com/swear01/hapi/actions/runs/48887175259) · [第二次開機對照](https://github.com/swear01/hapi/actions/runs/48888244118)
-- `bootstatus` 和測試跨 GitHub steps 時，分開看 ready、命令回顯、shell/env banner、實際 invocation。合併 step 可去掉 shell 交接的分鐘級空檔，但第一條 Xcode stdout 和首個 suite 仍是兩個不同階段。兩個 Xcode 版本的單一 `test` 命令很快印出第一行，慢段改出現在編譯後到 suite，不能把第一行提早當成裝置更快就緒。[兩步暖跑](https://github.com/swear01/hapi/actions/runs/48900984896) · [單一命令 27.1](https://github.com/swear01/hapi/actions/runs/48902478226) · [單一命令 27.2](https://github.com/swear01/hapi/actions/runs/48904126944)
-- 把產物 API lookup、傳輸、校驗與解包分開計時。舊版 `gh run download` 的慢樣本卡在 list-artifacts TLS handshake；新版按 upload output 的 artifact ID 直接 GET 並驗證 ZIP SHA-256 避開 lookup，但慢 runner 仍可能卡在 ZIP 校驗／解包。不能把整步時間歸因到壓縮包大小或 checksum。[原慢輪](https://github.com/swear01/hapi/actions/runs/48875802935/attempts/4) · [分段下載實測](https://github.com/swear01/hapi/actions/runs/48887268783)
-- Android workflow 有觸發不代表 Gradle test task 會重跑。外部 shared fixtures 需要宣告實際檔案內容為 task inputs。只改 fixture bytes 應重跑，清 project outputs 再用同輸入才應 FROM-CACHE。樣本的 JVM／instrumentation XML 依 job log 裡的 artifact ID 下載，在 rerun 前取證；同名 artifact 可能指向另一 attempt，舊 ID 也可能被清掉。[先前漏測](https://github.com/tiann/hapi/actions/runs/48763566740) · [fixture proof](https://github.com/swear01/hapi/actions/runs/48858438487/job/150242480291)
-- Android emulator step 把 SDK 安裝、開機、Gradle 和測試混在一起。先抓第一個測試啟動、AVD 建立、SDK 各段與 Gradle profile；已有慢樣本單是 SDK／emulator／系統映像安裝就超過 10 分鐘。分片前後每個 API 都要確認合併 testcase 身分和狀態無遺漏、無重複，並比較總 runner 用量。完整 AVD snapshot cache 可能擠掉共用 Gradle 或 Xcode 快取，先查實際 repo cache limit。[SDK 慢輪](https://github.com/swear01/hapi/actions/runs/48864087948)
-- 首次 `xcodebuild` banner 遲到或 `simctl install` 慢時，保留 wall-clock marker，並以 sample 檔自己的採樣時間對照 banner。Xcode 27.1 hosted runner 上，早期 Xcode 取樣讀取 DVT bundle，banner 前和首次 simctl install／launch 的堆疊也會出現 CoreSimulator client 的 `SimProfilesPathMonitor` 和 device type profile 的 `CFBundle` 讀取。預裝或先開 Settings 會提前 banner，但此對照的 device-ready→首套件都更慢。比較整個前置區間，不能只看 Xcode 本身少等幾秒。[首次取樣](https://github.com/swear01/hapi/actions/runs/48909551053) · [對照](https://github.com/swear01/hapi/actions/runs/48916048571)
-- XCTest 分片可用一份 `-only-testing` 類別清單加其 `-skip-testing` 補集，讓新增類別繼續執行。用兩份 `.xcresult` 比對基準的 testcase 身分與各自結果，檢查交集、聯集和原有附件。分開報 workflow 牆鐘與 Mac jobs 啟動到結束的加總。兩組預估 suite 時間相同仍可能受 worker 啟動／收尾波動影響。[三輪之一](https://github.com/swear01/hapi/actions/runs/48914896215)
-- 分片改成原生架構的 build-for-testing 時，先核對原本 generic simulator build 的 CreateUniversalBinary。HAPI 在 Xcode 27.1 也編 x86_64。要保持原驗證可把通用建置放到 HapiKit 的 runner，檢查 lipo 輸出同時含 arm64 和 x86_64，並讓 app-build gate 依賴它。[雙架構驗證](https://github.com/swear01/hapi/actions/runs/48931494538/job/150494606707)
-- 讓 Xcode 自己開機可以提早第一行輸出，但部分成本會移到最早需要系統鍵盤的 UI 測試。量到最後一個測試，並用 xcresult 內的 duration 找出移動的成本。旁路 simctl 回覆 already booted 只代表查詢完成時已就緒。比較 nice 值前先記錄實際 Xcode PID 的優先權，hosted runner 的初值可能已是 -10。[開機對照](https://github.com/swear01/hapi/actions/runs/48924144261/attempts/1) · [優先權](https://github.com/swear01/hapi/actions/runs/48928455394)
-- Gradle 快取建立失敗時，先查首輪的 XML。setup-gradle 仍可能寫入部分成功輸出。從 Cache hit for restore-key 看實際來源 SHA，再核對各 task 的 FROM-CACHE。相同輸入下失敗過的 core:data 可能每輪重跑。HubEndpointRouterTest 的 150 ms 呼叫逾時在停用快取時也能漏計，OkHttp 的整通計時早於攔截器內的起點。不可用還原的成功 XML 判定該問題已修復。[失敗起點](https://github.com/swear01/hapi/actions/runs/48922971696/attempts/1) · [停用快取](https://github.com/swear01/hapi/actions/runs/48925518993) · [完整快取對照](https://github.com/swear01/hapi/actions/runs/48927777230)
-- 用 Swift Testing 的主控台比對 HapiKit 時，即使 `tee` 的原始文字也可能缺少單一測試的通過行。使用 `swift test --xunit-output` 保留 xUnit、原始文字與管線退出狀態。用 XML 的類別和方法配對 Swift Testing，用文字另核對 XCTest、參數化案例數、套件級結果。顯示名稱可能不同或重複，不應只比對總數。[可核對的例子](https://github.com/swear01/hapi/actions/runs/48935928875/attempts/4)
-- 定位模擬器間歇掉焦時，把 app 的 PID 與日誌內嵌時間對齊 `.xcresult` 中 XCTRunnerIDESession 的測試起訖。不要用 GitHub 收件時間歸因，或把沒有標明服務的 XPC 中斷當成已知是鍵盤失效。比較前先按測試檔案版本、原生聚焦或 interactor、觀察時窗分組。[焦點失敗](https://github.com/swear01/hapi/actions/runs/48935928875/job/150516124950)
-- Xcode 27.1 使用 `-test-iterations` 重複 XCTest 時，先核對每個方法的執行次序和原定跳過。實測 XCTest 會把同一方法跑完才換下一項，遇到原有的 runtime skip 只記一次。`.xcresult` 根節點的 testsCount 按方法去重，逐次結果要查測試明細及 App PID。確認每個可執行方法完整跑足、跳過清單一致、任何一次失敗仍回傳失敗，不能將同一 PID 的重複觀測當成獨立啟動。[計數誤判與真失敗](https://github.com/swear01/hapi/actions/runs/48944430190) · [修正後對照](https://github.com/swear01/hapi/actions/runs/48945615765)
-- Xcode 首行很快、首個 suite 依然很慢時，用 `.xcresult` 的安裝、啟動請求、取得 PID、runnable、XCTest configuration 與 ready 等事件分段。若有 `com.apple.instruments.deviceservice.lockdown` 逾時，對齊它在 PID 到 runnable 的區間。[等待 PID 可執行](https://github.com/swear01/hapi/actions/runs/48946844720/job/150547870382) · [XCTest 握手](https://github.com/swear01/hapi/actions/runs/48946844720/job/150544576010)
-- Xcode 27.1 顯示 exceeded execution time allowance 後又印出 passed，甚至重啟 App 跑完後續案例時，先讀原始 `.xcresult` 的每項結果、測試識別與跳過。以不同 PID 分開計次，整段時間從最早 suite 開始量到最後一次結束，另列重啟間隔。用 App 送出的事件、Xcode 接收時間與系統堆疊的實際取樣區間作交叉檢查，逾時後的堆疊可能已在別的測試。勿從遲到的通過訊息覆蓋失敗。[iPad](https://github.com/swear01/hapi/actions/runs/48946844720/job/150564762457) · [iPhone](https://github.com/swear01/hapi/actions/runs/48955468945/job/150572306547)
-- Swift 6 遞迴搜尋樹狀子節點若用 `children.lazy.compactMap(search).first`，成功分支可能在尋找索引和讀值時重算，成本會隨深度加倍。改用單次迴圈，依原順序找到第一個 match 就返回。用多個符合值、隱藏子樹、無匹配及深層單一路徑核對物件身分與呼叫次數。Xcode 27.1 的 Debug 與最佳化組態都能重現。[量測](https://github.com/swear01/hapi/actions/runs/48955011731/job/150570874184)
-- Swift AsyncStream 的 yield 與接收側完成寫入是兩個事件。SSE 測試需要驗證消費者收到的資料時，同時等待游標和收件條件，停止後等 idle 再檢查順序、內容與重複收件。用故意延遲最後一筆和注入額外一筆作正反驗證，保留原本的時限與斷言。[同版觀察](https://github.com/swear01/hapi/actions/runs/48955011731)
-- 多台 Android runner 造成快取擠壓時，從每個 setup-gradle 的 Saved/Restored cache entry 實際鍵與分支，對回 Actions 快取清單的 ID 和大小。除 gradle-home 外須分別統計 gradle-transforms 等分層項目。名稱相同但分支不同的項目要分開計算。驗證唯讀效果時逐 job 檢查還原與回存，不能從總用量反推是否污染。[寫入與後續重跑](https://github.com/swear01/hapi/actions/runs/48935540266/attempts/1)
-- 要省模擬器首次開機的資料遷移（57–78 秒），可以把「開機過一次」的裝置目錄做成快取。做法是開機、靜置 60 秒、關機，再用 `cp -cR` 複製出來存檔；之後每輪用 `mv` 放回 `~/Library/Developer/CoreSimulator/Devices`。放回的時機必須早於任何會啟動 CoreSimulatorService 的步驟，iPad 的 build-for-testing 也算在內，否則該台會顯示 `SIMULATOR created`，快照形同沒用。實測開機從約 100 秒降到約 50 秒，整輪約省 35–40 秒。代價：Actions 快取按分支隔離，換 image 或換分支後的第一輪要重新播種，每台約多 4.5–5 分鐘；要讓 PR 用得到，播種得在 main 上做。用 log 裡的 `SIMULATOR existing` 確認快照真的被用上，不要只看 restore 是否命中。[v3 交錯](https://github.com/swear01/hapi/actions/runs/49019714722) · [新分支播種](https://github.com/swear01/hapi/actions/runs/49048067406/attempts/1)
-- 計時輪次裡，任何占用 macOS runner 的工作都會讓其他 job 排隊，包括自己開的 probe 和 main 上的 release。fork 的 macOS 並行約 5 台。每輪都要檢查關鍵 job 的 queue，並列出同一時段 fork 裡所有在跑的 run；被汙染的輪次作廢或另外標示。查找 series 程序時不要用 `pgrep -f`／`pkill -f` 比對字串，否則可能比對到自己的 shell 命令列，把自己殺掉（exit 144）。[汙染例](https://github.com/swear01/hapi/actions/runs/49019714722/attempts/10)
-- 在 xcode-27 image 20261123.0387.2 上已排除幾個方向：
-  - runner-images #14946 的 tvOS／watchOS 重複 runtime 循環確實存在，但和慢段沒有關聯。`simctl runtime delete --unusable` 能擋住複製；tvOS 即使刪除成功也會重新出現。
-  - 模擬器內的 diagnosticd 停不掉：runtime 裡沒有 killall，從主機 kill 後 launchd 會立刻重啟。
-  - `OS_ACTIVITY_MODE=disable` 會把 App 的 os_log 從 xcresult 裡清空，牆鐘差異落在雜訊內。
-  - 關掉 Spotlight 沒有收益。
-- 改成 Interactive 優先權後，若某個 UI 測試從 10 多秒變成 40–200 秒以上，先懷疑 App 本身的 SwiftUI 重繪迴圈，再懷疑 CI。HAPI 的例子：sheet 內 NavigationStack 用 `navigationDestination(isPresented:)` 推入，在同一個程序第一次推入、而且剛開機的模擬器還很忙時，SwiftUI 每一幀都重算被推入的頁面（每秒 120–1000 次，`_printChanges` 顯示 `@self changed`），主執行緒滿載。換成 `NavigationStack(path:)` 加 `navigationDestination(for:)`，用固定的標記值，不要用每項工具的 id，否則切到相鄰項目會再推一層。內容、toolbar、safeAreaInset、動畫、equatable、延遲推入都不是原因。主機上的 lldb 連不進模擬器裡的 App（`attach failed: no such process`，加 sudo 也一樣），所以改在 App 內計數重算次數，超過門檻時印出 `Thread.callStackSymbols`。用 Interactive 搭配 `-only-testing`，加上沒有快照的新開機模擬器，可以穩定重現這個問題。[重現](https://github.com/swear01/hapi/actions/runs/49080371439) · [修正 5 輪](https://github.com/swear01/hapi/actions/runs/49090990719) · [最終版](https://github.com/swear01/hapi/actions/runs/49096173938)
-- HAPI 的 pre-push hook 要求 HEAD 以本機 `upstream/main` 為基底。fetch 之後，故意固定舊基底的 fork 實驗分支會被擋下；只有確定這是實驗分支時，才用 `--no-verify` 推送，並在回報中寫明。
-  遇到 `xcodebuild` 第一行輸出前的空白，用 pty 確認不是緩衝造成，再用 `sample` 判斷它在等哪個服務。[重複 runtime 探針](https://github.com/swear01/hapi/actions/runs/49032942356) · [v4 因子實驗](https://github.com/swear01/hapi/actions/runs/49039821338)
-- GitHub hosted macOS（xcode-27）上，整棵 runner 程序樹（Runner.Worker → bash → xcodebuild）是 QoS 基準優先權 20，模擬器由 launchd 起的服務是 31–47；開機尖峰時 xcodebuild 的外掛載入與 CoreSimulator 設定檔讀取全是 runnable 卻排不到 CPU（spindump 見 `throttle_lowpri_io`），表現為 xcodebuild 第一行或「Beginning test session」前空等 1–4 分鐘。`nice`／`sudo nice -20`／`taskpolicy -t0 -l0`／`launchctl asuser|submit`／ProcessType=Standard 都仍是 20；只有 ProcessType=Interactive 的 launchd 工作（`launchctl bootstrap gui/$(id -u)`）是 31。用 wrapper 包成 Interactive LaunchAgent 後 A/B 中位數 8:32 對 10:03。wrapper 必須自己把輸出讀到 EOF 再退出（tail 也是 20，負載下落後近 50 秒會丟尾段），背景執行再 `wait` 才能讓 cancel 的 SIGINT 進 trap；runner 在 SIGINT 後約 7.5 秒強制結束 step。[A/B](https://github.com/swear01/hapi/actions/runs/49063271096) · [啟動方式比對](https://github.com/swear01/hapi/actions/runs/49059088128) · [wrapper 失敗／取消驗證](https://github.com/swear01/hapi/actions/runs/49062822782)
-- 系統層 spindump 要寫 `sudo spindump <pid> 10 10 -noProcessingWhileSampling -o file`；不給 pid 時第一個數字會被當成程序名稱（`Cannot find process with pid or partial name 10`）。在 3 vCPU 滿載的 runner 上每份處理 6–7 分鐘、本身耗 CPU，排多個時間點要並行或改日再取，且該輪牆鐘不能拿來比速度。[失敗](https://github.com/swear01/hapi/actions/runs/49054364762) · [成功](https://github.com/swear01/hapi/actions/runs/49057848718)
-- Android PR 的關鍵路徑原本是 apk-lint：`:app:assembleDebug` 和 `lintDebug` 搶 4 vCPU。各 emulator 分片本來就會建 debug APK，所以拿掉重複的 assemble 後，lint job 的 Gradle 時間從約 4:23 降到約 3:08，PR 牆鐘中位數從 4:49 降到 4:13；之後關鍵路徑換成 API 36 分片和 JVM job。重跑的關鍵路徑是 emulator 分片：SDK 安裝約 40 秒（emulator 套件加 system image，偶爾 sdkmanager 卡 3 分鐘）、開機約 40 秒、測試約 40 秒。不能開 PR 時，可以在 push 觸發條件加 commit 訊息標記（例如 `[pr-sim]`），讓這種 commit 走唯讀快取並預抓 Robolectric；種子 commit 的訊息本身不能含這個字串。[lint-only PR-sim](https://github.com/swear01/hapi/actions/runs/49098981449)
-- setup-gradle 的每個寫入 job 每次 push 都另存一份約 165–290 MB 的 gradle-transforms，舊的不會清。只讓一個 emulator 分片寫入時（`matrix.api-level != 36 || matrix.shard != 0` 設為唯讀），其餘分片會透過 job 層級的 restore key 讀到那一份，重跑速度不變，每次 push 的寫入從 7 份降到 3 份。把 main 上 last_accessed 早於最新 run 開始時間的 gradle-* 項目刪掉，upstream 估計可釋放 7.2 GB。[writers 實測](https://github.com/swear01/hapi/actions/runs/49101023486)
+HAPI mobile CI 計時的通用陷阱。量 iOS 模擬器或 Xcode 時看 [iOS 模擬器與 Xcode 計時](hapi-ios-simulator-timing.md)；Android 與 Gradle 快取看 [Android Gradle CI](hapi-android-gradle-ci.md)；Swift 測試與 app 效能看 [Swift 測試工具與效能](hapi-swift-test-tooling.md)。
+
+## 比較對象與階段劃分
+- 用 attempt 和 job ID 固定比較對象。分開量 runner 等待、build、裝置就緒、實際 suite、Xcode 收尾和結果上傳。
+- 沒有 runner、沒有 steps 而被取消時，查 check annotations。沒有 `needs` 的 checks 可以同時等 runner。
+- 遇到 `The job was not acquired by Runner of type hosted even after multiple attempts`，不要把取消時間算成測試執行時間。
+- 分開報 workflow 牆鐘與 Mac jobs 啟動到結束的加總。
+- 兩組預估 suite 時間相同，仍可能受 worker 啟動／收尾波動影響。
+
+## 產物下載
+- 把產物 API lookup、傳輸、校驗與解包分開計時。
+- 舊版 `gh run download` 的慢樣本卡在 list-artifacts TLS handshake。新版按 upload output 的 artifact ID 直接 GET 並驗證 ZIP SHA-256，避開 lookup；但慢 runner 仍可能卡在 ZIP 校驗或解包。
+- 不能把整步時間歸因到壓縮包大小或 checksum。
+
+## 計時期間的排隊與汙染
+- 任何占用 macOS runner 的工作都會讓其他 job 排隊，包括自己開的 probe 和 main 上的 release。fork 的 macOS 並行約 5 台。
+- 每輪都要檢查關鍵 job 的 queue，並列出同一時段 fork 裡所有在跑的 run。被汙染的輪次作廢或另外標示。
+- 查找 series 程序時不要用 `pgrep -f`／`pkill -f` 比對字串，否則可能比對到自己的 shell 命令列，把自己殺掉（exit 144）。
+
+## 推送實驗分支
+- HAPI 的 pre-push hook 要求 HEAD 以本機 `upstream/main` 為基底。fetch 之後，故意固定舊基底的 fork 實驗分支會被擋下。
+- 只有確定這是實驗分支時，才用 `--no-verify` 推送，並在回報中寫明。

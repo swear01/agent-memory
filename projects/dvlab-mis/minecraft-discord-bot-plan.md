@@ -1,46 +1,39 @@
 ---
-title: DVLab Minecraft Discord Bot implementation plan
+title: DVLab Minecraft Discord Bot 現況與操作
 scope: projects/dvlab-mis
 status: live
-updated: 2026-12-21
+updated: 2026-12-22
 ---
 
-# DVLab Minecraft Discord Bot（已上線）
+# 現況
 
-> 它監看的 utux 遊戲伺服器已於 2026-11-19 停用，見 [[vault-hunters-remastered-operations]]。bot 本身的現況未查。
+- Discord bot 跑在 zeus，systemd unit `dvlab-mc-discord-bot.service`（enabled + active）。Unit 細節見 `machines/zeus/dvlab-mc-discord-bot-systemd.md`。
+- 程式路徑 `<zeus-home>/dvlab-mc-discord-bot`（Node，discord.js + minecraft-server-util + dotenv），process 以 `User=swear01` 執行。
+- Bot 身份 `DVLAB Bot#8714`，由 Google 帳號 `dvlabdvlab` 經 Discord Developer Portal 管理。guild `NTU DVLab` `1155808217872466041`（主要頻道 `#⛏⛏⛏`），slash 指令已註冊。
+- 狀態欄：activity Watching，名稱 `minecraft N/8 players`。Slash 只有 `/status`、`/players`、`/ip`。
+- 輪詢目標 `140.112.171.142:25565`（inari 網站主機的 forward），`140.112.171.143:25565` 也會回應（utux 1:1 NAT）。
+- Discord token 存在 zeus home 的 `.env`（mode 600）。不要進 git，不要貼到聊天。
+- utux 遊戲已於 2026-11-19 停用；bot 目前狀態未查。
+- Box 上的 NTU VPN 連得到校內網站（www、cool），但連 `140.112.171.x` 會逾時；部署與維運透過 Mac 的 SSH（`Host zeus`）進行。
 
-## Goal
-Discord bot on **zeus** that shows Vault Hunters (utux, MOTD `dvlab server`) online count in presence, and answers slash commands for server info and online player IDs. Owned under Google account **dvlabdvlab** via Discord Developer Portal.
+# 操作（zeus）
 
-## Decisions
-- Application: reuse **DVLAB Bot** `1550481869618024468` (was MIS/EDA-oriented; little/no live code yet)
-- Host: **zeus** (lab service machine)
-- Game: Vault Hunters Remastered on **utux**; no RCON; FIFO `vault-hunters-console` for console
-- Data: public Minecraft **server-list ping** first; **FIFO `list`** fallback if player names missing (v1 uses ping sample only)
-- UX: Discord activity type **Watching**; activity name `minecraft N/8 players` (UI shows as Watching minecraft N/8 players)
-- Slash only: `/status`, `/players`, `/ip`
-- Guild: `NTU DVLab` `1155808217872466041`, mainly `#⛏⛏⛏`
+- 狀態：`systemctl status dvlab-mc-discord-bot`
+- 日誌：`journalctl -u dvlab-mc-discord-bot -f`
+- 重啟：`sudo systemctl restart dvlab-mc-discord-bot`（需 swear02 或同等 sudo；swear01 在 zeus 沒有 sudo）
+- 改程式後：如有新依賴先安裝，再重啟 unit。
 
-## Live deployment (2026-09-29)
-- Code path on zeus: `<zeus-home>/dvlab-mc-discord-bot` (Node, discord.js + minecraft-server-util + dotenv)
-- Bot identity: `DVLAB Bot#8714`
-- Poll target: `140.112.171.142:25565` (inari website-host forward; also answers on `140.112.171.143:25565` utux 1:1 NAT)
-- Discord bot token stored in zeus home `.env` mode `600` (never commit; never paste into chat)
-- Persistence: systemd unit `dvlab-mc-discord-bot.service`, **enabled** + **active**; unit installed with **swear02** passwordless sudo because **swear01 cannot sudo** on zeus; process `User=swear01`
-- Guild slash commands registered for `1155808217872466041`
-- Box NTU VPN reaches campus sites (www/cool) but times out to `140.112.171.x`; deploy/ops via Mac SSH (`Host zeus`)
+# 資料來源
 
-## Ops cheatsheet (zeus)
-- Status: `systemctl status dvlab-mc-discord-bot`
-- Logs: `journalctl -u dvlab-mc-discord-bot -f`
-- Restart: `sudo systemctl restart dvlab-mc-discord-bot` (needs swear02 or equivalent sudo)
-- After code change under `<zeus-home>/dvlab-mc-discord-bot`: install deps if needed, then restart the unit
+- v1 只用 Minecraft server-list ping 的 sample。玩家名稱缺失時才以 FIFO `list` 作 fallback。
+- 監看的是 utux 上的 Vault Hunters Remastered（MOTD `dvlab server`），沒有 RCON；console 用 FIFO `vault-hunters-console`。
+- FIFO ProxyJump fallback 只在 ping 不再回傳玩家樣本時再加。
 
-## Out of scope (v1)
-- Chat bridge, account linking, RCON, Paper plugins, LLM natural language, MIS/EDA commands
-- FIFO ProxyJump fallback (add only if ping stops returning player samples)
+# 範圍外（v1）
 
-## Related notes
-- Vault Hunters ops: `projects/dvlab-mis/vault-hunters-remastered-operations.md`
-- Bot branding: `projects/dvlab-mis/discord-bot-identity-and-assets.md`
-- Zeus unit note: `machines/zeus/dvlab-mc-discord-bot-systemd.md`
+- 聊天橋接、帳號綁定、RCON、Paper plugins、LLM 自然語言、MIS/EDA 指令。
+
+# 相關
+
+- Vault Hunters 維運：`projects/dvlab-mis/vault-hunters-remastered-operations.md`
+- Bot 品牌與素材：`projects/dvlab-mis/discord-bot-identity-and-assets.md`

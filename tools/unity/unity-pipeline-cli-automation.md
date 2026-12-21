@@ -2,13 +2,15 @@
 title: Unity Pipeline 套件 (com.unity.pipeline) 與 Unity CLI 運作機制與即時控制
 scope: tools/unity
 status: active
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - unity
   - unity-cli
   - unity-pipeline
   - automation
   - editor-scripting
+  - run_script
+  - domain-reload
 ---
 
 ## 先確認連到正確的常駐 Editor
@@ -28,6 +30,13 @@ tags:
 | `eval` 回 `Main thread operation timed out after 5000ms` | 讀檔案、`EditorBuildSettings`、`isDirty` 等，操作可能已完成。不要再送未對帳的寫入。 |
 | `run_script` 搜尋逾時且後續 503 settling | CLI 停止等待，Editor task 仍可能在跑。不要送第二次；沿 process/Console/實際任務確認。Gamejam1 RouteTool.Search 的歷史恢復需正常關閉該 Editor 後再開，別重跑該專案的路線搜尋。 |
 | `quit` 在 Edit Mode 報 `PipelineQuitScheduler`，`delayCall` 也不動 | Unity 6000.4.7f1／Pipeline 0.8.0-exp.1 實測。先確認目標 process、`isPlaying`、`isCompiling`、所有場景 `isDirty`。允許關閉且資料已保存時，在該 Editor 直接 eval `UnityEditor.EditorApplication.Exit(0)`。回覆可能是 `Invalid response format from Pipeline server`，以 process 消失為證據。 |
+
+## 長時間計算與背景執行緒
+
+- `eval` 主執行緒工作 5 s 就回 timeout，但工作仍在 Editor 裡跑完（會寫出檔案），期間 Editor 卡住。
+- `run_script` 回傳 `Task<string>` 並把計算丟到 `Task.Run` 也沒用：Pipeline 在主執行緒等待 Task，`console` 等命令照樣 timeout。
+- 背景執行緒還在跑時觸發 recompile，domain reload 會等該執行緒結束，Editor 長時間卡住。只能 kill 自己的 Editor（先確認 LicensingClient 的 parent 不是它，見 [licensing-client-launchagent.md](licensing-client-launchagent.md)）再重開。
+- 作法：純 C# 模擬寫成 dotnet console 專案（`<Compile Include>` 引入 runtime 檔案），Editor 只跑測試與 live 檢查。
 
 ## 遊戲執行與匯入
 

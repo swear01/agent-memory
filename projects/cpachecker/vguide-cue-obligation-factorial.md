@@ -5,7 +5,7 @@ project: cpachecker
 tags: [vguide, predicate-generation, cegar, experiment]
 status: active
 created: 2026-08-30
-updated: 2026-08-30
+updated: 2026-12-22
 ---
 
 # VGuide generic cue 與 CFA obligation 的 factorization
@@ -43,7 +43,3 @@ interaction，也不支持 timing、solve-rate、speedup、PAR-2 或 cost-effici
 - GitHub: cpachecker issue #165（completed）；#152 保持在 frozen stop
 - runtime: `origin/main@be2d2fffa5e44d55361b8e745ba464feefd778a7`
 - artifact: `issue165_cue_obligation_factorial_20260830/RESULTS.md`
-- final result SHA-256:
-  `f6872b8f79adf5665fef924b15eddccafcaff2db1fe3a1cce593ba954dc76657`
-- selected response SHA-256:
-  `a32c8bfc0b88cac8108b9dd26f387ced2b6aa88bbb2f30e908e651a98ebf62d0`

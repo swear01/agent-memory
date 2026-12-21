@@ -5,12 +5,8 @@ project: Auto Storage
 tool: Minecraft/NeoForge, Replicate rd-fast, QMD
 status: active
 confidence: high
-evidence: >-
-  Auto Storage Flux Station #154 source assets, deterministic assembler,
-  focused texture/static tests, full Python suite, runData, build, and the
-  isolated Flux Networks GameTest were verified after the correction.
 created: 2026-08-22
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - auto-storage
   - minecraft

@@ -5,12 +5,9 @@ project: computer-vision-course
 tool: LaTeX Beamer/Python/PowerPoint
 status: needs-review
 confidence: high
-evidence: >-
-  Direct source inspection found Beamer main.tex and the work_azure audio
-  directory; the build produced 16 slides, Open XML validation passed, and
-  PowerPoint opened 16 slides. Full slideshow playback was not verified.
+evidence: Full slideshow playback and MP4 export were not verified.
 created: 2026-08-18
-updated: 2026-12-21
+updated: 2026-12-22
 tags:
   - latex
   - beamer
