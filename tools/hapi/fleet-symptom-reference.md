@@ -19,7 +19,7 @@ tags: [hapi, fleet, troubleshooting, macos, windows, oracle]
 | 全部 | 用 Python urllib 打公開 API 回 403 `error code: 1010` | 預設 User-Agent 被 edge 擋；改用類似 curl 的 User-Agent |
 | oracle | SSH banner timeout、`Exceeded MaxStartups` | 多半是 RAM 和 swap 用完；看 `~/.local/log/memory-snapshot.log`。重置方式見 skill |
 | swop | Claude 回 `Invalid API key`（401）或 `Credit balance is too low` | Claude 沒走訂閱入口，見 [訂閱入口](../anthropic/claude-subscription-launcher.md)；不要換 key 或改環境變數 |
-| swop | Codex 沙箱跑不了任何指令：`orchestrator_helper_launch_failed ... (os error 3)` | npm 裝在 WinGet Node 目錄下，`codex-windows-sandbox-setup.exe` 完整路徑 274 字元，超過 260 就啟動不了。Codex 要裝在短路徑 |
+| swop | Codex 沙箱跑不了任何指令：`orchestrator_helper_launch_failed ... (os error 3)` | npm 裝在 WinGet Node 目錄下，`codex-windows-sandbox-setup.exe` 完整路徑 274 字元，超過 260 就啟動不了。改裝到 `~\.npm-global`（168 字元），PATH 要排在 node 目錄前面；重啟 Runner，再重跑 `render-codex-quota` |
 | swop | 用 SSH 跑 Codex 回 `timed out after 15000ms connecting runner pipe-in` | Windows OpenSSH（Session 0）的已知限制（openai/codex#37722），不是設定壞掉。沙箱要從 HAPI 或桌面測，不要用 SSH 判斷 |
 | swop | 排程的 `LastTaskResult` 是 `0x800710E0` | 正常：Runner 已在跑，`IgnoreNew` 擋下重複啟動 |
 | swop | 用 SSH 跑 winget 後找不到指令 | 不會建立 `WinGet\Links`；把套件目錄加到 User PATH。`codex` 只在 launcher 的 PATH 裡 |
