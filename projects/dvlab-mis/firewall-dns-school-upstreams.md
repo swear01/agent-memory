@@ -4,7 +4,7 @@ scope: projects/dvlab-mis
 project: dvlab-mis
 status: active
 created: 2026-09-15
-updated: 2026-09-15
+updated: 2026-12-21
 tags: [dns, zyxel, dvlab353, ntu, network]
 ---
 
@@ -17,9 +17,9 @@ tags: [dns, zyxel, dvlab353, ntu, network]
 1. `140.112.2.2`，Query via 保留 `wan1`。
 2. `140.112.254.4`，Query via 保留 `wan1`。
 
-LAN1／LAN2 DHCP 的 DNS 配置未變：第一個為 `8.8.8.8`，第二個為 `ZyWALL`；LAN1 裝置因此仍取得 `192.168.1.1` 作為另一個 DNS 選項。沒有修改 Wi-Fi、重啟或更新韌體。
+LAN1／LAN2 DHCP 的 DNS 配置未變：第一個為 `8.8.8.8`，第二個為 `ZyWALL`；LAN1 裝置因此仍取得 `192.168.1.1` 作為另一個 DNS 選項。
 
-經現行管理 API 及匯出的 `startup-config.conf` 雙重確認兩筆設定已儲存。透過 `192.168.1.1` 查 12 個網站的 A／AAAA，共 24 次全部成功；中位數 10.5 ms、最大 880 ms。這是當時的解析驗證，不能當作長期效能保證。
+經現行管理 API 及匯出的 `startup-config.conf` 雙重確認兩筆設定已儲存。
 
 **尚未取得受影響手機的使用回報；不能記成所有手機開網頁慢都已修復。**
 
@@ -39,6 +39,6 @@ ASUS 日誌另有 DFS/CAC 暫停發送紀錄，但其 NTP 未同步，且部分�
 
 ## 維運與文件
 
-- 正式文件為共用網管 Google Drive 的 `353 network setup manual(private)`；已增量加入 Firewall configuration 下的 DNS 小節，保留原內容、Restricted 權限與文件身分。不要另建副本或更新已退役的私有 HackMD。
+- 正式文件為共用網管 Google Drive 的 `353 network setup manual(private)`；不要另建副本或更新已退役的私有 HackMD。
 - 讀取用 `show ip dns server database`；兩筆修改沿用管理頁的 `ip dns server zone-forwarder <index> * user-defined <DNS> interface wan1`。以已登入的管理 API 寫入後，必須再讀回並核對啟動設定，不能只相信 HTTP 200。
 - 若未來要還原，必須基於新診斷與授權；舊閘道 DNS 只是歷史備份，不是建議配置。

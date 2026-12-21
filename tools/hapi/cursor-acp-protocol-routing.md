@@ -8,7 +8,7 @@ evidence: >-
   Current Cursor launcher and hub metadata tests bind cursor session IDs to
   their protocol and reject unsupported legacy/ACP resume combinations.
 created: 2026-08-20
-updated: 2026-09-07
+updated: 2026-12-21
 tags:
   - hapi
   - cursor
@@ -49,7 +49,7 @@ queue、最後工具事件與產物 mtime，分開報告「等工具批准」與
 
 啟動 argv 指定 cursor-grok-4.6-medium，不代表 ACP 設定回讀確認成功。
 若 log 表示 model 不在 configOptions 並 skipping，保留 requested model 與
-實際 effective model/effort 的差別；此警告本身也不證明已換成另一模型或 Fast。
+實際 effective model/effort 的差別；
 不要用 agent models 清單或 spawn metadata 代替 ACP runtime 確認。
 
 # 已重現：缺少 arguments 導致待批准狀態無效

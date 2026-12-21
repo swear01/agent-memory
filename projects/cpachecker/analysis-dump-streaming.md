@@ -7,7 +7,7 @@ updated: 2026-12-21
 
 大型 refinement dump 若先呼叫 `ObjectMapper.writeValueAsString(row)` 再寫檔，會在
 既有 JSON tree 之外配置完整 serialized String；#103 ECA replay 的 heap OOM stack
-落在這條路徑。這只確認失敗配置位置，不能證明它是唯一記憶體來源。
+落在這條路徑。
 
 PR #240 改成 UTF-8 append BufferedWriter，直接串流 JSON。若呼叫端還要寫 JSONL
 newline，需讓 Jackson 保留外層 Writer ownership：

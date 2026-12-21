@@ -4,7 +4,7 @@ scope: tools/yosys
 tool: yosys
 status: active
 created: 2026-10-27
-updated: 2026-10-27
+updated: 2026-12-21
 tags: [yosys, btor2, write_btor, ric3, pono, verilog-rename]
 ---
 
@@ -24,7 +24,7 @@ tags: [yosys, btor2, write_btor, ric3, pono, verilog-rename]
 - Pono：`line 252: 'sort' cannot be used as argument`。
 
 語意上是 zero-width 值補零到 w bit，等於 w 個 0。修法：把 `N uext S -k w`（k 是 sort id）改寫成
-`N const S 0…0`（寬度取 sort S）。修完後 orig fifo_vis 用 rIC3 portfolio 597 s 證得 SAFE。
+`N const S 0…0`（寬度取 sort S）。
 建 bench 後應掃一遍「參數引用到 sort id」的行，不然 baseline 會整排 ERROR 卻看不出原因。
 
 ## 其他相關陷阱（同一次工作）

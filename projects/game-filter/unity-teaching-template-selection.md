@@ -9,7 +9,7 @@ tags:
   - platformer
 status: active
 created: 2026-08-26
-updated: 2026-08-26
+updated: 2026-12-21
 ---
 
 # Unity 教學模板人工篩選：選用 Pomdap 3D Platformer
@@ -23,7 +23,7 @@ updated: 2026-08-26
 ## 未選用原因
 
 - **GATEUnity**：系統較完整，但玩法引導、攻擊回饋與通關流程不完整，程式耦合與效能問題較多。它較適合進階的「讀懂並修復既有系統」課程，不適合作為本次主要底盤。
-- **Unity Asteroids Workshop**：核心循環過於精簡，而且 repository 的程式與序列化場景／Prefab 已經不同步。匯入與 C# 編譯通過不代表能正常遊玩。
+- **Unity Asteroids Workshop**：核心循環過於精簡，而且 repository 的程式與序列化場景／Prefab 已經不同步。
 
 ## Asteroids 執行期陷阱
 

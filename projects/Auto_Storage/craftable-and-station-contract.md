@@ -10,7 +10,7 @@ evidence: >-
   cover recipe-snapshot indexing, transient cache release, server-owned
   presentation, and deterministic station layout.
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-12-21
 tags:
   - auto-storage
   - craftable
@@ -40,5 +40,5 @@ ordering for incomplete final rows. A large aggregate must remain a `long`
 value outside the item icon count; it must not overflow or alter layout
 selection.
 
-These are automated contracts, not a fullscreen visual verdict. A rendered GUI
+A rendered GUI
 still requires its separate visual review.

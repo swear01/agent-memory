@@ -2,13 +2,13 @@
 title: awk -v 會解碼反斜線跳脫，比對原始字串要用 ENVIRON
 scope: tools/shell
 status: active
-updated: 2026-11-18
+updated: 2026-12-21
 tags: [awk, findmnt, escaping, mount]
 ---
 
 # `awk -v` 會解碼反斜線跳脫
 
-`awk -v m="$x"` 會處理 `$x` 裡的 `\n`、`\t`、`\x20` 等跳脫，awk 拿到的不是原字串。`findmnt -r` 會把掛載路徑裡的空格輸出成 `\x20`，所以用 `-v m='/a\x20b'` 再跟 `$1`（仍是 `/a\x20b`）比對，永遠不相等。2026-11-18 dvlab-dashboard 的每人用量掃描就因此把要掃的掛載點自己也 prune 掉，整顆磁碟沒被掃到。
+`awk -v m="$x"` 會處理 `$x` 裡的 `\n`、`\t`、`\x20` 等跳脫，awk 拿到的不是原字串。`findmnt -r` 會把掛載路徑裡的空格輸出成 `\x20`，所以用 `-v m='/a\x20b'` 再跟 `$1`（仍是 `/a\x20b`）比對，永遠不相等。
 
 做法：用環境變數傳，awk 讀 `ENVIRON` 不做跳脫處理：
 

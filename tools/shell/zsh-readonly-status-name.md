@@ -2,7 +2,7 @@
 title: "zsh 腳本別把 status 當一般變數"
 scope: tools/shell
 status: active
-updated: 2026-09-16
+updated: 2026-12-21
 ---
 
 # zsh 腳本別把 status 當一般變數
@@ -11,4 +11,4 @@ updated: 2026-09-16
 
 使用任務專屬變數名，並在實際目標 shell 驗證 wrapper；shell 自己的錯誤和被包裝程式結果分開記錄。
 
-來源僅此診斷和重跑意圖，沒有新的 drift 通過證據。Prism 沒启动 Minecraft 與未 quote 路徑是獨立缺陷。
+未驗證。Prism 沒启动 Minecraft 與未 quote 路徑是獨立缺陷。

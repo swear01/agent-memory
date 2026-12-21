@@ -4,7 +4,7 @@ scope: machines/gups
 machine: gups
 status: active
 created: 2026-12-01
-updated: 2026-12-01
+updated: 2026-12-21
 tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, ethtool, rsync, "MAC error", NFS, 資料損毀]
 ---
 
@@ -36,7 +36,7 @@ tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, 
 - 暫時解法（已驗證）：在 ieda1 執行 `ethtool -K eno1 tx off; ethtool -K enp70s0 tx off`，也就是關掉 tx-checksumming。這個指令會連帶關掉 TSO。改完 link 不會斷，carrier_changes 不變。
   - 只關 TSO 不夠：2026-12-01 11:25 rsync 還是遇到 MAC error。原因是網卡仍然對 DMA 讀錯的資料做 checksum offload。
   - 關掉 tx-checksumming 之後，checksum 改由 CPU 對記憶體裡正確的資料計算。被 DMA 讀錯的 frame 在接收端驗不過，會被丟掉；ieda2 `ethtool -S` 裡每個 queue 的 `InErrors` 會增加，接著由 TCP 重傳補回來。
-  - 驗證結果：/cad rsync 同時在跑，加上 4 次 12GiB SSH 的 sha 都一致（約 600 MB/s），eno1 8GiB 也一致，ieda2 sshd 沒有任何 MAC error。
+
   - 剩下的風險：TCP 16-bit checksum 理論上會讓約 1/65536 的壞 segment 漏過去。照測到的損毀率，大約幾十到上百 TB 才會漏一次。
   - 2026-12-01 使用者決定永久化：`nmcli con modify <eno1|enp70s0> ethtool.feature-tx off ethtool.feature-tso off`，寫進 `ifcfg-*` 的 `ETHTOOL_OPTS="-K IF tso off tx off"`（原檔備份 `/root/ifcfg-*.bak-20261201`）。沒有 `con up`，避免斷 NFS；下次重開後用 `ethtool -k` 確認兩項為 off。
 - 根治方向：到現場用 Q-Flash 把 BIOS 從 F11 更新到 F12g，更新後再看 UESta。使用者之後自己處理 BIOS。BIOS 更新後，先清掉 UESta，再開著 offload 跑大量傳輸，確認錯誤不再出現，才用 `nmcli con modify IF ethtool.feature-tx on ethtool.feature-tso on` 改回。另一個選項是測試 DevCtl2 的 Completion Timeout Disable（`setpci 0x98.w`），這要先問過使用者。

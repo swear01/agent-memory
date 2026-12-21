@@ -2,7 +2,7 @@
 title: "Morphe 取代 RVX：在 POCO F7 上修補 YouTube、Reddit 並搬移設定"
 scope: tools/android
 status: active
-updated: 2026-11-21
+updated: 2026-12-21
 ---
 
 # Morphe 取代 RVX：在 POCO F7 上修補 YouTube、Reddit 並搬移設定
@@ -40,4 +40,4 @@ updated: 2026-11-21
 
 ## Reddit 帳號
 
-這次 Reddit 帳號被判定有「automated activity」並遭永久停權，通知早在裝補丁版之前兩天就出現了。使用者自行驗證、申訴後已恢復。不要讓腳本或 AI 瀏覽器代理登入這個帳號。
+這次 Reddit 帳號被判定有「automated activity」並遭永久停權，通知早在裝補丁版之前兩天就出現了。不要讓腳本或 AI 瀏覽器代理登入這個帳號。

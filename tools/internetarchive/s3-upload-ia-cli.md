@@ -50,7 +50,3 @@ ia upload <identifier> /本地/檔案 \
 ## Playwright 連 CDP 的 50MB 限制
 
 `playwright connectOverCDP` + `filechooser.setFiles` 對 >50MB 檔案報 `Cannot transfer files larger than 50Mb to a browser not co-located with the server`。大檔要改用 raw CDP `DOM.setFileInputFiles`（無 50MB 限制）：先 `DOM.enable`、`DOM.getDocument`、`DOM.querySelector('#file_input_initial')` 拿 nodeId，再 `setFileInputFiles`。但 IA 網頁 uploader 本身不稳，最終仍建議走 ia CLI。
-
-## 實例
-
-- 2026-09-21：《大学の日本語 ともだち Vol.2》(76MB PDF, Honto 除 DRM) 用 `ia` CLI 傳到 `dai-gaku-nihongo-tomodachi-vol2e`，`book.pdf` 79591285 bytes / 370 頁上線。

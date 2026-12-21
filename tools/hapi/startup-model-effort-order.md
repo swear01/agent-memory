@@ -2,7 +2,7 @@
 title: "序列化 runtime mutation 不等於保證 model 先設定"
 scope: tools/hapi
 status: active
-updated: 2026-09-16
+updated: 2026-12-21
 ---
 
 # 序列化 runtime mutation 不等於保證 model 先設定
@@ -11,4 +11,4 @@ updated: 2026-09-16
 
 如果 effort 的合法值依賴 model，startup 應明確先完成 model 設定再處理 effort；互斥只處理重疊執行，還要核對呼叫入列順序與失敗處理。
 
-來源是審查判讀及修改意圖，沒有修後結果。不推論所有 mutex 都不保序，也不併入無關的 import 控制項。
+未驗證。不推論所有 mutex 都不保序，也不併入無關的 import 控制項。

@@ -2,14 +2,13 @@
 title: Verto 尖刺／尖刺覆蓋方塊的慣例與實作
 scope: projects/verto
 status: verified
-updated: 2026-10-31
+updated: 2026-12-21
 tags: [Verto, spikes, hitbox, PhasePixels, PhaseController]
 ---
 ## 慣例（二手來源，非官方）
 
 - 危險物的 hitbox 比圖小是通行做法；與圖同大或更大會讓玩家覺得不公平（itch.io／Godot 論壇討論、TV Tropes「Hitbox Dissonance」）。
-- Celeste Classic：尖刺 hitbox 3px（右、下）或 2px（左、上），且只在玩家朝尖刺移動或速度為 0 時致命（CC Wiki「Spikes」）。完整版 Celeste 的細節沒有找到官方來源。
-- 研究只搜到論壇層級資料；Super Meat Boy／VVVVVV／Geometry Dash 沒有可引用的來源。
+- Celeste Classic：尖刺 hitbox 3px（右、下）或 2px（左、上），且只在玩家朝尖刺移動或速度為 0 時致命（CC Wiki「Spikes」）。
 
 ## Verto 的實作（PR #41）
 

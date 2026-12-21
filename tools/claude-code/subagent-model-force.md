@@ -8,7 +8,7 @@ updated: 2026-12-21
 
 2026-10-24 使用者要求保留內建 Haiku 等選擇。Mac 的 `~/.claude/settings.json` 已移除 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`，保留 `CLAUDE_CODE_SUBAGENT_MODEL=sonnet`。其他主機未隨此修改同步，當時未用新 session 重驗。
 
-`CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` 會覆蓋 agent frontmatter 與 spawn 中的 model。CLI 2.1.302 的 `modelUsage` 曾驗證指定 Opus 的 subagent 實際跑 Sonnet，而主 agent 仍用 Opus。此項為舊版 FORCE 行為的證據。
+`CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` 會覆蓋 agent frontmatter 與 spawn 中的 model。
 
 ## Desktop 與 CLI 的關係
 

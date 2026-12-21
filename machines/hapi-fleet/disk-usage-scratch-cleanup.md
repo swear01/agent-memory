@@ -2,7 +2,7 @@
 title: Fleet 本機根磁碟主要被 /var/tmp EDA 暫存與 Hub DB 升級備份占滿
 scope: machines/hapi-fleet
 status: active
-updated: 2026-12-16
+updated: 2026-12-21
 tags: [hapi, storage, cleanup, var-tmp, hub, sqlite]
 ---
 
@@ -21,7 +21,7 @@ tags: [hapi, storage, cleanup, var-tmp, hub, sqlite]
 - 刪除時可能遇到別人或 root 擁有的子目錄或 Docker／annotations 造成的 `Permission denied`/`Operation not permitted`，只回報殘留大小；不要為此加 sudo 或改權限。
 - `~/.local/state/r1540x` 的 harness 以 `mktemp -d /var/tmp/r1540_*` 建每個 job 的工作目錄，EXIT trap 只寫 `times`／`exit`，不刪目錄；2026-12-16 仍在跑的 r1540 在 cthulhu／athena／valkyrie 已累積約 132／169／169 GB（上千個目錄，3–5 天前的舊批次佔多數），且 NFS state 可能有 `location`／symlink／後續 scoring 讀取這些路徑。不要只憑「無 live cwd」整批刪；需先確認 campaign 結束、結果已匯出或逐一核對 state 引用，再依授權清。
 - 以檔案擁有者看本機用量可用 root bind mount：`sudo mount --bind / /run/rootcheck` 後 `find /run/rootcheck -xdev -type f -printf '%U %s\n' | awk ...` 加總（swear01 的 uid 1058）；這樣可把使用者的暫存與 root 的 Docker system 分開。
-- 剩餘大戶是進行中的 r1540 sweep（三台各約 130–170 GB）、SCE 證據 archive 與 `/opt/valkyrie-infer/models`（34 GB）。要再釋放需先確認 sweep 完成且結果已寫入 repo／NFS 證據，不能當一般舊 scratch 刪。
+- 要再釋放需先確認 sweep 完成且結果已寫入 repo／NFS 證據，不能當一般舊 scratch 刪。
 
 ## Docker／containerd（要 sudo 才看得到）
 

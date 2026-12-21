@@ -4,14 +4,14 @@ scope: machines/oracle
 tags: [oracle, ubuntu, sudo-rs, iptables, netfilter-persistent, oracle-cloud-agent, tailscale, hapi, security]
 status: active
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-21
 ---
 
 2026-11-20 把 oracle（hostname `swever`）從 Ubuntu 24.04 升級到 26.04.1 LTS，內核 `7.0.0-1016-oracle`。
 
 ## 起因：裝了內核但沒重啟
 
-這台機器開機 98 天，一直跑 `6.17.0-1019`。Ubuntu 已不再維護 linux-oracle-6.17 這條線（tracker 標成 "Ignored end of life"），所以它收不到 CVE-2026-98432（TCP RCE，CVSS 9.8）的修補。其實修好的 `7.0.0-1016` 早就被 unattended-upgrades 裝好了，只差一次重啟。unattended-upgrades 沒開 `Automatic-Reboot`，新內核不會自動生效，要定期看 `/var/run/reboot-required`。
+Ubuntu 已不再維護 linux-oracle-6.17 這條線（tracker 標成 "Ignored end of life"），所以它收不到 CVE-2026-98432（TCP RCE，CVSS 9.8）的修補。unattended-upgrades 沒開 `Automatic-Reboot`，新內核不會自動生效，要定期看 `/var/run/reboot-required`。
 
 ## 26.04 的 sudo-rs 不接受 Oracle Cloud Agent 的 sudoers
 
@@ -23,8 +23,8 @@ updated: 2026-11-21
 
 ## release upgrade 會重存 iptables 規則
 
-- `do-release-upgrade` 過程中，`/etc/iptables/rules.v4` 和 `rules.v6` 被重新存檔，Docker 和 Tailscale 在執行時加的 chain 也被存進去，INPUT 還多了一整組重複規則。已從升級前的 `/etc` 備份恢復乾淨版本，升級時的快照留在 `rules.v4.upgrade-snapshot-20261120`。
-- 乾淨的 rules.v4：INPUT 只放行 22，最後 REJECT。43005 和 53346 在 2026-11-20 已移除。53346 原本是 hexapharma 的 Vite dev server，被開到了公網。
+- `do-release-upgrade` 過程中，`/etc/iptables/rules.v4` 和 `rules.v6` 被重新存檔，Docker 和 Tailscale 在執行時加的 chain 也被存進去，INPUT 還多了一整組重複規則。
+- 乾淨的 rules.v4：INPUT 只放行 22，最後 REJECT。43005 和 53346 在 2026-11-20 已移除。
 
 ## 教訓：不要用規格刪重複的 iptables 規則
 
@@ -32,6 +32,6 @@ INPUT 有重複規則時，`iptables -D INPUT <規格>` 刪掉的是第一個符
 
 ## SSH 斷掉時的救援路徑
 
-1. hapi：oracle 的 runner 是主動連 hub 的，不需要 22 port。用 `hapi spawn-peer --machine <oracle-machine-id> --dir <remote-home> ...` 開 session，讓它在機器上執行修復指令。這次就是用這個方法救回來的。
+1. hapi：oracle 的 runner 是主動連 hub 的，不需要 22 port。用 `hapi spawn-peer --machine <oracle-machine-id> --dir <remote-home> ...` 開 session，讓它在機器上執行修復指令。
 2. Tailscale：oracle 一直在 tailnet 上（`100.126.43.9`），ts-input 排在 REJECT 前面。但前提是 Mac 的 Tailscale 也要開著。這次 Mac 是關的，2026-11-20 已經設成開機自啟動，見 [[tailscale-autostart]]。從 M5 連線用 `ssh ubuntu@100.126.43.9`。
 3. OCI：用 `oci compute instance action --action reset` 或 serial console，見 hapi skill 的 fleet-ops。

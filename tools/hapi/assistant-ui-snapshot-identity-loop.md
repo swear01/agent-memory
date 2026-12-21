@@ -2,7 +2,7 @@
 title: "assistant-ui useSyncExternalStore 快取失效與 caret 依賴漂移死循環"
 scope: tools/hapi
 status: active
-updated: 2026-09-21
+updated: 2026-12-21
 ---
 
 # assistant-ui useSyncExternalStore 快取失效與 caret 依賴漂移死循環
@@ -26,7 +26,6 @@ updated: 2026-09-21
 
 3. **Caret 依賴漂移（Dependency Floating Skew）**：
    - `@assistant-ui/react@0.14.29` 宣告依賴 `"@assistant-ui/tap": "^0.9.6"`。
-   - 官方 `v0.30.7` 發布時的預編譯 binary 鎖定在舊版 `tap@0.9.8`，當時 tap 尚未引入 PR #5897 的嚴格 loop guard，因此暫時未拋錯。
    - 當在維護分支重新執行安裝或更新 lockfile 時，tap 自動解析升級為 `tap@0.9.18`（`>= 0.9.14`），該版本啟用了嚴格的 snapshot 一致性防護，直接攔截未快取的 snapshot 並拋出崩潰。
 
 4. **觸發源頭**：

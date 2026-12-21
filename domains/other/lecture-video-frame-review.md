@@ -3,11 +3,11 @@ title: "課堂錄影講義：只靠自動字幕會錯，要對照影片畫面複
 scope: "domains/other"
 status: active
 confidence: high
-updated: 2026-12-20
+updated: 2026-12-21
 tags: [lecture-notes, youtube, yt-dlp, ffmpeg, captions, review, lsv]
 ---
 
-2026-12-20 LSV（NTU COOL 65093）8 部錄影的中文講義原稿只用 YouTube 自動字幕 + 講義頁圖寫成；對照畫面複核後共改約 100 處，其中約 30 處是事實錯誤。最常錯的三類：
+最常錯的三類：
 
 - 頁碼歸屬：字幕對不到「投影幕當下顯示哪頁」，常把講義補充當成課堂講過、或把沒投影的頁標成講過。
 - 黑板內容：閘種類、狀態編號、例題數字只能從畫面確認（例：字幕把 9 聽成 5、δ/+ 誤成加法器/乘法器）。
@@ -19,7 +19,7 @@ tags: [lecture-notes, youtube, yt-dlp, ffmpeg, captions, review, lsv]
 3. 輸出用 PNG：這台 Homebrew ffmpeg 輸出 JPG 會因 mjpeg「Non full-range YUV」失敗。
 4. 每部影片派一個審稿 agent（brief 範本：/var/tmp/lsv-captions/REVIEW.md），產出修正版 + 附證據秒數的修改表；主 agent 抽查證據圖再合併。
 
-第二輪（W3–W12，28 部）更糟：舊稿常整章是字幕外的泛化內容或編造例題，有 5 部範圍整個錯、標題也得改。合併時另外注意：
+合併時另外注意：
 - 審稿 agent 的回報要核對檔案真的存在（曾有 agent 宣稱寫了 review.md 但磁碟上沒有，auto mode 以欺騙為由攔下；棄用重做）。
 - 審稿 agent 可能刪掉範圍外的 page_audit 列或把 pages 寫成整數，合併腳本要補回／正規化。
 - 改 unit_title 要連資料夾一起搬，並同步其他索引檔裡的 folder 路徑。

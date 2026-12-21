@@ -2,7 +2,7 @@
 title: "Cursor model picker 缺新模型：清掉 runner 的 cursor-models.json"
 scope: tools/hapi
 status: active
-updated: 2026-11-19
+updated: 2026-12-21
 ---
 
 # Cursor model picker 缺新模型：清掉 runner 的 cursor-models.json
@@ -13,4 +13,4 @@ updated: 2026-11-19
 
 處理：把該檔 rename 成 `.bak-<date>`，再打 `GET /api/machines/<id>/cursor-models`，runner 會重抓並寫入新清單。不用重啟 runner，也不影響 session。驗證方式：回應的 `availableModels` 裡要有新的 `modelId`。
 
-先用 `grep -q <new-model-id>` 檢查快取有沒有新模型，再決定要不要清。不要從 CLI 版本或檔案 mtime 推論清單是新的。
+先用 `grep -q <new-model-id>` 檢查快取有沒有新模型，再決定要不要清。

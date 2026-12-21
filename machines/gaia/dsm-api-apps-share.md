@@ -17,7 +17,7 @@ tags:
 
 2026-11-28 在 Gaia（DS1821+）控制台手動升級，實際開機版本依序為 7.2.1-69057 Update 13 → Update 14 → 7.3.2-86009 Update 6 → **7.4.1-90080 Update 2**。日後依機型與當時的 build 重查官方路徑。完整 PAT 安裝後的 Update 編號可能高於下載檔標示；每次重新登入 Info Center 核對版本，已達指定版本即可結束安裝。[官方升級路徑](https://www.synology.com/api/support/findUpgradeSteps?from_ver=69057&to_ver=90080&product=DS1821%2B)
 
-DSM 管理頁可登入時，Linux 客戶端可能仍在恢復 NFS。每階段從 Storage Manager 核對集區、Volume 和各硬碟，再從每台用戶端實讀兩個 export，檢查此次開機前後的 NFS I/O 與鎖回收錯誤。DSM 更新過程中曾有硬碟回報系統分割區異常；下次開機後重查八顆硬碟與 SMART 均正常。NFSv4.1 風暴的辨識與驗證見 [[machines/cthulhu/nfs-test-stateid-storm]]。
+DSM 管理頁可登入時，Linux 客戶端可能仍在恢復 NFS。每階段從 Storage Manager 核對集區、Volume 和各硬碟，再從每台用戶端實讀兩個 export，檢查此次開機前後的 NFS I/O 與鎖回收錯誤。NFSv4.1 風暴的辨識與驗證見 [[machines/cthulhu/nfs-test-stateid-storm]]。
 
 # 結果
 

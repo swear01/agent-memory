@@ -10,7 +10,7 @@ evidence: >-
   suite reported 42/42 passed, including truth-table, missing-input, and
   terminal-compatibility coverage.
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-12-21
 tags:
   - unity
   - logic-gates
@@ -27,8 +27,8 @@ For the WirePulling AB logic puzzle, a gate-visual redesign must preserve:
 - no added XOR gate
 - existing evaluator, wire compatibility, and truth-table completion semantics
 
-The scene builder may change generated gate panels, sockets, labels, and explanatory text while keeping the evaluator contract unchanged. The targeted EditMode suite passed 42/42 after regeneration.
+The scene builder may change generated gate panels, sockets, labels, and explanatory text while keeping the evaluator contract unchanged.
 
 Wire tracks must use the symbol's opaque sprite bounds rather than transparent texture margins or magic coordinates. Input tracks terminate at the visible left edge, the junction sits on that edge, and the output track begins at the visible right edge. `AbLogicGateWireTrackTests` covers the binary AND/OR prefabs and the unary NOT prefab.
 
-This validates logic and static generation only. Unity MCP reported no registered Editor instance, so Play Mode, runtime Console, and final visual behavior still require fresh verification.
+Unity MCP reported no registered Editor instance, so Play Mode, runtime Console, and final visual behavior still require fresh verification.

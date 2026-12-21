@@ -15,4 +15,4 @@ updated: 2026-12-21
 
 ## Pi 名稱沒有同步
 
-Pi 的 session name、terminal title 與模型摘要各自驗證。曾有命名套件命令已註冊但 name=None，沒有證明真實觸發或同步。核對 extension 載入、實際命名觸發、session name 是否產生，再核對 Adapter 是否消費該 RPC 事件。擁有 fallback 顯示名無法證明原生摘要已完成；當時原因和修復未經 runtime 證實。
+Pi 的 session name、terminal title 與模型摘要各自驗證。核對 extension 載入、實際命名觸發、session name 是否產生，再核對 Adapter 是否消費該 RPC 事件。擁有 fallback 顯示名無法證明原生摘要已完成；當時原因和修復未經 runtime 證實。

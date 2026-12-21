@@ -3,7 +3,7 @@ title: Node.js 本機 HTTP 延遲要拆出 idle socket 排程與 CLI 首回應�
 scope: tools/node
 tool: nodejs
 status: active
-updated: 2026-10-30
+updated: 2026-12-21
 ---
 
 # 先定位送出 request 前的等待
@@ -12,7 +12,7 @@ Windows／Node.js 24.19.0（內建 Undici 7.29.0）曾對同一本機 health end
 
 另以相同 Node fork 出獨立 server 的 fixture，交錯各 40 次並追蹤 `undici:request:create`、`undici:client:sendHeaders`、server 收送與 idle-validation timer。fetch 40 次全部經過 `scheduleIdleSocketValidation`：timer 實際等待 median 13.6747 ms，request create 到 send headers 13.8396 ms，send 到 server 僅 0.2315 ms、server work 0.0167 ms。fetch 總時間 median 14.7763 ms，原生 HTTP 0.4819 ms；fetch 全程重用同一個 local port、沒有新連線。該輪證據把主要額外等待定位到送出 headers 前的 idle socket validation 排程。
 
-安裝中的 built-in source 與 [Node v24.19.0 隨附的 Undici 原始碼](https://github.com/nodejs/node/blob/v24.19.0/deps/undici/undici.js) 經 CRLF 正規化後逐字相同。`scheduleIdleSocketValidation` 使用 `setTimeout(callback, 0)`，`resumeH1` 在 validation pending 時暫停重用 idle socket，callback 才恢復派送；這和 trace 的等待位置相符。要核對 Node 自己打包的 source，不能僅依 `process.versions.undici` 找同名 upstream tag，兩者可能有不同補丁。
+`scheduleIdleSocketValidation` 使用 `setTimeout(callback, 0)`，`resumeH1` 在 validation pending 時暫停重用 idle socket，callback 才恢復派送；這和 trace 的等待位置相符。要核對 Node 自己打包的 source，不能僅依 `process.versions.undici` 找同名 upstream tag，兩者可能有不同補丁。
 
 這不證明 Windows kernel 的特定 timer 成因，也不是所有 fetch／Node／Windows 都固定慢 16 ms。另一程序曾量到約 1 ms；後續交錯 default fetch、明確 Connection keep-alive、帶 AbortSignal 各 30 次，median 仍約 15.64／15.51／15.47 ms，故 header 變更不是可靠修復。保留版本與呼叫條件，升級後重新量測。
 
@@ -24,7 +24,7 @@ Windows／Node.js 24.19.0（內建 Undici 7.29.0）曾對同一本機 health end
 
 測試至少包含相同 endpoint 的交錯 A/B、warm-up／連線重用、socket queue 與 body 延遲、半截回應、超大回應、close 取消與 mutation 不重送。端到端含 IPC／遊戲負載，不能把不同場景的 state 窗口當確定性重播；health 的同程序比較較適合隔離 client 成本。
 
-最終專案 fixture／整合測試共 95 項通過、無 skip；持續執行 SDK 的唯讀實測，health 30 次 median／P95／max 約 0.470／0.604／0.732 ms，state 30 次 median 約 4.803 ms、最慢 179.450 ms，扣除每筆 server elapsed 後的 client residual median 約 0.839 ms。state 的遊戲／server 負載仍會產生 outlier；這些是該版本與當次窗口的結果，非一般效能保證。
+state 的遊戲／server 負載仍會產生 outlier；這些是該版本與當次窗口的結果，非一般效能保證。
 
 # Windows stdout backpressure 也可能堵住終止流程
 

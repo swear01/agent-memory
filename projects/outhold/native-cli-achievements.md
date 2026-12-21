@@ -16,9 +16,9 @@ CLI bridge 載入原本的 Godot `user://` 存檔槽，呼叫原生關卡路由�
 
 ## Ice Artifact 卡在第六波
 
-第六波是 50 個 Runner 與 25 個 Elite Runner 同時進場。已通關的配置先在冰屬性中央格放 Arrow `(0,0)`、Pulse `(0,-1)` 和 `(0,1)`、Arrow `(1,0)`，後續加 Arrow `(-1,0)` 與 `(1,1)`。開波前有四塔時，在血量充足且存活與待刷敵人數可控的波次提早開波，拿原生寶石及 Charge。提高 Arrow 射速，補 `SLOW_TOWER_DAMAGE_LINK`、`SLOW_TOWER_DAMAGE_LINK_INCREASE` 與 `SLOW_TOWER_DAMAGE_LINK_SHARE_SOURCES`，並補齊 `CORE_HEALTH_3` 的核心擊殺獎勵前置。這組調整已用原存檔完成 10 波。
+第六波是 50 個 Runner 與 25 個 Elite Runner 同時進場。已通關的配置先在冰屬性中央格放 Arrow `(0,0)`、Pulse `(0,-1)` 和 `(0,1)`、Arrow `(1,0)`，後續加 Arrow `(-1,0)` 與 `(1,1)`。開波前有四塔時，在血量充足且存活與待刷敵人數可控的波次提早開波，拿原生寶石及 Charge。提高 Arrow 射速，補 `SLOW_TOWER_DAMAGE_LINK`、`SLOW_TOWER_DAMAGE_LINK_INCREASE` 與 `SLOW_TOWER_DAMAGE_LINK_SHARE_SOURCES`，並補齊 `CORE_HEALTH_3` 的核心擊殺獎勵前置。
 
-`ARROW_TOWER_FIRE_RATE_2` 與滿級 `ARROW_TOWER_FIRE_RATE_INCREASE_DAMAGE_DECREASE` 可把重箭的 4.17 秒射擊間隔降到 3.13 秒。後者由 `ARROW_TOWER_MULTISHOT` 解鎖，也是 `ARROW_TOWER_POISON` 的前置。需要毒時，依序買 `ARROW_TOWER_POISON`、`ARROW_TOWER_MORE_POISON`、`ARROW_TOWER_CRIT_POISON`，再買相依升級。Ice 的通關紀錄驗證了射速與提早開波調整。
+`ARROW_TOWER_FIRE_RATE_2` 與滿級 `ARROW_TOWER_FIRE_RATE_INCREASE_DAMAGE_DECREASE` 可把重箭的 4.17 秒射擊間隔降到 3.13 秒。後者由 `ARROW_TOWER_MULTISHOT` 解鎖，也是 `ARROW_TOWER_POISON` 的前置。需要毒時，依序買 `ARROW_TOWER_POISON`、`ARROW_TOWER_MORE_POISON`、`ARROW_TOWER_CRIT_POISON`，再買相依升級。
 
 ## Prestige 9 的蜈蚣首領
 

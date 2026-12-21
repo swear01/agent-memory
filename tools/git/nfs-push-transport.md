@@ -4,7 +4,7 @@ scope: tools/git
 tool: git
 machine: valkyrie
 status: verified
-updated: 2026-09-06
+updated: 2026-12-21
 ---
 
 NFS shared checkout 的普通 `git push` 曾長時間停在 `D` / `rpc_wait`；改用同一
@@ -31,6 +31,3 @@ git --git-dir="<local-transport>" push "<remote-url>" "<tested-sha>:refs/heads/<
 不要刪除別人的 lock、修改 shared classes、reset dirty checkout 或改 remote URL
 來繞過問題。transport 不會自動設定原 task branch 的 tracking ref，後續可在 NFS
 正常後用一般 fetch/branch tracking 操作補齊。
-
-驗證來源：CPAchecker issue 179 / PR 188；local 與 remote commit 都是
-`016680216f67cba4fd1837966d7529205721231f`。

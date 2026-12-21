@@ -2,10 +2,10 @@
 title: 內建瀏覽器開頁與 site-safety 授權須分開確認
 scope: tools/codex
 status: active
-updated: 2026-11-01
+updated: 2026-12-21
 ---
 
-2026-11-01 Humble Choice 操作中，內建瀏覽器可列出結帳分頁，但讀取 DOM 時回報 `The site-safety policy blocks this action`，並明確禁止透過其他瀏覽器控制面、raw CDP 或間接執行達成同一操作。這是當次觀察，不代表該網站永久被封鎖。
+2026-11-01 Humble Choice 操作中，內建瀏覽器可列出結帳分頁，但讀取 DOM 時回報 `The site-safety policy blocks this action`，並明確禁止透過其他瀏覽器控制面、raw CDP 或間接執行達成同一操作。
 
 - 開頁請求回報 `queued` 只證明請求排隊；分頁網址、使用者已登入或已付款，都不等於 agent 已取得頁面讀取與操作授權。
 - site-safety 明確封鎖時，停止該操作，不把它當成一般連線逾時，也不換控制工具繞過。交由使用者自行處理，或採用封鎖回覆允許的較安全替代方式。

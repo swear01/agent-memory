@@ -4,7 +4,7 @@ scope: tools
 status: active
 confidence: high
 created: 2026-09-03
-updated: 2026-09-03
+updated: 2026-12-21
 tags:
   - google-photos
   - shared-album
@@ -45,4 +45,3 @@ tags:
 
 - 照片內容、拍攝時間與店家地址的證據來源分開記錄，且沒有把推測寫成已確認。
 - 文章用圖片實際可載入，尺寸適合網頁；原始檔與敏感 metadata 未被意外公開。
-- 若資料來自公開分享連結，結論只涵蓋該連結內的項目，不聲稱已搜尋完整私人圖庫。

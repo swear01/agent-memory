@@ -5,7 +5,7 @@ machine: swop
 status: active
 confidence: high
 created: 2026-10-26
-updated: 2026-10-26
+updated: 2026-12-21
 tags:
   - windows
   - openssh
@@ -16,7 +16,7 @@ tags:
 
 # 為什麼要裝 MSI
 
-Windows 內建（Optional Feature）OpenSSH 只隨功能更新變動。swop 已是 Windows 11 26H2 build 26300，內建仍是 `OpenSSH_for_Windows_9.5p2`。較新的版本只有 PowerShell/Win32-OpenSSH 的 GitHub release（全部標 Preview）。winget `Microsoft.OpenSSH.Preview` 2026-10-26 時是 10.0.0.0；GitHub 已有 10.4.0.0p1（2026-10-20）。
+Windows 內建（Optional Feature）OpenSSH 只隨功能更新變動。swop 已是 Windows 11 26H2 build 26300，內建仍是 `OpenSSH_for_Windows_9.5p2`。較新的版本只有 PowerShell/Win32-OpenSSH 的 GitHub release（全部標 Preview）。
 
 # 遠端安裝會斷線的原因（已實測）
 
@@ -34,7 +34,7 @@ MSI 會把 `sshd` 服務改指 `C:\Program Files\OpenSSH\sshd.exe`，並新增�
 
 # 安全做法與回退
 
-安裝放在 SYSTEM scheduled task 跑，不依賴當下 SSH 連線；另設 15 分鐘後的 SYSTEM rollback task，沒看到 `C:\ProgramData\OpenSSH-upgrade\OK` 就自動回退。第一次失敗即由它在 6 秒內救回。PowerShell 變數不分大小寫，`$W` 與 `$w` 會互相覆蓋。
+安裝放在 SYSTEM scheduled task 跑，不依賴當下 SSH 連線；另設 15 分鐘後的 SYSTEM rollback task，沒看到 `C:\ProgramData\OpenSSH-upgrade\OK` 就自動回退。PowerShell 變數不分大小寫，`$W` 與 `$w` 會互相覆蓋。
 
 備份與腳本留在 `C:\ProgramData\OpenSSH-upgrade`：`ssh-backup`、`ssh-acl.txt`、`sshd-qc.txt`、`sshd-privs.txt`、`machine-path.txt`、`openssh.msi`、`rollback.ps1`。回內建版的腳本已改名 `rollback-inbox.ps1`；它會 `msiexec /x`、刪 PF 規則、重建指向 System32 的 sshd/ssh-agent 服務、還原設定與 ACL、PATH。
 

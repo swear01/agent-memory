@@ -7,7 +7,7 @@ updated: 2026-12-21
 
 - **找不到獨立的 ADFP Lab，或擔心用了錯的 VM。** 先查 COOL 作業列表與[本次公告](https://cool.ntu.edu.tw/courses/62338/discussion_topics/556675)，只看編號 Lab 或教材會漏掉。115-1 全班須在 ADFP workstation 使用指定製程合成，交面積、時序和閘級模擬截圖。先按[帳號公告](https://cool.ntu.edu.tw/courses/62338/discussion_topics/528541)核對校信配發的個人帳號、課程入口、遠端提示字元與 home，再核對實際載入的合成庫和模擬庫。
 - **115-1 CVSD 固定 VM（2026-12-11 起）。** 依 [NTU ADFP Discord → bug-or-question → 登入異常，助教原文](https://discord.com/channels/1479435744844976230/1578031408557850664/1580971438196654170)，Guacamole 展開課程群組，依 cvsd-NNN 帳號尾數 1–9 選同號 cvsd-VM，0 選 VM-10。本使用者選 cvsd-VM-2，先核對 hostname 再開工。舊 115-1-cvsd 入口僅過渡保留，勿從最近使用的共用入口進去。/share1 共用，檔案可見不能判斷 VM。每人 24 GB、16 核，Innovus 設 setMultiCpuUsage -localCpu 16 以內，不並跑多個 APR。背景程序留在原 VM，登出後仍計入限額。遵守課程與平台資料限制，不把帳密、製程檔或工作站畫面存入共享記憶。
-- **Guacamole 顯示等待或選檔後找不到輸入。** VPN up 和入口可開只證明入口可達。專用 Chromium 的畫面與視窗文字不同步時，重開該入口並確認 XFCE 和終端實際回應。先從側欄開啟個人 home 裝置、確認當前目錄再上傳，核對遠端清單或終端。若輸入法攔截或快捷鍵打成字母，先確認英文輸入和前景，改傳短檔名腳本，在 cb 環境用短指令執行。
+- **Guacamole 顯示等待或選檔後找不到輸入。** 專用 Chromium 的畫面與視窗文字不同步時，重開該入口並確認 XFCE 和終端實際回應。先從側欄開啟個人 home 裝置、確認當前目錄再上傳，核對遠端清單或終端。若輸入法攔截或快捷鍵打成字母，先確認英文輸入和前景，改傳短檔名腳本，在 cb 環境用短指令執行。
 - **VCS 功能通過仍有 SDFCOM_NL。** 115-1 Lab 3 ALU 換 N16 後，SDF 2.1 與 3.0 都觀察到負 recovery 限制警告。用 `+sdfverbose` 核對警告類別與總數、SDF TIMINGCHECK 和模型對應檢查。分開報功能、setup slack、標註錯誤與警告。不可把正 slack 當 reset 檢查通過，也不要把自訂零警告檢查當成助教要求。不得以屏蔽警告、改製程庫或改掉負值宣稱已解決。
 
 - **忽略規則刪到 Lab1／Lab2 的必要輸入，或歸檔時覆蓋已交 PDF。** Git 留英文頂層 Lab 目錄和重跑必需的 source、bench、filelist、reference；老師提供的 `Lab2_alu_s.v`／`Lab2_alu_s.sdf` 與 Lab1 標準答案 `program_out.txt` 要保留，製程 library 只保留引用，不存大 FSDB/VCD、工具 binary 或 cache。Drive 各 Lab 分 `materials/`、`submission/`、`evidence/` 並用 SHA256SUMS 核原始 PDF、回條與必要證據。舊 `verify_adfp.sh` 依賴指定 home 輸入與固定日期目錄，先讀 README；歸檔不等於重跑、重交或評分。

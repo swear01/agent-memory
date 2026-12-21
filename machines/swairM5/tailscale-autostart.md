@@ -4,10 +4,8 @@ scope: machines/swairM5
 tags: [tailscale, macos, login-item, oracle, ssh]
 status: active
 created: 2026-11-21
-updated: 2026-11-21
+updated: 2026-12-21
 ---
-
-2026-11-20 救援 oracle 時發現 M5 的 Tailscale 是停的（`tailscale status` 顯示 "Tailscale is stopped"），所以走 tailnet 的 SSH 一直 timeout。
 
 - 原因：Tailscale 主程式沒在跑，只有 network extension 在背景。它的 `TailscaleStartOnLogin = 0`，macOS 登入項目裡也沒有 Tailscale。
 - 已處理：

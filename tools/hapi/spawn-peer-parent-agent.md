@@ -5,7 +5,7 @@ tool: hapi
 status: active
 confidence: high
 created: 2026-11-18
-updated: 2026-11-18
+updated: 2026-12-21
 tags:
   - hapi
   - spawn-peer
@@ -35,10 +35,9 @@ session 仍是 `active: true`、`lifecycle: running`，但沒有工具呼叫，�
 - 從 Cursor session 派工時，`spawn_peer` 傳 `agent: "cursor"`。
 - spawn 之後用 `inspect_peer` 核對 `flavor`。
 - 看到上面那句 OAuth 錯誤時，先跑 `claude auth status`。同一批 Claude session 再 ping 不會換 flavor。使用者要改用 Cursor 時，新開 session 並帶 `agent: "cursor"`。
-- 2026-11-18 依此重開四個 worker（上游 PR 2342、2096、2099、1418），`spawn_peer` 都回了新的 session id。
 
 # 範圍
 
-這次只證實 swever 上的 Claude 登入是空的，以及省略 `agent` 會解析成 Claude。Claude 重新登入之後，省略 `agent` 仍會開 Claude，只是不再卡在這句 OAuth 錯誤。
+Claude 重新登入之後，省略 `agent` 仍會開 Claude，只是不再卡在這句 OAuth 錯誤。
 
 這條只適用 HAPI 的 MCP `spawn_peer`。Cursor 自己的登入見 `cursor-login-nfs-shared-device-flow.md`；oracle 的 Cursor 認證與 mazu 那四台分開。

@@ -15,4 +15,4 @@ updated: 2026-12-21
 
 - **淺色徽章幾乎看不見。** 原 `--primary-2` 同時供深底文字與按鈕用。優先修共用元件的淺色文字，避免改全站 token；淡底文字以 4.5:1 為門檻。半透明背景與文字 opacity 要先合成，漸層和照片用實際像素確認。
 - **沿用已部署的 CRA 設計時誤改版面。** 保留 Astro。沿用原始主持人 `ric.jpeg`、單一 PI 區及三組橫向成員軌（形式驗證、EDA/3DIC、Quantum）。透明 nav 高度由 ResizeObserver 更新 `--site-header-height`。首頁文化標語在 `#lab-introduction`；玻璃設計沿用 `--glass-bg*`，論文列表用較實的 panel，詳頁只留會議與年份的標籤 chip、同列 BibTeX 與複製鍵、共用 `SiteFooter.astro`。後續設計及字型要對照 repo 和 [PR #104 記錄](starfield-redesign-pr104.md)。
-- **舊 PR 描述仍說暫緩或未部署。** #101、#102、#103 都有已合併與雙站部署的歷史證據。頁面有 typewriter markup 還要檢查對應 CSS 非空及 nowrap。#104 文件記錄 10/17 開 PR 時兩個 verify matrix 通過，尚未部署；診斷現況要讀當前 repo 與兩站。
+- **舊 PR 描述仍說暫緩或未部署。** 頁面有 typewriter markup 還要檢查對應 CSS 非空及 nowrap。#104 文件記錄 10/17 開 PR 時兩個 verify matrix 通過，尚未部署；診斷現況要讀當前 repo 與兩站。

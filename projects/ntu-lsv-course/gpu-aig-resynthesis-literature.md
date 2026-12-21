@@ -2,7 +2,7 @@
 title: LSV 專題 GPU AIG resynthesis 文獻與可行切點
 scope: projects/ntu-lsv-course
 status: literature-reviewed-experiment-proposed
-updated: 2026-10-21
+updated: 2026-12-21
 ---
 
 # GPU AIG resynthesis
@@ -15,7 +15,7 @@ updated: 2026-10-21
 - Tianji Liu and Evangeline F. Y. Young, “Rethinking AIG Resynthesis in Parallel,” DAC 2023. GPU refactoring 與 AND balancing 使用可平行替換且避免 data race 的框架，和 rewriting 組成 GPU `resyn2`。論文：<https://tefantasy.github.io/docs/dac23_gpu_logic_resyn.pdf>；CULS 提供基本實作。
 - Lin Li, Rui Li, and Yajun Ha, “A Recursion and Lock Free GPU-Based Logic Rewriting Framework Exploiting Both Intranode and Internode Parallelism,” IEEE TCAD 2023, DOI 10.1109/TCAD.2023.3251741. 重點是同時挖掘單節點子程序及跨節點平行度、降低遞迴與鎖的限制。公開程式狀態尚未確認。
 - Yang Sun et al., “Massively Parallel AIG Resubstitution,” DAC 2024. 平行 divisor 收集、候選評估、網路更新，並設計無循環相依的候選收集和衝突處理。論文：<https://tefantasy.github.io/docs/dac24_gpu_resub.pdf>；CULS 有基本 resubstitution 程式。
-- Tianji Liu et al., “A Unified Parallel Framework for LUT Mapping and Logic Optimization,” 線上發表於 2024、正式刊於 TCAD 2025, 44(1):214–226, DOI 10.1109/TCAD.2024.3429079. 框架除 LUT mapping 外，也用預先計算資料庫做 GPU AIG optimization。作者頁將其列為 2024；正式卷期年為 2025。mapping-based AIG optimization 未公開原始碼。
+- Tianji Liu et al., “A Unified Parallel Framework for LUT Mapping and Logic Optimization,” 線上發表於 2024、正式刊於 TCAD 2025, 44(1):214–226, DOI 10.1109/TCAD.2024.3429079. 框架除 LUT mapping 外，也用預先計算資料庫做 GPU AIG optimization。mapping-based AIG optimization 未公開原始碼。
 - Yang Sun et al., “Scalable Parallel Logic Resubstitution with Advanced Don’t Care Optimization,” IEEE TCAD Early Access 2026, DOI 10.1109/TCAD.2026.3671670. GPU window-based k-resubstitution 加入 SDC／ODC、平行 divisor 收集／候選評估／更新，並平行計算 ODC 與漸進擴張 window。CULS README 將含 don’t-care 的進階版本列為未開源、可申請執行檔；勿和 DAC 2024 公開的基本 resubstitution 混為一談。
 - Zhuofan Lin and Shiju Lin, “GPU-Accelerated Efficient Transduction for Logic Optimization,” DATE 2026. GPU 加速 transduction 所需的布林模擬與 compatible ODC。公開程式：<https://github.com/Lin-HKUST-Guangzhou/gpu-transduction>。論文測試基準約 16–18 個 primary inputs，故與一般大圖上的局部 rewriting／resubstitution 不應視為同一擴展範圍。
 

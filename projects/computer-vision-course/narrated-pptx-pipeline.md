@@ -10,7 +10,7 @@ evidence: >-
   directory; the build produced 16 slides, Open XML validation passed, and
   PowerPoint opened 16 slides. Full slideshow playback was not verified.
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-12-21
 tags:
   - latex
   - beamer
@@ -31,7 +31,7 @@ For the computer-vision presentation project:
 
 # Pipeline
 
-The verified pipeline is PDF -> PNG pages -> full-slide images in PPTX -> per-slide audio -> Open XML audio/timing patch. The build reported matching 16 pages, audio files, and slides; Open XML validation and a PowerPoint open test passed.
+The verified pipeline is PDF -> PNG pages -> full-slide images in PPTX -> per-slide audio -> Open XML audio/timing patch.
 
 Homebrew Python rejected direct user installation with PEP 668 `externally-managed-environment`. Use the project-local `build/pptx_venv` for `python-pptx`, `mutagen`, and `lxml`.
 

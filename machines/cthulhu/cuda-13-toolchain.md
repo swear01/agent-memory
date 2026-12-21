@@ -3,11 +3,11 @@ title: cthulhu CUDA 13.3 工具鏈與舊 CUDA 專案的編譯
 scope: machines/cthulhu
 machine: cthulhu
 status: verified
-updated: 2026-10-25
+updated: 2026-12-21
 tags: [cuda, nvcc, thrust, cccl, gcc]
 ---
 
-2026-10-25 確認：cthulhu 的 `/usr/local/cuda` 指向 `/usr/local/cuda-13.3`，原本的 CUDA 11.8 已移除；預設 GCC 是 15.2，`/usr/bin` 另有 `gcc-10` 到 `gcc-15`。之前用 11.8 編好的 binary 仍可執行。
+2026-10-25 確認：cthulhu 的 `/usr/local/cuda` 指向 `/usr/local/cuda-13.3`，原本的 CUDA 11.8 已移除；預設 GCC 是 15.2，`/usr/bin` 另有 `gcc-10` 到 `gcc-15`。
 
 為 CUDA 11 寫的專案（例如 CULS）要在這裡重新編譯，遇到的問題與解法：
 

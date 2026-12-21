@@ -4,7 +4,7 @@ scope: machine
 machine: SWear01_PC
 status: active
 created: 2026-09-04
-updated: 2026-09-05
+updated: 2026-12-21
 tags:
   - windows
   - openssh
@@ -19,7 +19,7 @@ tags:
 - Windows Administrators 群組依預設 `Match Group administrators` 規則使用 `C:\ProgramData\ssh\administrators_authorized_keys`。SwairM5 的 `~/.ssh/id_ed25519.pub` 已安裝；記憶中不保存 key 內容或 fingerprint。
 - `administrators_authorized_keys` 的 ACL 只保留 `SYSTEM` 與 `BUILTIN\Administrators`。非 elevated `Get-Content` 出現 `Access denied` 是預期保護，不可為方便讀取而放寬 ACL；執行 hardening 與 `sshd -t` 必須 elevated。
 - 生效硬化為 `PubkeyAuthentication yes`、`PasswordAuthentication no`、`AuthenticationMethods publickey`，並以 `AllowUsers` 限制單一管理帳號；記憶中不保存帳號名稱。
-- SwairM5 經 LAN 使用 key 登入成功。client 停用 publickey 後，server 只宣告 `publickey`，回傳 `Permission denied (publickey)`，且沒有密碼提示。
+- client 停用 publickey 後，server 只宣告 `publickey`，回傳 `Permission denied (publickey)`，且沒有密碼提示。
 
 # 網路邊界
 

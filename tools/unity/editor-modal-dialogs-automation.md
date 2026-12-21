@@ -30,7 +30,7 @@ tags:
   `open -g -j -n -a /Applications/Unity/Hub/Editor/6000.6.7f1/Unity.app --args -projectPath "$PWD" -ignoreCompilerErrors`
   這個參數名稱已在 6000.6.7f1 執行檔字串中確認（`ignoreCompilerErrors`）；
 - 已經卡在對話框的 Editor 不用去點：只結束自己 worktree 的 Editor 和 AssetImportWorker，再用上面的參數重開。
-- Scene 對話框的根治方式：工具和測試不要留下 dirty scene，要保留的改動用程式明確存檔，外部改動直接重載。Verto 的修正已在 PR #46 合併。
+- Scene 對話框的根治方式：工具和測試不要留下 dirty scene，要保留的改動用程式明確存檔，外部改動直接重載。
 - 排查時先確認每個 session 是不是各開一台 Editor、各指向自己的 worktree（`ps -axo command | grep "MacOS/Unity -projectPath"`），以排除 Editor 共用造成的互相改寫。
 
 ## 已驗證的修正（Verto PR #46，`Assets/Phase/Editor/NoSavePrompt.cs`）

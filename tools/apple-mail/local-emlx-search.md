@@ -4,7 +4,7 @@ scope: tools/apple-mail
 status: active
 confidence: high
 created: 2026-10-19
-updated: 2026-10-19
+updated: 2026-12-21
 tags:
   - apple-mail
   - emlx
@@ -14,7 +14,7 @@ tags:
 
 # 從 Apple Mail 本機 emlx 搜尋信件
 
-Gmail／Drive connector 沒授權時，macOS 的 Apple Mail 本機快取可以直接搜，不需要開 app 也不需要 computer use。2026-10-19 用這個方法找到 NTU COOL 轉寄的課程公告。
+Gmail／Drive connector 沒授權時，macOS 的 Apple Mail 本機快取可以直接搜，不需要開 app 也不需要 computer use。
 
 - 位置：`~/Library/Mail/V10/<account-uuid>/<mailbox>.mbox/.../Messages/*.emlx`；Gmail 帳號會有 `[Gmail].mbox/全部郵件.mbox`，另一個帳號的 `INBOX.mbox` 可能存著同一封信的副本。
 - 格式：第一行是 byte 數，接著是那麼多 bytes 的 RFC 822 原文，後面是 plist。用 `raw.split(b'\n',1)` 取長度，再用 `email.message_from_bytes(rest[:n], policy=policy.default)` 解析。

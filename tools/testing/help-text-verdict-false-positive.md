@@ -2,7 +2,7 @@
 title: "Help 內的 unsat 字串不能當 solver verdict"
 scope: tools/testing
 status: active
-updated: 2026-09-16
+updated: 2026-12-21
 ---
 
 # Help 內的 unsat 字串不能當 solver verdict
@@ -11,4 +11,4 @@ updated: 2026-09-16
 
 先核對執行狀態與輸出格式，再解析完整 verdict；usage/help、parser error 與 solver 結果必須分開。用錯誤參數輸出的 help 做負例，不能只測正常結果。
 
-來源沒有後續修正測試通過證據；另一次 brp2 baseline 與 guided 都逾時，不作本誤判已修復或模型有效的證明。
+未驗證。

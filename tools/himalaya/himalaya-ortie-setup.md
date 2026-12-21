@@ -4,7 +4,7 @@ scope: tools/himalaya
 tool: himalaya
 status: active
 created: 2026-10-20
-updated: 2026-11-28
+updated: 2026-12-21
 tags:
   - himalaya
   - ortie
@@ -16,7 +16,7 @@ tags:
 
 # Himalaya 2.x + ortie 作為 AI 寄信工具
 
-2026-10-20 在 macOS（SwairM5）設定完成並實測雙向寄出帶 PDF 附件的信。取代 Gmail connector（附件要 base64 進參數）與 AppleScript（附件無法驗證）的寄信路徑。
+取代 Gmail connector（附件要 base64 進參數）與 AppleScript（附件無法驗證）的寄信路徑。
 
 ## 安裝與設定位置
 

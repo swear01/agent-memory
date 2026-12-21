@@ -39,7 +39,7 @@ swop 常關機，fleet 的批次作業會跳過它。開機後別只看 HAPI 版
 
 ## Git fetch／Skillshare pull 卡住
 
-- `ssh -T git@github.com` 成功，只證明單獨 SSH 連線。舊 Git for Windows 使用 ExternalOpenSSH 時，Git 子程序曾在認證／exec 後卡住，換 443、Git protocol 或 shell 皆未改善。先查 Git 子程序實際的 SSH 和 repo-local `core.sshCommand`。2026-10-26 用 `winget upgrade --id Git.Git --custom "/o:SSHOption=OpenSSH"` 改走隨 Git 發行的 MSYS SSH，再驗同一 repo 的 `git fetch` 及 `skillshare pull`。Installer 可繼承舊選項，須明確指定。系統 sshd 是另一條路；其版本與防火牆看 [OpenSSH MSI](openssh-msi-upgrade.md)。既有 PortableGit 臨時副本已退役，不從舊路徑復原。
+- 舊 Git for Windows 使用 ExternalOpenSSH 時，Git 子程序曾在認證／exec 後卡住，換 443、Git protocol 或 shell 皆未改善。先查 Git 子程序實際的 SSH 和 repo-local `core.sshCommand`。2026-10-26 用 `winget upgrade --id Git.Git --custom "/o:SSHOption=OpenSSH"` 改走隨 Git 發行的 MSYS SSH，再驗同一 repo 的 `git fetch` 及 `skillshare pull`。Installer 可繼承舊選項，須明確指定。系統 sshd 是另一條路；其版本與防火牆看 [OpenSSH MSI](openssh-msi-upgrade.md)。既有 PortableGit 臨時副本已退役，不從舊路徑復原。
 - 遠端預設 shell 是 cmd。PowerShell 授權指令若傳輸 quoting 失敗，可用 UTF-16LE 的 `-EncodedCommand`，或 scp 腳本、寫無敏感內容的本機暫存 log 再讀回。CLI 輸出經 SSH 變 CLIXML 時，不以畫面空白視為命令未執行。
 
 ## WinGet portable 升級

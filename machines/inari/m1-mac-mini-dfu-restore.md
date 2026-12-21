@@ -5,7 +5,7 @@ machine: inari
 status: active
 confidence: high
 created: 2026-08-23
-updated: 2026-08-23
+updated: 2026-12-21
 tags:
   - macos
   - apple-silicon
@@ -51,7 +51,7 @@ tags:
 - 系統映像仍帶有已簽署的 `NIS.daplug` 與 `BSD.daplug`，而且 bundle metadata 是用 macOS 26.6.1 SDK 建置；這只能證明舊的設定 UI bundle 仍被打包，不能證明 NIS identity/authentication runtime 可用。
 - 實機沒有 `ypbind`、`ypwhich`、`ypcat`、`ypmatch`、`yppasswd` 等客戶端命令，`odutil show nodenames` 也沒有 `/NIS`；`/System/Library/OpenDirectory/Modules` 沒有 NIS module。
 - Apple 已把舊 DirectoryService plug-in 架構標示為 deprecated／retired。基於現行公開介面與實機元件，macOS 26.6.2 沒有可安全採用的受支援 NIS 登入設定路徑；不要因為看到 `.daplug` 就嘗試呼叫私有 custom call。
-- 這不等同於證明任何私有或第三方實作都絕對不可能。Inari 目前採本機帳號搭配完整 `<remote-home>` NFS；若日後必須集中驗證，再另外評估 LDAP 或建立 UID/GID 相符的本機帳號，不把未驗證的隱藏 NIS 路徑當正式方案。
+- Inari 目前採本機帳號搭配完整 `<remote-home>` NFS；若日後必須集中驗證，再另外評估 LDAP 或建立 UID/GID 相符的本機帳號，不把未驗證的隱藏 NIS 路徑當正式方案。
 
 # 根因與判斷證據
 
@@ -87,5 +87,5 @@ tags:
 
 - Configurator 顯示 `Mac mini` 型號、開始下載 IPSW、或主機發出 USB 提示音，都不能取代 DFU gate；本次就是下載完成後才因模式錯誤遭拒。
 - M1 Mac mini 前燈白色只表示已開機或睡眠。Firmware recovery 時可能是快速閃爍或常亮琥珀色，但仍以主機看到 `05ac:1227` 為最終判定。
-- Brave、Codex 或一般瀏覽器不是這次的阻擋者；關閉它們沒有改變 USB mode。真正問題是目標機先前只進到 `05ac:1901`，尚未進入 BootROM DFU。
+- 真正問題是目標機先前只進到 `05ac:1901`，尚未進入 BootROM DFU。
 - 若畫面已出現本機 Recovery，又希望使用主機已下載的 IPSW，不要在目標機選「重新安裝 macOS」重新下載；先關機，再進真正 DFU，從 Configurator Restore。

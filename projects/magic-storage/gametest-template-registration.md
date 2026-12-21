@@ -2,7 +2,7 @@
 title: "新增 GameTest 類別需有有效 template"
 scope: "projects/magic-storage"
 status: active
-updated: 2026-09-07
+updated: 2026-12-21
 ---
 
 # 新增 GameTest 類別需有有效 template
@@ -21,4 +21,4 @@ Agent 記錄新增測試類因沒有 template 而使 GameTest 啟動崩潰，隨
 
 ## Verification
 
-控制者核對了保留的歷史來源片段。上述現象、使用者糾正或負面結果來自該記錄；本次未重新執行當時的測試或修復。來源未證明的原因與修復成功不予採用。
+未驗證。

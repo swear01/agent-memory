@@ -12,7 +12,7 @@ tags: [grok-bot, gif, avatar, macos, jxl, sprite-sheet]
 1. 先完成循環 GIF。遇到 `The image must be non-empty and at most 5 MB.` 時，以小於 5,000,000 bytes 為保守目標，輸出後再實際解碼檢查。直接提供 Mac 檔案路徑曾回 `Could not read`。
 2. 請目標 Bot 將原 GIF 原封不動複製到它的雲端 `/workspace`，再用內建的檔案路徑功能設成自己的頭像。在 0.68.1、0.78.1 Mac App 驗證播放；其他平台與工作狀態切換未驗證。
 3. 核對目標的 live avatarVersion 與 Mac `roster-avatars` 快取的完整 SHA-256，解碼檢查 format、畫格、時長與循環。快取可能晚於 Bot 回覆出現。保存檔可能叫 `avatar.png`，內容仍是 `GIF89a`。
-4. 用實際 App 側欄連續取樣，至少覆蓋最長循環。單張截圖、工具成功、快取一致及 headless 瀏覽器播放各有自己的證據範圍。Mail 大動作版當時只有保存與瀏覽器播放證據。
+4. 用實際 App 側欄連續取樣，至少覆蓋最長循環。單張截圖、工具成功、快取一致及 headless 瀏覽器播放各有自己的證據範圍。
 
 桌面裁切編輯器在 Mac 0.68.1 以 256×256 canvas 的 `toDataURL("image/png")` 經 `setAgentAvatarBytes` 保存。貼上 GIF 可顯示候選，但無法避開該裁切入口的 PNG 轉檔。
 

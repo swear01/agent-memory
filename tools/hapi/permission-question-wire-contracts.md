@@ -31,7 +31,7 @@ marker may be intercepted; real legacy traffic must remain visible.
 A historical headless `cursor-agent` case returned `questions skipped` with
 `is_error=false` where no question UI was available. Require evidence from the
 operator or a verified interactive UI before treating any response as consent.
-The issue's closed state only establishes its lifecycle.
+
 This note remains `needs-review` until the released adapters and their
 operator-approval paths are verified together.
 

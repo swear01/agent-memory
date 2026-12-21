@@ -27,7 +27,7 @@ updated: 2026-12-21
 
 ## 驗證邊界
 
-本輪 bridge build、C# game/Harmony/UI fixture、9 項 Node tests（含 Node → production C# TCP 與新 write operations 防重送）、Windows/Ubuntu CI、打包與模擬 profile 安裝雜湊均通過。實際 1.0.17 assembly_valheim.dll 的獨立編譯 0 warnings/errors；metadata 核對私有欄位、Harmony 參數名稱、產物無 P/Invoke/WindowsInput。compile-only UI reference 新增 Unity3D.UnityEngine.UI 2018.3.5.1，排除其舊 UnityEngine 依賴；不隨包發佈，遊戲提供 runtime。
+實際 1.0.17 assembly_valheim.dll 的獨立編譯 0 warnings/errors；metadata 核對私有欄位、Harmony 參數名稱、產物無 P/Invoke/WindowsInput。compile-only UI reference 新增 Unity3D.UnityEngine.UI 2018.3.5.1，排除其舊 UnityEngine 依賴；不隨包發佈，遊戲提供 runtime。
 
 使用者明確選擇「先保留目前遊戲，完成程式與自動測試」；未重開 SWOP 遊戲、未安裝新 DLL 至正式 profile、未操作人物。以上不是實際 Harmony patch、UI handler、GPU 截圖、多人、耐久或自主通關證明。內部私有方法／欄位可能因更新改變，必須安排獨立測試 profile、角色、世界後再按 docs/agent-play.md 實測。
 

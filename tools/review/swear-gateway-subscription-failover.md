@@ -42,7 +42,7 @@ Gateway 原本沒有辨識此訂閱錯誤，會直接轉送帳號 2 的 403，�
 
 - 本次只部署 Oracle；其餘七台沒有更新，不能宣稱 fleet rollout 完成。
 - `/healthz`／`/readyz` 只證明程序與資料庫存活，必須另核對實際模型回應、
-  upstream header、OCR coverage 與 GitHub 發布。Gate off 的綠燈也不等於零 findings。
+  upstream header、OCR coverage 與 GitHub 發布。
 - 必須等 `scp` 完成並核對完整檔案 SHA-256，才可啟動候選程式。邊上傳邊執行
   曾造成候選 hash 不符與 `Text file busy`；這不是候選邏輯失敗。
 - 只在相關 review queue 與 Gateway established 連線清空後原子替換，重啟 Gateway

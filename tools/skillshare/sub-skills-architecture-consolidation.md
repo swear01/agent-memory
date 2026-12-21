@@ -16,4 +16,4 @@ updated: 2026-12-21
 ## 最佳實踐：母子技能（Parent-Child Sub-Skills）架構
 1. **單一全域入口**：全域只保留一個母 skill 目錄（如工具名），進入點 `SKILL.md` 嚴格遵守 `<200 行` 規則。
 2. **參數提示與路由宣告**：在 YAML frontmatter 使用 `argument-hint: "<subcommand> [args]"`，並於 description 提示子指令關鍵字。
-3. **漸進式揭露（Progressive Disclosure）**：母 `SKILL.md` 僅維護簡潔的子指令分發表，具體執行邏輯分別撰寫於 `references/sub-<name>.md`。Agent 僅在用戶實際呼叫特定子指令時，才動態按需讀取該參考文件。
+3. **漸進式揭露（Progressive Disclosure）**：母 `SKILL.md` 僅維護簡潔的子指令分發表，具體執行邏輯分別撰寫於 `references/sub-<name>.md`。

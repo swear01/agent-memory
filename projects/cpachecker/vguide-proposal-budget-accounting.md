@@ -2,7 +2,7 @@
 title: VGuide 多次提案與失敗 round 必須按實際請求計算預算
 scope: projects/cpachecker
 status: active
-updated: 2026-09-21
+updated: 2026-12-21
 ---
 
 # 已驗證的預算缺陷與修正
@@ -34,5 +34,5 @@ Round 不等於 HTTP 次數：每輪 K 次 primary draws、retry 與 conditional
   exception；checkstyle 通過，exact-head Swear Review 零 findings。
 - 報告：`<experiments-root>/reports/issue269-fixed-panel-20260921/`。
 
-以上是排程、預算與候選處理修正，未證明新增解題。固定 development panel 的 live
+固定 development panel 的 live
 verifier/provider 結果仍要另行驗證；不能以 33 tests 或 executable packet 代替收益。

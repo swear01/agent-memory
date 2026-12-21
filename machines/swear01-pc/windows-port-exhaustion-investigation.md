@@ -10,10 +10,10 @@ updated: 2026-12-21
 
 ## 先保住事件證據
 
-- Tcpip 4231／4266 證明 TCP／UDP ephemeral port allocation failure，System XML 的 Execution PID 4 是記錄者。透過當下 Get-NetTCPConnection（含 Bound、CloseWait、TimeWait）、Get-NetUDPEndpoint、PID＋StartTime、service、nonpaged pool、commit 和 AFD 交叉驗。快照在事件後數秒且各項非同時，低 endpoint 數不能排除瞬間尖峰或 allocator 狀態。AFD handles、總句柄、已綁定 port 數不可互換。
+- Tcpip 4231／4266 證明 TCP／UDP ephemeral port allocation failure，System XML 的 Execution PID 4 是記錄者。透過當下 Get-NetTCPConnection（含 Bound、CloseWait、TimeWait）、Get-NetUDPEndpoint、PID＋StartTime、service、nonpaged pool、commit 和 AFD 交叉驗。AFD handles、總句柄、已綁定 port 數不可互換。
 - 核對 IPv4/IPv6 TCP/UDP 動態範圍和 excluded ports。歷史觀察皆 49152–65535、只 60 個預留，未發現大幅縮小。TCP TIME_WAIT 不能直接解釋 UDP。完整 BootType 0 後和一般運行中均有失敗；Fast Startup 的 BootType 1 不等同重建核心。用 Kernel-Boot 27 / Power 42、107 / Power-Troubleshooter 1 分類，不能一律歸因於休眠。
 - Sysinternals Handle 用 `handle.exe -accepteula -nobanner -a -v Afd`，trim CSV 欄名和文字，只計 `Type=File`、Name 前綴 `\Device\Afd`。比較音訊用相同 PID/StartTime 與 trim 後 Type/Handle/Name；枚舉列數等於總句柄仍可全部 Unknown，須另外驗分類。一般與提升權限的分類差不能當成新增／釋放。Store 更新後用目前 AppxPackage InstallLocation 解出 `Tools\handle.exe`，不要釘版本目錄。
-- `Port Resource Monitor` 每五分鐘從 Interactive/Highest 取樣，`Port Exhaustion Capture` 訂閱事件。用 `wscript.exe //B //NoLogo` 的 hidden launcher，避免 PowerShell 窗口打斷使用者。登出、睡眠、開機早期可能無資料，主排程 `LastTaskResult=0` 不代表 audio 子收集成功；核對 errors.jsonl、CSV 檔大小和時間。手動擷取測試不能算自然復發證據。
+- `Port Resource Monitor` 每五分鐘從 Interactive/Highest 取樣，`Port Exhaustion Capture` 訂閱事件。用 `wscript.exe //B //NoLogo` 的 hidden launcher，避免 PowerShell 窗口打斷使用者。登出、睡眠、開機早期可能無資料，主排程 `LastTaskResult=0` 不代表 audio 子收集成功；核對 errors.jsonl、CSV 檔大小和時間。
 
 ## ETW 與故障指認
 
@@ -28,5 +28,5 @@ updated: 2026-12-21
 
 ### 死機時的檔案系統與背景工具
 
-- Windows 提升 PowerShell 的 `chkdsk.exe` 曾回 Access denied，維持系統 ACL，改用 `Repair-Volume -Scan` 與 Chkdsk 26226 event 讀回非離線掃描。掃描無誤只代表該次 filesystem 檢查，不能排除韌體、SSD 或 allocator。SMART 累計值要看是否持續增加，不能只根據歷史計數指認根因。
+- Windows 提升 PowerShell 的 `chkdsk.exe` 曾回 Access denied，維持系統 ACL，改用 `Repair-Volume -Scan` 與 Chkdsk 26226 event 讀回非離線掃描。SMART 累計值要看是否持續增加，不能只根據歷史計數指認根因。
 - 更新 PowerToys 後依使用者設定保留 Awake/FancyZones、停用 LightSwitch。查選項和實際 process，與 port 失敗是否改善分開報告。

@@ -2,7 +2,7 @@
 title: "Make 沒重建時先核對真正 binary target"
 scope: tools/build-verification
 status: active
-updated: 2026-09-16
+updated: 2026-12-21
 ---
 
 # Make 沒重建時先核對真正 binary target
@@ -11,4 +11,4 @@ updated: 2026-09-16
 
 核對 build graph 的實際 target 與執行產物，使用新功能驗證確實載入新 build。時間戳只是線索，不能以命令沒有報錯或舊可執行檔存在判建置完成。
 
-後續仍見候選 build 失敗與零注入，另次 UNSAT 又沒有 INVAR certificate；新選項可用不代表 predicate 或原模型證明已驗證。
+後續仍見候選 build 失敗與零注入，另次 UNSAT 又沒有 INVAR certificate。

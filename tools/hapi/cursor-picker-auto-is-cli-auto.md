@@ -9,7 +9,7 @@ evidence: >-
   舊路徑把 picker Auto、省略 --model、ACP default[] 收成同一個 automatic token。
   #1247/#1248 只把 Default 標籤改名成 Auto，行為沒改。
 created: 2026-09-11
-updated: 2026-09-14
+updated: 2026-12-21
 tags:
   - hapi
   - cursor
@@ -50,7 +50,7 @@ HAPI Cursor picker 的 **Auto** 必須對到 CLI `agent --model auto`（`agent -
 
 - 參數式套用可能先成功切 base，再於 fast／effort 失敗。Helper 回報 `partiallyAppliedWireId`，launcher 清除 Auto 假設、同步已確認的模型狀態，再回報失敗；不能回滾顯示成仍在 Auto。
 - 沿用 `AsyncLock` 逐一處理所有 live model request，包括 Auto 與 session sync。只靠前端單一 client 的 queue 或 last-writer sequence 不足；另一個 client 可能在具體模型尚未完成時得到假的 Auto 成功回覆。
-- 隔離真實 CLI probe 驗證 Auto spawn、最小回合、具體模型與 effort 切換、同一 session resume。空白且未執行過 turn 的 session 曾被 loadSession 拒絕；完成最小回合後 resume 成功。ACP 回報 `default` 本身不是 CLI Auto 證據。
+- 空白且未執行過 turn 的 session 曾被 loadSession 拒絕；完成最小回合後 resume 成功。ACP 回報 `default` 本身不是 CLI Auto 證據。
 - 明確使用 `cursor-agent` 並核對 executable；此機器裸 `agent` 曾解析成 Grok，不能因命令名稱相同就當成 Cursor。
 
-證據：#1819 `eb22b2af` 整合 #1822 `5b78b731`；當時最新 head CI 與 review 均通過，仍為未合併 upstream PR。之後使用必須重查版本與 head，不視為 production 已部署。
+證據：#1819 `eb22b2af` 整合 #1822 `5b78b731`；#1819 已於 2026-09-16 合併。

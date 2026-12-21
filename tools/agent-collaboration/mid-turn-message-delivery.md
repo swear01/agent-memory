@@ -3,7 +3,7 @@ title: Happy、HAPI 與原生 CLI 的執行中訊息交付
 scope: tools/agent-collaboration
 status: active
 confidence: high
-updated: 2026-11-28
+updated: 2026-12-21
 evidence: Claude Code 和 Codex 官方文件、兩個上游的固定版本原始碼及 GitHub issue 與 PR。
 tags:
   - agent-protocol
@@ -31,7 +31,7 @@ tags:
 
 ## tiann/HAPI
 
-- Web 一般 Send 固定走 Queue，Claude、Codex 都已有逐則 Steer。#1466 與 #1480 說明 Pi 也曾刻意改為 Queue 優先。#1979（@rapind）是 Codex session 的 Queue／Steer 偏好提案，2026-11-27 仍開啟且有衝突。[Web 路徑，6f7420aa](https://github.com/tiann/hapi/blob/6f7420aa6ec87878391fa0b4535711ba04e0b0ba/web/src/lib/messageDelivery.ts#L43-L63) [#1466](https://github.com/tiann/hapi/issues/1466) [#1979](https://github.com/tiann/hapi/pull/1979)
+- Web 一般 Send 固定走 Queue，Claude、Codex 都已有逐則 Steer。#1979（@rapind）是 Codex session 的 Queue／Steer 偏好提案，2026-11-27 仍開啟且有衝突。[Web 路徑，6f7420aa](https://github.com/tiann/hapi/blob/6f7420aa6ec87878391fa0b4535711ba04e0b0ba/web/src/lib/messageDelivery.ts#L43-L63) [#1466](https://github.com/tiann/hapi/issues/1466) [#1979](https://github.com/tiann/hapi/pull/1979)
 - Hub 一般訊息的 `deliveryMode: 'steer'` 目前只保留給 Pi。Codex 和 Claude 的 Web 偏好可以沿用先建立同一筆 queue row、再用原 `localId` 呼叫逐則 Steer 的做法。上游 `ping_peer` 的 `auto` 已用這條路徑服務具備可插話 turn 的 peer，#2298 已合併。[Hub 正規化，6f7420aa](https://github.com/tiann/hapi/blob/6f7420aa6ec87878391fa0b4535711ba04e0b0ba/hub/src/sync/messageService.ts#L173-L183) [Peer 交付，6f7420aa](https://github.com/tiann/hapi/blob/6f7420aa6ec87878391fa0b4535711ba04e0b0ba/cli/src/modules/pingPeer/pingPeer.ts#L800-L816) [#2298](https://github.com/tiann/hapi/pull/2298)
 - 自動插話需在送出時綁定目標 turn，並在 dispatch 時驗證。現有 Codex 手動 Steer 是收到請求才抓取當時的 turn。兩次 HTTP 呼叫間若換輪，應把原訊息留在佇列，避免改到另一輪。[Codex RPC handler，6f7420aa](https://github.com/tiann/hapi/blob/6f7420aa6ec87878391fa0b4535711ba04e0b0ba/cli/src/codex/shared/root.ts#L702-L707)
 
@@ -43,7 +43,7 @@ tags:
 
 ### 六種 runner 的 guarded follow-up
 
-HAPI #2623 的 `1ef7f1e01` 把普通文字、peer Auto 和已完成的子任務回覆接到同輪交付。適用 Claude remote、Codex、Pi 0.58.4+、OpenCode v1/v2、Cursor ACP 和 Antigravity ACP。以用戶端觀察到的 token 綁定原輪次。派送前明確待決可在同輪解除後再嘗試，結果未明則保留同一筆訊息。2026-11-28 查 #2623 仍 open。以上是該 PR 的候選行為，上線以各機部署版本為準。[上游改動](https://github.com/tiann/hapi/pull/2623/commits/1ef7f1e01a3604bfbda7a0c5250ba09d10612111)
+HAPI #2623 的 `1ef7f1e01` 把普通文字、peer Auto 和已完成的子任務回覆接到同輪交付。適用 Claude remote、Codex、Pi 0.58.4+、OpenCode v1/v2、Cursor ACP 和 Antigravity ACP。以用戶端觀察到的 token 綁定原輪次。派送前明確待決可在同輪解除後再嘗試，結果未明則保留同一筆訊息。#2623 已於 2026-12-01 合併，上線以各機部署版本為準。[上游改動](https://github.com/tiann/hapi/pull/2623/commits/1ef7f1e01a3604bfbda7a0c5250ba09d10612111)
 
 2026-11-29 的 `4957d276` 讓 Claude remote 和 OpenCode 在 follow-up 的 Hub claim、最終 turn 檢查與 restore 期間持住 queue。Cursor、Antigravity 原本就會持住，可避免後送的 Queue 訊息搶先執行。HAPI Bot 在該 head 判定通過，但留有 2 個 Minor：ACP 在 stdin dispatch 後拒絕 follow-up 時，detached restore 仍可能被搶先；原生 Pi legacy steer 在附件準備期間不重查 turn token。[#2623](https://github.com/tiann/hapi/pull/2623)
 

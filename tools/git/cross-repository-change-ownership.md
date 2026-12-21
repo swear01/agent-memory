@@ -2,7 +2,7 @@
 title: "跨 repository 變更須逐項交代提交歸屬"
 scope: tools/git
 status: active
-updated: 2026-09-16
+updated: 2026-12-21
 ---
 
 # 跨 repository 變更須逐項交代提交歸屬
@@ -11,4 +11,4 @@ updated: 2026-09-16
 
 提交與交接前逐項對照檔案所屬 repository、實作 commit 與父 repository 的 submodule pointer。分別驗證同步狀態，不把多個 repository 概括為同一批已保存或未保存。
 
-来源支持歸屬釐清，沒有此片段中的最終同步證據。是否寫入某種記憶系統依當次規則與已有授權，不加新的通用確認流程。
+未驗證。是否寫入某種記憶系統依當次規則與已有授權，不加新的通用確認流程。

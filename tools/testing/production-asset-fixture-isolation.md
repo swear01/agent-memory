@@ -2,7 +2,7 @@
 title: "測試不能靠 TearDown 保證正式資產不被污染"
 scope: tools/testing
 status: active
-updated: 2026-09-16
+updated: 2026-12-21
 ---
 
 # 測試不能靠 TearDown 保證正式資產不被污染
@@ -11,4 +11,4 @@ updated: 2026-09-16
 
 改用測試副本或明確受限的測試資產入口，驗證操作範圍與清理結果。TearDown 是正常收尾流程，不能當所有中斷情況都能復原的保證。
 
-來源提出缺陷與修法，沒有測試隔離修正完成證據；其他 discovery、CI 與 clip 問題不併成這項根因。
+未驗證。

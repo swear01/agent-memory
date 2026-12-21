@@ -2,7 +2,7 @@
 title: "Slay the Spire 2 模组排查：先看 godot.log 的 MissingMethodException"
 scope: tools/games
 status: active
-updated: 2026-12-11
+updated: 2026-12-21
 ---
 
 # Slay the Spire 2 模组排查：先看 godot.log 的 MissingMethodException
@@ -19,10 +19,6 @@ macOS 上 StS2（Steam app 2868840）開局卡在 Neow 無法對話。原因是 
 - 勝率／統計類替代：Spire Codex（Workshop 3747536911）較新且最多人用；未登入時 `upload=False`，附帶的 damage meter 預設開，會與其他傷害統計模組重疊，要在遊戲內 BaseLib 模組設定關。
 - Workshop 訂閱數查詢用 Steam 公開 API `ISteamRemoteStorage/GetPublishedFileDetails/v1/`（POST `itemcount`、`publishedfileids[i]`），steamcommunity 網頁 WebFetch 容易 429。
 - Steam 客戶端視窗無法用 computer-use 控制（helper process 無法授權）；訂閱／取消訂閱改用內建瀏覽器登入 steamcommunity.com 操作，`#SubscribeItemBtn` 有 `toggled` class 表示已訂閱。Steam 會自動下載或刪除檔案。
-
-## Verification
-
-2026-11-14：停用並取消訂閱 Spirebird 後，godot.log 顯示 Spire Codex v1.4.0 載入，使用者回報 Neow 恢復正常。
 
 ## 多人拿牌建議與安裝來源
 

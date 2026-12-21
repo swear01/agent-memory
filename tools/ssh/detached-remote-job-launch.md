@@ -2,7 +2,7 @@
 title: 遠端長時間工作用 ssh -f -n 加 setsid 脫離，pkill -f 別匹配到自己
 scope: tools/ssh
 status: verified
-updated: 2026-12-18
+updated: 2026-12-21
 tags: [ssh, setsid, nohup, pkill, background]
 ---
 
@@ -14,5 +14,3 @@ tags: [ssh, setsid, nohup, pkill, background]
 - 共用主機上 `pkill -x abc`／`pkill -x timeout` 對別人的程序會回 `Operation not permitted`，這是預期；只停自己啟動的程序。
 
 **檢查：** 啟動後立刻 `ssh host 'pgrep -fa PATTERN | head'` 看到工作在跑，本地 ssh 已返回；停止後 `pgrep -c -x abc` 為 0（或只剩別人的）。
-
-2026-12-18 在 athena／valkyrie／cthulhu 跑 hyp 的 CEC 鏈時遇到上述兩個問題。

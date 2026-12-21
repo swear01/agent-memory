@@ -11,6 +11,6 @@ updated: 2026-12-21
 - 保持「只留標示、不留說明」：不新增教程文字、死亡原因標籤或獨立憋氣條，也不縮放原地圖。
 - 實作在 `Assets/Scripts/PlatformLabHUD.cs` 的 `Update`；`Assets/UI/PlatformAirflowLab/PlatformLab.uxml` 的 `suffocation-wash` 放在遊玩區、紅框下方，USS 設定淡粉白背景及初始 opacity 0。元素 `picking-mode="Ignore"`，不攔截操作。
 - 35% 是此次視覺特效門檻；既有受傷立繪與心跳音仍為低於 30%，Dash 消耗／發動限制與 20% 以下的呼吸風力規則沿用現有設定。後續若要一起調整，需另有需求，不要全域替換所有 30。
-- 渲染檢查另以暫時測試將 Panel Renderer 的 `panelSettings.targetTexture` 指向 1920×1080 RenderTexture，`ReadPixels`／`EncodeToPNG` 取得健康、低氧及嚴重缺氧的 HUD 畫面，完成後還原 target 並釋放資源。Batch Mode 的 `ScreenCapture.CaptureScreenshot` 在這次未產出檔案，不能只因呼叫成功就宣稱截圖成功；確認實際檔案與畫面。這是 HUD 渲染檢查，不能當作包含場景 Camera 的完整遊戲截圖。
+- 渲染檢查另以暫時測試將 Panel Renderer 的 `panelSettings.targetTexture` 指向 1920×1080 RenderTexture，`ReadPixels`／`EncodeToPNG` 取得健康、低氧及嚴重缺氧的 HUD 畫面，完成後還原 target 並釋放資源。Batch Mode 的 `ScreenCapture.CaptureScreenshot` 在這次未產出檔案，不能只因呼叫成功就宣稱截圖成功；確認實際檔案與畫面。
 
 - Editor 驗收涵蓋 35%／34% 門檻、暫停、補氧／重生、窒息死亡與非窒息死亡／通關；實際 WebGL 發布另驗。

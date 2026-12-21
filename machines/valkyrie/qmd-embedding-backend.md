@@ -2,10 +2,10 @@
 title: valkyrie 上 QMD 在 cuMemAddressReserve 失敗時可用 Vulkan
 scope: machines/valkyrie
 status: verified
-updated: 2026-12-02
+updated: 2026-12-21
 ---
 
-在 valkyrie 更新 `memory` 向量時，若 node-llama-cpp 在 `cuMemAddressReserve` 報 CUDA out of memory，先讀取 QMD config 的 `models.embed` 與 GPU 狀態。2026-12-02 的 RTX 4090 當時仍有約 24 GiB 可用，索引沿用 Qwen3-Embedding-0.6B Q8。CPU fallback 在研究主機有負載時處理得很慢。這台已安裝 QMD 的 Vulkan backend，可沿用相同 config、模型與索引執行：
+在 valkyrie 更新 `memory` 向量時，若 node-llama-cpp 在 `cuMemAddressReserve` 報 CUDA out of memory，先讀取 QMD config 的 `models.embed` 與 GPU 狀態。CPU fallback 在研究主機有負載時處理得很慢。這台已安裝 QMD 的 Vulkan backend，可沿用相同 config、模型與索引執行：
 
 ```sh
 QMD_LLAMA_GPU=vulkan QMD_EMBED_PARALLELISM=1 qmd embed -c memory --max-docs-per-batch 2

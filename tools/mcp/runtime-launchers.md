@@ -5,7 +5,7 @@ status: draft
 confidence: medium
 evidence: Portable launcher template was created and inspected; runtime launch was not exercised in the pilot.
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-12-21
 tags:
   - mcp
   - migration
@@ -23,4 +23,4 @@ Keep OAuth state, tokens, and browser credentials outside the portable MCP templ
 
 # Verification
 
-A valid template proves only that the configuration artifact is portable. Mark the MCP runtime verified only after rendering the native config and successfully launching the server.
+Mark the MCP runtime verified only after rendering the native config and successfully launching the server.

@@ -36,7 +36,3 @@ agent 自己無法顯示圖片時，用「截圖 → meta_analyze_file OCR → A
 - 主模型不收圖時用 `meta_analyze_file`。**DRM/除鎖相關 App 它會拒絕提供座標**；改問「pure OCR + 純位置、不要評論」會正常回座標。
 - **裁切圖的座標原點是裁切區左上角**，換算回全螢幕要加裁切偏移（x_off, y_off）。多次裁切定位時容易混——能全圖定位就全圖。
 - 截圖存到 `%LOCALAPPDATA%\Temp\` 給 Muse 讀。
-
-## 實例
-
-- 2026-09-21：swop 上操作 Epubor Honto Converter（選書/轉檔）與 Brave 開分頁跳轉，全程走上面這套，無 OpenSpeedy。

@@ -6,7 +6,7 @@ tool: chromium
 status: active
 confidence: high
 created: 2026-11-06
-updated: 2026-11-06
+updated: 2026-12-21
 tags:
   - browser
   - headless
@@ -21,5 +21,3 @@ tags:
   `--dump-dom` 可取 JS 執行後的 DOM；加 `--enable-logging=stderr --v=0` 可在 stderr 看到 `INFO:CONSOLE` 的 JS 錯誤。`CVDisplayLinkCreateWithCGDisplay failed` 是無頭模式雜訊，可忽略。
 - 頁面在 Google Drive 路徑時，先複製到 scratchpad 再用 `file://` 開。
 - Brave：同樣旗標在 2026-11-06 測試時（使用者的 Brave 正在執行，另給獨立 `--user-data-dir`）`--headless` 與 `--headless=new` 都卡到 timeout、沒產生截圖；需要截圖時先用 Chromium。Brave 有頭 CDP 控制見 [[cdp-remote-control]]。
-
-來源：2026-11-06 沖繩行程 HTML 渲染驗證。

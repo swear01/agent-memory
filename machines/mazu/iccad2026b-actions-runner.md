@@ -6,7 +6,7 @@ status: active
 confidence: high
 evidence: PR 167 job 97825964168 passed the Rust checks on the replacement runner image.
 created: 2026-08-25
-updated: 2026-08-30
+updated: 2026-12-21
 tags:
   - github-actions
   - docker
@@ -22,7 +22,7 @@ tags:
 - Current image tag (2026-08-25): `iccad2026b-actions-runner:2.336.0-jammy-rustup`.
 - Persistent volumes: `mazu-iccad2026b-config-v2:/runner-config` and `mazu-iccad2026b-work:/_work`.
 - Replacing a reusable runner can briefly yield `A session for this runner already exists`; wait for the old GitHub session to expire and verify the new listener logs `Listening for Jobs` before rerunning queued checks.
-- Verified on PR 167: Rust toolchain install, `cargo fmt`, `cargo clippy`, and `cargo test` all passed on job `97825964168`.
+
 - Normal integration CI and formal release are intentionally separate. Normal CI uses
   `mazu-ci`; formal release jobs use the dedicated `mazu-ci-release` label.
 - The formal release runner exposes rootless Podman and must not expose

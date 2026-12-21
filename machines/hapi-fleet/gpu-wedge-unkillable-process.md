@@ -22,7 +22,7 @@ valkyrie 的 RTX 4090 若顯示 `GPU Recovery Action: Reset`，且 CUDA 程序�
 - 需要 root 時用 `ssh su_<host>`（見 [[machines/hapi-fleet/system-install-via-admin]]），不要因為 swear01 沒有 sudo 就停下來等使用者。
 - 在 valkyrie 這類 UVM 卡住的案例中，root SIGKILL 也無法讓程序退出。2026-12-11 經 SwairM5 的 `ssh su_valkyrie` 和 `sudo -n` 確認，驅動 620.70.10 的 `nvidia-smi --gpu-reset -i 0000:01:00.0` 與 `nvidia-smi -r bus -i 0000:01:00.0` 都回 `Not Supported`。
 - 重開前先看 `who` 和 `ps -eo user | sort | uniq -c`，有其他使用者的 process 就先問使用者。
-- 2026-11-12 15:57 在 valkyrie 下 `sudo systemctl reboot` 後，10 分鐘以上 ping 和 SSH 都沒有回應（同網段其他主機正常）。同日 17:16 經現場人工斷電後開機，GPU 回到 `P8`、本次開機 0 個 Xid、`gpu.lock` 沒有持有者、HAPI runner 自動起來。
+- 2026-11-12 15:57 在 valkyrie 下 `sudo systemctl reboot` 後，10 分鐘以上 ping 和 SSH 都沒有回應（同網段其他主機正常）。
 - 重開命令被接受後，仍需靠新 boot ID 判定是否完成。
 - 使用者規則（2026-11-12）：自己的 job 卡住太久就主動處理，不要一直排隊等 lock。
 
@@ -30,7 +30,7 @@ valkyrie 的 RTX 4090 若顯示 `GPU Recovery Action: Reset`，且 CUDA 程序�
 
 - 這次在 AIG 實驗版 `rewrite` 跑 `oski` 時，核心先報 Xid 175（GPU memory subsystem timeout），接著是 Xid 154。AIG 卡在 `uvm_tracker_wait` 並持有 GPU 鎖。尚未定位到觸發錯誤的特定 kernel。新 kernel 先檢查裝置端迴圈的終止條件及 warp 同步，再以小圖跑 `memcheck`、`synccheck`，對照原版結果後逐步放大。 [NVIDIA R620 錯誤說明](https://docs.nvidia.com/deploy/gpu-operational-events/620/event-catalog.html)
 - ASUS PRIME Z790-A WIFI 的 4090 插槽實測為 `PwrCtrl-`、`HotPlug-`，ACPI 的 PEG1/PEGP 無 `_PR3`，也沒有板上 BMC/IPMI 介面。Linux 列出的 `flr bus` 是重置能力。PCIe `remove/rescan` 只改變核心的裝置辨識。Wake-on-LAN 已啟用 Magic Packet，仍需事先記下正確的網卡 MAC 並在維護時段驗證關機後能喚回。 [Linux PCIe 文件](https://docs.kernel.org/PCI/sysfs-pci.html)
-- 05:16 下達軟體重啟後，日誌停在關機流程。14:28 由使用者手動重開。已核對新 boot、GPU Recovery Action 為 None 及 HAPI runner 運作。關機、韌體或下一輪開機究竟卡在哪一步仍未知。
+- 關機、韌體或下一輪開機究竟卡在哪一步仍未知。
 
 ## Valkyrie 核心日誌送往 Zeus
 

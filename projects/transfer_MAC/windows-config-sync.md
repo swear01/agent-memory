@@ -6,7 +6,7 @@ tool: Codex
 status: active
 confidence: high
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-12-21
 tags:
   - transfer-mac
   - codex
@@ -44,8 +44,3 @@ Error loading config.toml:
    - `pattern.sub(lambda _: block, original)`
    - `pattern.sub(lambda _: replacement, preamble, count=1)`
    當 `repl` 為函式時，Python 正則引擎不會對傳回字串進行逸出碼二次解析，保證內容原樣寫入。
-
-# 驗證
-
-- 重新執行 `python sync-ai-agent-configs.py render-mcp`，寫入的 `config.toml` 包含 `command = "<home>/.npm-global/bin/context7-mcp"`，格式合法。
-- 執行 `codex doctor` 確認配置正常載入（`config.toml parse ok`），CLI 正常回應。

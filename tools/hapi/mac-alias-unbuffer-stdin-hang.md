@@ -6,7 +6,7 @@ machine: mac
 status: active
 confidence: high
 created: 2026-11-12
-updated: 2026-11-12
+updated: 2026-12-21
 tags:
   - hapi
   - ping-peer
@@ -32,4 +32,3 @@ hapi 的 fd 0/1/2 都指向 `/dev/ttysNNN`，也沒有任何 TCP 連線，就這
 - 要用 stdin 傳訊息（`--message-file -`）時，改用絕對路徑 `$HOME/.local/bin/hapi`，或寫成 `command hapi` / `\hapi` 繞過 alias。
 - 也可以先把訊息寫成檔案，再用 `--message-file <path>`。
 - 判斷方法：`type hapi`；卡住時用 `lsof -p <pid>` 看 fd 0 是不是 tty，有沒有 TCP 連線。
-- 改用絕對路徑後，`ping-peer` 幾秒內就回傳 `{"ok":true,...,"remitId":...}`。

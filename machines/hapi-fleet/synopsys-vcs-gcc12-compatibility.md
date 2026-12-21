@@ -5,7 +5,7 @@ project: dvlab-mis
 status: active
 confidence: high
 created: 2026-08-25
-updated: 2026-09-16
+updated: 2026-12-21
 tags:
   - synopsys
   - vcs
@@ -37,9 +37,7 @@ tags:
 
 # 驗證邊界
 
-- Mazu、Cthulhu、Athena、Valkyrie、Zeus 均以代表性 NIS 學生帳號，不手動 source 設定，直接透過 `/apps/bin/vcs` 完成 `-full64` 編譯、連結與模擬。
 - 五台 VCS compile path 均實際使用 GCC 12.5；五台 `/usr/bin/gcc` 仍為 15.2。
-- Bash、zsh、fish login shell 均解析到 `/apps/bin/vcs`。
 - 目前只證明最小 Verilog end-to-end smoke test。Synopsys 的 X Foundation 支援矩陣未列 Ubuntu 26.04，較大型 flow 仍可能遇到 shell 或平台相容性問題；license 同時使用量仍受席次限制。
 
 # 維運規則

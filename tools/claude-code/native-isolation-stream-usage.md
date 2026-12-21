@@ -2,10 +2,10 @@
 title: Native Claude Code 的隔離邊界與 stream 用量口徑
 scope: tools/claude-code
 status: active
-updated: 2026-10-15
+updated: 2026-12-21
 ---
 
-在 Linux 實測 Claude Code 2.1.292 的官方訂閱、`-p --output-format stream-json --include-partial-messages` 流程。以下是該版本的觀察，升版後仍須重新驗證。
+在 Linux 實測 Claude Code 2.1.292 的官方訂閱、`-p --output-format stream-json --include-partial-messages` 流程。
 
 隔離 HOME 與 `CLAUDE_CONFIG_DIR` 並不單獨保證只載入指定 project skills。工作目錄的祖先也可能提供 project instructions／skills；乾淨 workspace 應有自己的 git boundary，明確使用 `--setting-sources project`，並核對 debug 中的發現來源與 init registry。該版本實測未發現 `.agents/skills`，project-local `.claude/skills` symlink 指向同一份未修改內容後可發現。不要只以檔案存在就聲稱 skill 已執行，另核對真正的 `Skill` tool call；透過 Bash/Read 閱讀後續 skill procedure 與正式 Skill invocation 應分別列帳。
 

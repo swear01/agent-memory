@@ -2,12 +2,12 @@
 title: "非零產能不可顯示成零"
 scope: projects/magic-storage
 status: active
-updated: 2026-09-16
+updated: 2026-12-21
 ---
 
 # 非零產能不可顯示成零
 
-歷史審查指出，MachineRateFormatter 固定兩位小數，MachineWorkRate.of(1, 1000) 因而顯示 0.00，讓很慢但非零的機器看似没有產能。當時測試涵蓋零及一般速率，沒有涵蓋小於顯示精度的正值。
+歷史審查指出，MachineRateFormatter 固定兩位小數，MachineWorkRate.of(1, 1000) 因而顯示 0.00，讓很慢但非零的機器看似没有產能。
 
 數值格式化要保留影響判斷的語意：正速率低於顯示精度時，可顯示 <0.01 或增加有效位數。驗證零、最小正值與一般值，並核對實際 tooltip 是否使用該 formatter；不能只測 helper 的一般案例。
 

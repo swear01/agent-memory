@@ -11,8 +11,6 @@ tags: [hapi, spawn-peer, ping-peer, inspect-peer, archive-peer, stop-peer, wait-
 
 # HAPI 0.35 peer 指令對照
 
-2026-11-18 在 Mac `0.35.0.1` 逐一跑 `hapi <cmd> --help` 確認。
-
 | 0.30 維護版 | 0.35 |
 |---|---|
 | `hapi spawn-peer` | 還在，只是 `hapi --help` 沒列。沒有 `--remit-id`；`--permission-mode` 省略時是 yolo，依 [session 許可模式](session-permission-preference.md) 明確傳。在 session 內優先用 MCP `spawn_peer`。 |

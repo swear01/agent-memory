@@ -3,7 +3,7 @@ title: SwairM5 DVLab IKEv2 VPN 原生捷徑與命令列控制
 scope: machines/swairM5
 status: active
 created: 2026-10-05
-updated: 2026-11-25
+updated: 2026-12-21
 tags: [DVLab, VPN, IKEv2, Apple-Shortcuts, shortcuts, macOS, Control-Center, ControlWidget, launchd]
 ---
 
@@ -22,7 +22,7 @@ shortcuts run "DVLab 斷線"
 
 使用原生 Set VPN 動作（`is.workflow.actions.vpn.set`），操作分別為 Connect 與 Disconnect；沒有 shell 動作或第三方工具依賴。macOS 命令列執行可能自動追加原生輸出動作，不能只依動作數量判斷內容。
 
-2026-10-05 已移除 Homebrew `timac/vpnstatus/vpnutil`，移除後兩個捷徑仍通過實際連線／斷線驗證。不必重新安裝 vpnutil、另建 VPN profile 或寫 UI automation。
+2026-10-05 已移除 Homebrew `timac/vpnstatus/vpnutil`，不必重新安裝 vpnutil、另建 VPN profile 或寫 UI automation。
 
 ## 下次 agent 的使用與驗證
 

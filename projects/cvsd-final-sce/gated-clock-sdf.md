@@ -2,10 +2,10 @@
 title: Check both clock-gate edges in SDF post simulation
 scope: project/cvsd-final-sce
 status: active
-updated: 2026-11-29
+updated: 2026-12-21
 ---
 
-SCE-133 exposed a model gap on the original CBDK negative-timing Verilog. Native Innovus setup, hold, and all SRAM pulse checks passed at 1.780 ns. VCS still reported 1,138 TLATX1 setup/hold violations before any output. All of their clock cones traced to 11 TLATNCA gated-clock instances.
+SCE-133 exposed a model gap on the original CBDK negative-timing Verilog. VCS still reported 1,138 TLATX1 setup/hold violations before any output. All of their clock cones traced to 11 TLATNCA gated-clock instances.
 
 For the first failing latch, the saved RC/SDF expected a 313.3 ps CK-to-ECK fall delay from the TLATNCAX20 gate. The vendor simulation model defines the rising CK path only. Replaying the same VCS executable at 100 fs showed CK and ECK falling in the same time slot while enable and its latched value were high. The rising path took the annotated 365 ps. Omitting the falling arc from an SDF path walk predicted latch G to within 0.5 ps of the waveform. Its real D fell 151 ps before G, inside the annotated 159/−150 ps setup/hold window. The latch notifier changed and Q became X in that time slot. The later system stall was not traced back through every intervening state.
 
@@ -15,8 +15,8 @@ SCE-137 verified a stock physical replacement for one affected gate. TLATNX1 pro
 
 When two accepted local clock-gate replacements share CTS_736, compute endpoint and route changes against their common native base before applying either delta to the other candidate. SCE-139 checked each branch’s removals and additions at the mask level, including via enclosures, then re-extracted the merged root. Measure all existing and new gated-clock setup/hold, downstream macro pulse and I/O, and only then replay the original SDF. A passing diagnostic can isolate the remaining old-gate model errors, but a shared-clock merge cannot inherit either branch’s timing result or original post-simulation coverage.
 
-A stopped simulation can hide later affected gate owners. SCE-144 used one native checkpoint, the unchanged vendor models, and subset diagnostics that redistributed only recorded falling delays. Correcting the first PRV branch still stalled. Restoring the seven owners that produced visible timing warnings gave all 5,760 output words and zero warnings, yet 14 words had a flipped high bit. Single-owner omissions reproduced disjoint groups of six and eight errors. Before selecting an ECO cohort, keep timing checks enabled and compare every checker word in an all-owner control and the narrower arms. A passing omission test establishes coverage only for the test image used in that arm.
+A stopped simulation can hide later affected gate owners. SCE-144 used one native checkpoint, the unchanged vendor models, and subset diagnostics that redistributed only recorded falling delays. Correcting the first PRV branch still stalled. Restoring the seven owners that produced visible timing warnings gave all 5,760 output words and zero warnings, yet 14 words had a flipped high bit. Before selecting an ECO cohort, keep timing checks enabled and compare every checker word in an all-owner control and the narrower arms. A passing omission test establishes coverage only for the test image used in that arm.
 
-SCE-147 hit an overlapping centerline in a complete `defIn -nets` replacement. The new CTS736 branch overlapped the last 2.300 µm of an existing M3 segment. The fresh native DEF dropped the extension, leaving two connectivity opens, a dangling wire, and one minimum-area marker at the orphaned via. Splitting at the original VIA34 junction and emitting only the non-overlapping extension preserved the signed metal and via union exactly. Fresh restore recovered zero connectivity problems and the original 932 markers. Compare signed vs. exported DEF and via-expanded GDS before RC, even when the pre-import geometry has no spacing errors.
+SCE-147 hit an overlapping centerline in a complete `defIn -nets` replacement. The new CTS736 branch overlapped the last 2.300 µm of an existing M3 segment. The fresh native DEF dropped the extension, leaving two connectivity opens, a dangling wire, and one minimum-area marker at the orphaned via. Splitting at the original VIA34 junction and emitting only the non-overlapping extension preserved the signed metal and via union exactly. Compare signed vs. exported DEF and via-expanded GDS before RC, even when the pre-import geometry has no spacing errors.
 
 Evidence: SCE-133, SCE-144 and SCE-147 in the MAIN ledger, including the saved-DB native path, SDF, full PAT0, and the two short VCS replays.

@@ -2,7 +2,7 @@
 title: "顯示數量被夾住先查 display container"
 scope: projects/magic-storage
 status: active
-updated: 2026-09-16
+updated: 2026-12-21
 ---
 
 # 顯示數量被夾住先查 display container
@@ -11,4 +11,4 @@ updated: 2026-09-16
 
 沿實際顯示資料的 consumer 查數量限制，只調整 display-only container 的契約，保留真正取物 click path 的數量與權限檢查。
 
-来源含診斷與 production 修改自述，但沒有修後測試輸出。最初因缺 player 的測試失敗不是有效的功能 RED。
+来源含診斷與 production 修改自述，但沒有修後測試輸出。

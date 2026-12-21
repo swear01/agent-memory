@@ -25,5 +25,5 @@ updated: 2026-12-21
 
 ## 2026-11-23 清理紀錄
 
-- `<documents-root>/Codex` 曾佔 199 GB。主因是 Drive 影片壓縮任務在 `work/` 留下 `original.*`、`candidate.*`、`cloud-readback.*`（`result.json` 的 `phase: complete_replaced` 表示雲端已換成壓縮版）。刪除前要告知使用者：原畫質沒有其他備份，B2 也只存壓縮版。
+- 主因是 Drive 影片壓縮任務在 `work/` 留下 `original.*`、`candidate.*`、`cloud-readback.*`（`result.json` 的 `phase: complete_replaced` 表示雲端已換成壓縮版）。刪除前要告知使用者：原畫質沒有其他備份，B2 也只存壓縮版。
 - 刪 worktree 或 repo 前先跑 `git status` 和 `git log --branches --not --remotes`；有未推送 commit 就保留。

@@ -3,7 +3,7 @@ title: Verto 撞頭（head bonk）手感慣例
 scope: projects/verto
 project: verto
 status: active
-updated: 2026-10-31
+updated: 2026-12-21
 ---
 
 # Verto 撞頭手感
@@ -14,7 +14,7 @@ PR #42（`9951242`）。完整調查表與來源見 repo 的 `Documentation/Head
 
 - 撞到天花板時 `vy = 0`、`vx` 不動；Celeste 同樣（`Speed.Y = 0`、不碰 `Speed.X`、`UpwardCornerCorrection = 4`、`CeilingVarJumpGrace = .05`）。
 - 使用者覺得「撞頭後直接掉下來、失去前進感」。解法：`BonkHang = 0.1`（約 6 幀）暫停重力，期間 `vx` 保持；撞頭一律結束 variable-jump hold（`varTime = 0`），否則早撞會黏在天花板。
-- `hang` 必須在 `Jump()`、落地（grounded）、`EnterFrom`（換房）清零，否則走下平台邊緣或進下一房會漂浮。review 兩個 bot 各抓到其中一項。
+- `hang` 必須在 `Jump()`、落地（grounded）、`EnterFrom`（換房）清零，否則走下平台邊緣或進下一房會漂浮。
 - 只在 `vy < 0` 的撞擊才設 hang；jump 高度、wall slide/jump、R→B→G 規則都沒動。
 
 ## 測試與流程陷阱

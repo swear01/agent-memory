@@ -4,7 +4,7 @@ scope: projects/gamejam1
 project: gamejam1
 status: active
 created: 2026-10-20
-updated: 2026-10-22
+updated: 2026-12-21
 tags: [claude-code, sessions, worktree, stacked-pr, unity-pipeline, BuildWeb]
 ---
 
@@ -28,10 +28,10 @@ tags: [claude-code, sessions, worktree, stacked-pr, unity-pipeline, BuildWeb]
 
 ## 和 Cursor 同時改同一個 repo
 
-- 2026-10-20 Claude 的額度用完時，使用者改用 Cursor 繼續。Cursor 的 agent 直接在 Claude session 建立的 `.claude/worktrees/*` 裡工作，也自己開新的 worktree 和 PR（#45–#50），PR 內文結尾是 `Made with [Cursor]`。要知道它做了什麼，看 `git worktree list`、各分支 `git log main..<branch>`、`gh pr list` 和 PR 內文，不需要看 Cursor 視窗。
+- Cursor 的 agent 直接在 Claude session 建立的 `.claude/worktrees/*` 裡工作，也自己開新的 worktree 和 PR（#45–#50），PR 內文結尾是 `Made with [Cursor]`。要知道它做了什麼，看 `git worktree list`、各分支 `git log main..<branch>`、`gh pr list` 和 PR 內文，不需要看 Cursor 視窗。
 - 交接筆記可能過時：Cursor 的筆記說 `level-order` 還沒提交、沒有 PR，實際上已經推上去並開成 #50。接手前一律用 `git status`、`git ls-remote` 和 `gh pr view` 確認實際狀態。
 - 兩邊的 agent 可能都在同一個 worktree 工作；恢復自己的 session 前，先確認分支的本機 HEAD 等於 origin、沒有別人未提交的改動，而且不要 force-push。
-- Cursor 停下後留下了 4 個開著的 Unity Editor（加上 Claude 自己的，同時有 8 個）。接手時要用 `ps` 找出每個 `-projectPath` 對應的 Editor，確認沒有未存場景後關掉用不到的。
+- 接手時要用 `ps` 找出每個 `-projectPath` 對應的 Editor，確認沒有未存場景後關掉用不到的。
 
 ## 其他
 

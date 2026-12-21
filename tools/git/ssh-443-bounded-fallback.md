@@ -4,7 +4,7 @@ scope: tools/git
 tool: git
 machine: mazu
 status: verified
-updated: 2026-09-07
+updated: 2026-12-21
 ---
 
 Mazu 的 HTTPS Git fetch/ls-remote 與經 SSH 22 的 Git fetch 在限時內沒有完成，
@@ -18,5 +18,4 @@ Mazu 的 HTTPS Git fetch/ls-remote 與經 SSH 22 的 Git fetch 在限時內沒�
 verification。第一次未指定 alias 時主機驗證失敗，保留該錯誤並修正主機對應，
 不要使用 `StrictHostKeyChecking=no`。
 
-主 repo fetch 與 Wiki fetch/push 都已成功；原 remote/global config 未改。
 fetch/push 後仍需獨立核对精確 remote SHA，不能只憑指令回傳成功。

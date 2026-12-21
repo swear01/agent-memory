@@ -20,7 +20,7 @@ tags:
 ## 目標與 attach 失敗
 
 - `/json` 第一個 page 不一定是目標。先按 URL、target ID 及實際頁面讀回核對。用 `/json/version` 的 browser-level WebSocket 呼叫 `Target.attachToTarget {targetId, flatten:true}`；後續 `Page`／`Runtime` 操作用返回的同一個 `sessionId`。重新 attach 後換回傳的新 ID；用錯會回 `Session with given id not found`。
-- 重載用 attached session 的 `Page.reload`，不是 browser-level `Target.reload`。頁面 WS 連上但 `Runtime.evaluate` timeout 時，先分辨 target crashed、未完成頁面初始化或 JS dialog。用 `Page.javascriptDialogOpening` 確認對話框；只按實際任務和使用者授權處理，不自動接受所有 prompt。僅針對本次擁有的卡住 target 重建，並以實際頁面內容驗證。CDP access 不代表頁面或敏感權限已經取得。
+- 重載用 attached session 的 `Page.reload`，不是 browser-level `Target.reload`。頁面 WS 連上但 `Runtime.evaluate` timeout 時，先分辨 target crashed、未完成頁面初始化或 JS dialog。用 `Page.javascriptDialogOpening` 確認對話框；只按實際任務和使用者授權處理，不自動接受所有 prompt。僅針對本次擁有的卡住 target 重建，並以實際頁面內容驗證。
 - 不保存、匯出或在工具輸出顯示 Cookie；用實際頁面讀回驗證既有登入狀態。也不要用 browser profile 認證調查代替正式授權的登入入口。
 
 ## HAPI 語音連線與 TCC

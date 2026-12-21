@@ -2,7 +2,7 @@
 title: ADFP 家目錄大量刪除（NFS 刪除上限、先刪大檔、收尾）
 scope: projects/ntu-cvsd-adfp
 status: verified 2026-12-07（3.8 TiB → 0.43 GiB）
-updated: 2026-12-07
+updated: 2026-12-21
 tags: [ADFP, NFS, rm, 儲存空間, Guacamole, cleanup]
 ---
 
@@ -14,7 +14,7 @@ tags: [ADFP, NFS, rm, 儲存空間, Guacamole, cleanup]
 - **用按鍵送破壞性指令前先核對。** 用 heredoc 寫成腳本，在 ADFP 上 `md5sum`，和本機 `md5 -q` 比對一致才用 `nohup setsid nice bash script > log 2>&1 &` 執行。腳本最後 `echo done $(date +%T)`，之後用 `grep '^done' log` 判斷是否跑完（錯誤訊息裡會出現 `.normal_done`，不加 `^` 會誤判）。工作跑在背景，登出 Guacamole 也不會停。
 - **量用量：** `quota -s` 會卡住。用 `du -skx ~`（`-x` 避開 `thinclient_drives` 這個 FUSE 掛載，它也絕對不能 `rm`）。資料夾太多時先抽樣：`ls -U | shuf -n 30 | xargs du -sk`。
 - **Guacamole 重連後先截圖再打字。** 每次登入可能分到不同 VM，桌面上沒有先前的終端機。client 狀態是 WAITING 時不要再跑 `adfp-vpn login`，會出現「超出连接数量」；先用 `authenticationService.logout()` 登出再登入。
-- **滑鼠能用但終端機完全不吃按鍵**（連 Enter 都沒反應）時，直接再開一個新的終端機視窗，在新視窗打字。2026-12-07 遇到一次；使用者猜測和 Mac 輸入法切到注音有關，未驗證。
+- **滑鼠能用但終端機完全不吃按鍵**（連 Enter 都沒反應）時，直接再開一個新的終端機視窗，在新視窗打字。
 - VPN 可能中途自己斷，分頁會變成 Chromium 錯誤頁。`adfp-vpn status` 確認後 `adfp-vpn up`、`adfp-vpn login` 重來；先前的背景工作不受影響。
 
 - **要保留的 run 也能瘦身。** `03_GATE` 裡的 `csrc*`、`simv*`（含 `.daidir`）、`ucli.key` 是 VCS 編譯產物，佔該資料夾 99% 以上；刪掉後留下 `g_tb*.log`、`03_run`、`rtl_03.f` 即可，要重跑再重新編譯。

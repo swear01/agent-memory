@@ -10,7 +10,7 @@ evidence: >-
   resolved, and five Roslyn DLLs were downloaded, but the requested Unity
   editor was unavailable and no runtime handshake was verified.
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-12-21
 tags:
   - unity
   - unity-mcp
@@ -27,6 +27,6 @@ For this Unity project, keep these verification layers separate:
 - Python server: independently checked with `uvx` help from the matching server source.
 - Optional Roslyn editor support: `Microsoft.CodeAnalysis.Common` and `Microsoft.CodeAnalysis.CSharp` 4.12.0, `System.Collections.Immutable` and `System.Reflection.Metadata` 8.0.0, and `System.Runtime.CompilerServices.Unsafe` 6.0.0.
 
-Local `skip-worktree` and exclude rules only show that package changes are hidden from normal Git status. They do not prove package import or runtime availability.
+Local `skip-worktree` and exclude rules only show that package changes are hidden from normal Git status.
 
 The requested Unity editor was unavailable during this investigation. Keep package, server, Roslyn, and Unity handshake status separate until Editor validation succeeds.

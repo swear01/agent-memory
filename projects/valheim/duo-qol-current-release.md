@@ -5,7 +5,7 @@ status: verified-packaging-runtime-unverified
 updated: 2026-12-21
 ---
 
-2026-11-28 查 repository 的 tags 與 `main/history/` 皆指向 v61；GitHub 的 latest Release 仍是 v34。續作以 [lock.json](https://github.com/swear01/valheim-duo-qol/blob/main/lock.json) 與 [history/versions.json](https://github.com/swear01/valheim-duo-qol/blob/main/history/versions.json) 核對實際版本，再找同版私人交付。下文玩法與驗證範圍依 v61。
+續作以 [lock.json](https://github.com/swear01/valheim-duo-qol/blob/main/lock.json) 與 [history/versions.json](https://github.com/swear01/valheim-duo-qol/blob/main/history/versions.json) 核對實際版本，再找同版私人交付。下文玩法與驗證範圍依 v61。
 
 - 專案 `<user-documents>/valheim-duo-qol`，公開 repo `swear01/valheim-duo-qol`。v61 檔名 `Valheim-Duo-QoL-v61.r2z`，profile `Valheim-Duo-QoL-20261018-v61`；51 個線上套件、42 份公開設定、43 份私人設定。
 - 雙人交付 `<project-root>/deliveries/2026-10-18/Valheim-Duo-QoL-v61.r2z`，與正式私人重建逐位元組相同，權限 0600。公開／私人同名，不能拿公開下載代替私人交付。

@@ -12,7 +12,7 @@ tags: [pi, deepseek, gateway, fleet, swop]
 
 ## Pi 的有效模型清單
 
-改模型 ID 時，只換指定模型。保留所有其他模型、provider、default provider/model/thinking 與非互動行為。2026-09-11 曾順便把 allowlist 改到只剩兩個 DeepSeek ID，HAPI picker 因此遺失 Codex、Meta 與 Qwen，次日從改名前的各機備份復原。
+改模型 ID 時，只換指定模型。保留所有其他模型、provider、default provider/model/thinking 與非互動行為。
 
 - `~/.pi/agent/settings.json` 的 `enabledModels` 控制 Pi 預設與循環選擇，不能用來判斷完整 catalog。
 - Pi 1.10.0 移除 `pi-model-filter` 後，舊 `model-filter.json` 僅供回復。隔離測試使用同一個 provider 的清單內外各一個模型，單靠 `enabledModels` 或加上 `pi-model-filter` 時 RPC 會列出兩者，載入 `strict-model-allowlist.ts` 後只列出清單內的模型。
@@ -20,7 +20,7 @@ tags: [pi, deepseek, gateway, fleet, swop]
 - `~/.local/bin/pi` 可能是 `pi-safe` wrapper 或 shell alias，有獨立的 `awk` allowlist。Pi 0.85.x 的 `pi --list-models` 直接讀 `ModelRuntime`，不會跑 extension 的 `session_start`。CLI、HAPI RPC picker 與 ACP 是不同消費入口，必須逐一讀回。
 - 新 ID 必須出現在 `models.json` 的 `providers["opencode-go"].models`。內建 provider 的舊 catalog 可能來自 `models-store.json`，光改 `enabledModels` 不會建立新模型。
 
-先用 `command -v pi` 與 symlink／alias 檢查找出實際入口，再在 session 讀 `ctx.modelRegistry.getAll()/getAvailable()`，用 `GET /api/machines/:id/pi-models` 驗證 HAPI picker。發現 `RPC handler not registered` 時先查 runner 註冊狀態。2026-09-12 用這個 API 已讀回六台 Linux 與 Mac 的非 DeepSeek 模型與新 ID。
+先用 `command -v pi` 與 symlink／alias 檢查找出實際入口，再在 session 讀 `ctx.modelRegistry.getAll()/getAvailable()`，用 `GET /api/machines/:id/pi-models` 驗證 HAPI picker。發現 `RPC handler not registered` 時先查 runner 註冊狀態。
 
 ## Gateway、舊 session 與復原
 
@@ -39,8 +39,6 @@ tags: [pi, deepseek, gateway, fleet, swop]
 
 ## Windows swop 已驗（2026-12-09）
 
-`GET /api/machines/:id/pi-models` 讀回 swop 有兩個新 DeepSeek ID 和 Codex 模型；另外各開一個 HAPI Pi session 指定 `opencode-go/deepseek-flash`、`opencode-go/deepseek-pro`，兩個都有回覆。gateway 仍由 SYSTEM Scheduled Task `DeepSeek Gateway (SWOP)` 管理，設定在 `<program-data>/DeepSeekGateway`。
+gateway 仍由 SYSTEM Scheduled Task `DeepSeek Gateway (SWOP)` 管理，設定在 `<program-data>/DeepSeekGateway`。
 
 swop 離線時錯過的 model ID 改名不會自己補上，上線後要補改 `settings.json` 的 `enabledModels` 與 `extensions/strict-model-allowlist.ts` 兩處。
-
-設定來源修正見 transfer_MAC PR #46、#47。

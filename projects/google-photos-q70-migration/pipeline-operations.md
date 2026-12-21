@@ -16,7 +16,7 @@ tags:
 
 ## 遷移計畫與分類
 
-- **看起來成功，結果卻是 total=0、checked=0。** `sync_anime_drive.py` 看到 `Visual classification held: ... module 'hashlib' has no attribute 'file_digest'` 時，確認目前 shell 的 Python ≥ 3.11 且有 Pillow。已驗證 `uv run --offline --with pillow python pipeline/<script>.py ...`。一般 `python3` 在歷史非登入 shell 曾解析到 3.9。
+- **看起來成功，結果卻是 total=0、checked=0。** `sync_anime_drive.py` 看到 `Visual classification held: ... module 'hashlib' has no attribute 'file_digest'` 時，確認目前 shell 的 Python ≥ 3.11 且有 Pillow。已驗證 `uv run --offline --with pillow python pipeline/<script>.py ...`。
 - 分類有 `anime`、`real` 和 `review`。人工審閱 JSON 要核對 policy、來源 SHA256／path、原狀態、決議、`review_method=assistant_direct_image_inspection`、非空 reason 及時間。缺欄位可能只留一行 `Visual classification held:`。上傳前乾跑 `classifications()`，逐項比對凍結範圍的 SHA 與決議。
 - `anime` 進既有 Drive `Media/anime/picture`；`real` 才進 Photos，`review`／`unknown` 排除。Drive 複製回條不能授權刪 Photos 舊件（`anime_photos_cleanup_not_inferred_from_drive_copy`）。工作區本身不使用 Git，`state/` 是計畫與回條的權威來源。復原時查 `state/control-backup-*.zip` 和 Drive 備份；`pipeline/recovery_health.py` 可離線查 worker 與各階段。
 

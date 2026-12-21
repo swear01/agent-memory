@@ -17,7 +17,7 @@ updated: 2026-12-21
 
 - 2026-12-01 使用者選擇兩台獨立安裝，不用 NFS 共用 `/cad`：從 ieda1 以 `rsync -aHAX --numeric-ids` 經內網複製整個 `/cad`（約 258GB），建 `/usr/cad -> /cad`，`/etc/hosts` 加 lshc/lstn/lstc。之後 ieda1 裝新工具要自己再同步到 ieda2，可 dry-run `rsync -an --itemize-changes` 檢查差異。
 - ieda2 另補 EDA 相依（啟用 powertools）：Development Tools、ksh、tcsh、redhat-lsb-core、libpng12、libXp、motif、Xvfb、X11 字型、ncurses-compat-libs 等。ieda1 的 Xfce/xrdp/VNC 桌面沒裝到 ieda2。
-- TSRI 授權對 140.112.186.23 在 2026-12-01 中午前後生效；生效前 lshc 回 `ICMP admin prohibited`（被拒是 TSRI 端，不是本機防火牆）。用 IPA 帳號 `gupstest` 實測 xrun 模擬、Genus/Calibre `-version` 皆可用。
+- TSRI 授權對 140.112.186.23 在 2026-12-01 中午前後生效；生效前 lshc 回 `ICMP admin prohibited`（被拒是 TSRI 端，不是本機防火牆）。
 - 從 ieda1 大量傳資料前先看 [[nic-pcie-tx-corruption]]。
 
 ## U18 教材容易踩的工具限制

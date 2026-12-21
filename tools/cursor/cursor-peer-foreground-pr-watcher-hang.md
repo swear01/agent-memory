@@ -3,13 +3,13 @@ title: Cursor peer 前景執行 Grok watch_pr.py，PR 有結果後仍卡住
 scope: tool
 status: active
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-21
 tags: [cursor, hapi, spawn_peer, github-pr-review-loop, grok, watch_pr]
 ---
 
 # Cursor peer 前景執行 Grok watch_pr.py 會卡到 PR 合併或關閉
 
-**症狀**：HAPI 派出去的 Cursor peer 開好 PR、觸發 review 後，`inspect_peer` 一直顯示 `thinking: true`，最後訊息停在「等審查／CI 有結果再繼續」。但 `gh pr checks` 全部通過，bot review 也早就貼出結果了。2026-12-13 遇到的這次空等了約 90 分鐘。
+**症狀**：HAPI 派出去的 Cursor peer 開好 PR、觸發 review 後，`inspect_peer` 一直顯示 `thinking: true`，最後訊息停在「等審查／CI 有結果再繼續」。但 `gh pr checks` 全部通過，bot review 也早就貼出結果了。
 
 **原因**：Cursor 自己在 home 底下找到 Grok 內建的
 `~/.grok/bundled/skills/long-running-background-tasks/watch_pr.py`（沒有任何 skill 指向它），然後用前景 shell 執行。這支腳本每輸出一行 stdout 就代表一個喚醒事件，只有 PR 被合併、關閉，或 `--max-hours`（預設 10 小時）逾時才會結束。Cursor 的 shell tool 要等指令結束才會回來，所以 review 意見出來了也看不到。

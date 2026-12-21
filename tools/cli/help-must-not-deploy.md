@@ -11,6 +11,6 @@ updated: 2026-12-21
 
 有副作用的 CLI 要在開始修改前處理 help 與拒絕未知參數；用無副作用測試確認查詢參數不會改版本或產物。
 
-這是歷史事故自述，沒有 help 分支修復證據。接受意外增加的版本是當時的收尾選擇，不是一般復原規則。
+這是歷史事故自述，沒有 help 分支修復證據。
 
 子命令退役也要跑解析路徑。移除 `geminiCommand` 後，舊 `hapi gemini` 曾由 `resolveCommand` 當成預設 Claude 啟動並把 `gemini` 當參數。透過明確退役錯誤或共用的 unknown-command 分支避免 fallback；原始記錄只有 tombstone 已提交，沒有執行驗證或 merge 證據。

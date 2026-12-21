@@ -6,7 +6,7 @@ tool: hapi
 status: active
 confidence: high
 created: 2026-09-11
-updated: 2026-09-15
+updated: 2026-12-21
 tags:
   - hapi
   - hub
@@ -39,6 +39,6 @@ systemd 依 `Restart=always` 重新拉起。崩潰時正對應到直接讀 DB �
 - 線上 `PRAGMA quick_check` 在這份庫上約 50 秒；機器列表現在仍優先走 HTTP API。
   一次 Python `SELECT` 沒炸掉 hub，不能當成之後可反覆直開正式檔的許可。
 - 已知 `messages` 表把 payload 以 zstd blob 儲存；用 `Bun.zstdDecompressSync` 才能解出內容，
-  `gunzip`/`inflate`/`brotli` 都會失敗（header `28 b5 2f fd`）。這也是為什麼用 API 比讀 DB 省事。
+  `gunzip`/`inflate`/`brotli` 都會失敗（header `28 b5 2f fd`）。
 - `hapi inspect-peer <id>` 對「自己這個 runner 上、由 runner 啟動」的 session 可能回
   `Session not found`；同一台機器上另一個用戶端（peer）建立的 session 則可正常 inspect。

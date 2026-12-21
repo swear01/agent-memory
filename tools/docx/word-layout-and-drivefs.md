@@ -4,7 +4,7 @@ scope: tools
 status: active
 confidence: high
 created: 2026-09-04
-updated: 2026-10-02
+updated: 2026-12-21
 tags:
   - docx
   - word
@@ -31,7 +31,7 @@ tags:
 
 ## 版面修正的回歸證據
 
-- DOCX XML 可讀不代表版面正確。每次版面修改後都要重新輸出 PDF／PNG，逐頁檢查裁切、重疊與分頁。
+- 每次版面修改後都要重新輸出 PDF／PNG，逐頁檢查裁切、重疊與分頁。
 - 若只修封面，可比較修正前後第 2 頁到最後一頁的 rendered page hashes；全部相同可證明修改沒有影響主文與附件。
 - 從最終 DOCX 匯出 PDF 後，以 `pdfinfo` 確認頁數與紙張尺寸，以 `pdffonts` 確認字型已嵌入，並仍要逐頁視覺檢查。
 

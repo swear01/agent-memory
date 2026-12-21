@@ -2,7 +2,7 @@
 title: "Storage 模組不代管第三方工作站註冊"
 scope: projects/magic-storage
 status: active
-updated: 2026-09-08
+updated: 2026-12-21
 ---
 
 # Storage 模組不代管第三方工作站註冊
@@ -21,4 +21,4 @@ updated: 2026-09-08
 
 ## Verification
 
-控制者核對保留的歷史訊息及同來源鄰近訊息，確認上述使用者糾正。未重新執行歷史測試，不把助手陳述或修復計畫當成已驗證的結果。
+未重新執行歷史測試，不把助手陳述或修復計畫當成已驗證的結果。

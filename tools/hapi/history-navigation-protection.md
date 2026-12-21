@@ -20,7 +20,7 @@ updated: 2026-12-21
 
 以真實 store 與 HappyThread 測試：先載入 1,200 筆，從 outline 和 response footer 選中間目標，要求至少一筆 streaming ingest 發生在 navigation lease > 0 期間。另測 conversation-start → retained-tail input → lease=0 → 再 ingest，目標仍可見。
 
-Heavy DOM fixture 連續 20 次／秒 ingest 曾使 Linux CI 超過 90 秒。導航 race 用有限三筆更新並明確檢查 lease overlap；另外保留持續 streaming 的獨立測試。等待 Load earlier enabled 與精確 loaded count，不以固定 sleep 或跳過 assertion 掩蓋失敗。Response footer 不可透過 DOM click 點擊 outline overlay 後方的不可操作介面；先正常完成 outline 導航與關閉再測。
+導航 race 用有限三筆更新並明確檢查 lease overlap；另外保留持續 streaming 的獨立測試。等待 Load earlier enabled 與精確 loaded count，不以固定 sleep 或跳過 assertion 掩蓋失敗。Response footer 不可透過 DOM click 點擊 outline overlay 後方的不可操作介面；先正常完成 outline 導航與關閉再測。
 
 ## 測試與架構防護避坑
 
@@ -31,4 +31,3 @@ Heavy DOM fixture 連續 20 次／秒 ingest 曾使 Linux CI 超過 90 秒。導
 
 - Start/end/cancel 由單一 navigation 物件管理 token、in-flight、lease 與 scroll AbortController，以 `signal.aborted` 判斷所有權。找不到回覆所屬 prompt 時回 null，不往尾端猜。跨主動取消與串流更新驗最新目標，不用固定 sleep。
 - 優先從 `buildAssistantReplyTargets`／`replyTargetsRef` 找 re-key 的 prompt，DOM 僅備援。Trim 保留 tail 起點所在 turn 的 prompt；store 與 runtime 都用 `normalizeDecryptedMessage(m)?.role === 'user'` 並排除 failed。以顯示順序和被略過列判斷：略過區段沒有 prompt 才標同 turn 的 `~turn` gap。重新 trim 時保留既存 gaps，避免錯配或跨 turn 分享。
-- 這些修正以 #1542 再 #1597 的整合測試與歷史 PR head 為證據。當時 CI 的 pass 只屬固定 head，後續合併／部署另查實際狀態。

@@ -19,4 +19,4 @@ updated: 2026-12-21
 
 - 2026-10-18 使用者停止該輪 CI 研究及排程，保留正常 GitHub CI、已部署版本、固定參照及失敗證據。重新啟動研究、模型實驗或重建排程需新指示。
 - 判斷缺 lint summary 時可查工具原始證據；SpyGlass 跑過但模型未交摘要仍是交付缺口。生成的定向測試與獨立 functional gate 分開，alignment pass 仍可能漏掉架構承諾沒有落實。PPA 的 AT 使用 mapped area × cycles × 通過 STA 的週期，重點是同一固定參照及實際關鍵路徑。
-- 保留生成 RTL、原始失敗及固定 baseline。CI-only 維護的使用者工作流為隔離驗證後整合 develop；skills 用獨立 PR。
+- CI-only 維護的使用者工作流為隔離驗證後整合 develop；skills 用獨立 PR。

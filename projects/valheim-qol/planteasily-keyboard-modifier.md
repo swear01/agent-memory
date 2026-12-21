@@ -2,12 +2,12 @@
 title: PlantEasily planting grid adjustment without Right Ctrl
 scope: projects/valheim-qol
 status: source-verified-runtime-unverified
-updated: 2026-10-10
+updated: 2026-12-21
 ---
 
 # 沒有右 Ctrl 的種植操作
 
-PlantEasily 2.3.0 的 Controls / KeyboardModifierKey 預設 RightControl；本工作區 outputs/v18/advize.PlantEasily.cfg 也保留此值，General Rows / Columns 為 5 / 5。不能以此認定同學當前 Gale profile 檔案完全相同。
+PlantEasily 2.3.0 的 Controls / KeyboardModifierKey 預設 RightControl；本工作區 outputs/v18/advize.PlantEasily.cfg 也保留此值，General Rows / Columns 為 5 / 5。
 
 沒有右 Ctrl 可由遊戲內 Configuration Manager（此包使用 F10 / Mods settings）→ PlantEasily → Controls → KeyboardModifierKey 改 LeftControl。按鍵設定變更有 SettingChanged → KeybindsChanged 處理。若無法使用遊戲內設定，退出遊戲後編輯目前 Gale profile 的 BepInEx/config/advize.PlantEasily.cfg，將 `[Controls]` 中 `KeyboardModifierKey = RightControl` 改為 `KeyboardModifierKey = LeftControl`，再啟動遊戲。
 

@@ -12,5 +12,5 @@ updated: 2026-12-21
 
 - CLI 保留最新 runtime snapshot，首次 runtime、初次連線與重連用 regular emit，後續週期維持 volatile。Lazy session 在 materialize 之前也要記住 snapshot，但不能因此連線或建閒置 session。
 - Hub 預填 model/effort 或從 DB 讀 permission 不等於 runtime 已套用。用 `SessionCache.getReportedRuntime()` 讀過 stale-watermark 檢查的 CLI 心跳，累積分批報到。明確 `null` 是已回報，`undefined` 是未回報；end、lease expiry、activation、delete 與 Hub restart 後不能沿用舊證據。
-- 等待與 transport/native ready 共用同一 deadline。已回報但不合是 `spawn_selection_mismatch`，未報到期是 `spawn_timeout`，中途結束是 `spawn_ended`。這些都走原 compensating cleanup，未確認前不交付 remit。不要以固定 sleep 拉長窗口。
+- 等待與 transport/native ready 共用同一 deadline。已回報但不合是 `spawn_selection_mismatch`，未報到期是 `spawn_timeout`，中途結束是 `spawn_ended`。這些都走原 compensating cleanup，未確認前不交付 remit。
 - 回歸要覆蓋 runtime/connect 先後兩種順序、重連、lazy state、只預填設定、真 mismatch/null、過期或重啟和已耗盡的 deadline。當時 candidate CI 和整合測試有驗證；0.30.7.4 已 carry #1771 更早 head，不能以 release version 推定含這組後續修正。

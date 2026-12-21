@@ -2,11 +2,11 @@
 title: CVSD 期中考古題準備（2023 fall 題目重打版）
 scope: projects/ntu-cvsd-adfp
 status: verified
-updated: 2026-11-04
+updated: 2026-12-21
 ---
 
 # CVSD 期中考古題準備
-- 學習用副本：`<GoogleDrive-root>/document/學習紀錄/碩一/電腦輔助積體電路設計/midterm-prep/CVSD_2023_fall_midterm_questions.pdf`（15 頁，只有題目，無手寫答案或批改）。該資料夾 README.md 已加一行索引。
+- 學習用副本：`<GoogleDrive-root>/document/學習紀錄/碩一/電腦輔助積體電路設計/midterm-prep/CVSD_2023_fall_midterm_questions.pdf`（15 頁，只有題目，無手寫答案或批改）。
 - 同檔另放講義區：`<GoogleDrive-root>/document/學校講義/碩一/電腦輔助積體電路系統設計/考古/CVSD_2023_fall_題目.pdf`（與 `CVSD_2015.pdf` 並列）。
 - DriveFS 的 `com.google.drivefs.item-id#S` 缺失時另驗遠端；`touch` 和刪 quarantine 曾無效。已用相同內容的新檔取代卡住的本機副本，核取得 item-id，動作前核既有遠端檔及來源。相關 [[tools/docx/word-layout-and-drivefs]]。
 - 用歷屆原題，不自編。Drive 同目錄的 `CVSD_歷屆原題_P5架構+STA.pdf` 有 2023 Spring P5 Architecture Improvement、2018 Spring P4 retiming/skew、2022 Fall V STA。2023 Fall 原照片缺封面、P5 (p13–15)；SDF 末兩行截斷，重打標 `...`。P1/P3 部分波形由程式推回、buf/inv 數須查原照。

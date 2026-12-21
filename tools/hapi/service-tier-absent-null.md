@@ -9,4 +9,4 @@ updated: 2026-12-21
 - 先保留未設定（`undefined`）、明確清除（`null`）及具體值的契約。歷史問題是 bootstrap 將 `currentServiceTier` 缺值轉成 `null` 然後在 keepalive 持久化，可能在操作前覆蓋 Fast 或帳號預設；核對 bootstrap、setter、同步、持久化及 resume，不直接繼承另一條路徑的預設。
 - 歷史 mock 缺 `sessionInfo`，有待修測試，不能將舊 CI 或測試提案當成部署證據。以與公開 build／認證相同的實際 runtime 檢查 wire 值及重新連線後的有效設定，再聲稱 provider-dependent availability 通過。Reserve 額度是另一條狀態，見 [Luna Reserve](codex-luna-reserve.md)。
 
-新增 required 欄位時列出 production API 的 Session constructors、fixtures、schema 和回讀消費者。歷史 `serviceTier` typecheck 失敗曾被誤判成重複套件，實際是 production literal 和 fixtures 同時缺欄位；不要只改測試。該案例沒有最後整套驗證。
+新增 required 欄位時列出 production API 的 Session constructors、fixtures、schema 和回讀消費者。歷史 `serviceTier` typecheck 失敗曾被誤判成重複套件，實際是 production literal 和 fixtures 同時缺欄位；不要只改測試。

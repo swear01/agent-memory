@@ -2,7 +2,7 @@
 title: "既有 agent 程序不會自動取得新群組"
 scope: tools/processes
 status: active
-updated: 2026-09-16
+updated: 2026-12-21
 ---
 
 # 既有 agent 程序不會自動取得新群組
@@ -11,4 +11,4 @@ updated: 2026-09-16
 
 核對實際執行者及其父程序的 supplementary groups。需要刷新身分時使用已授權的登入或 runner 邊界，再在真正 worker 回讀群組與存取結果；只開 child session 不保證跳脫舊父程序的群組。
 
-不保留私人帳號與群組值，也不要求為單次拒絕重啟無關服務。來源沒有正式重建完成的證據。
+不保留私人帳號與群組值，也不要求為單次拒絕重啟無關服務。未驗證。

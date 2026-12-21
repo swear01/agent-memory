@@ -11,7 +11,7 @@ tags: [hapi, review, codex, claude, agy, gemini, cursor, grok, dsh, pi, deepseek
 
 ## 權限模式：明確指定，Claude 審查用 Auto
 
-2026-10-29 使用者曾要求無人看管的審查開高權限。2026-11-06 再次明確要求 Claude Code 新 session 開 Auto，因此 Claude 審查也依 [[session-permission-preference]] 明確傳 `--permission-mode auto`；這取代先前 Claude 的高權限例外。多個 session 可開在同一資料夾。
+2026-10-29 使用者曾要求無人看管的審查開高權限。2026-11-06 再次明確要求 Claude Code 新 session 開 Auto，因此 Claude 審查也依 [[session-permission-preference]] 明確傳 `--permission-mode auto`多個 session 可開在同一資料夾。
 
 `--permission-mode` 合法值（取自 `hapi` binary 字串）：
 

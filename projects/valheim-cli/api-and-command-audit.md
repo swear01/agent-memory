@@ -7,7 +7,7 @@ updated: 2026-12-21
 
 # 官方 API 與實際遊戲方法
 
-使用者要求核對官方 API、更新 QMD 後測試，後續再要求移除模擬鍵鼠。保留不干擾 SWOP 正式遊戲的限制。
+保留不干擾 SWOP 正式遊戲的限制。
 
 2026-10-10 查閱 Iron Gate FAQ、Regarding Mods、1.0 FAQ：沒有官方 mod support，未找到保證相容的 Agent／角色控制 SDK。官方 SoftReference assets API 用於資產，不是角色行走／戰鬥。BepInEx 是社群框架，console 開發指令也不是完整 Agent 控制 API。
 
@@ -38,6 +38,6 @@ Placement 必須進原版 UpdatePlacement 驗證／扣材料／體力／技能�
 
 ## 已驗證範圍
 
-原 production 1.0.16 references build 與替換成實際未 publicize 的 1.0.17 assembly_valheim.dll 獨立 build 都 0 warnings/errors。輔助 DLL、Unity/BepInEx/UI 參照沿用現有 compile-only packages，沒有聲稱全部 helper runtime 相同。metadata audit 確認所用 private fields、Harmony 參數名稱與產物沒有 P/Invoke/WindowsInput。C# fixtures、Node 9/9、Windows/Linux CI、打包／假 profile 安裝雜湊也通過。
+輔助 DLL、Unity/BepInEx/UI 參照沿用現有 compile-only packages，沒有聲稱全部 helper runtime 相同。metadata audit 確認所用 private fields、Harmony 參數名稱與產物沒有 P/Invoke/WindowsInput。
 
 這些不證明實際遊戲載入、Harmony 與其他 mod 並存、真實 UI、GPU、多人或耐久已通過。沒有重開、安裝或操作 SWOP 正式遊戲。最新介面、產物雜湊與完整限制見 character-control-0.2.0.md；當次 evidence 在 `<project-root>/outputs/ValheimCli-0.2.0-驗證結果.json`。本機實際 DLL／反編譯不可公開。

@@ -2,7 +2,7 @@
 title: "Kahoot 即時自動作答：本機 Playwright + 快速外部 LLM API 實戰紀錄"
 scope: tools/browser
 status: active
-updated: 2026-12-07
+updated: 2026-12-21
 ---
 
 # Kahoot 即時自動作答：本機 Playwright + 快速外部 LLM API
@@ -30,7 +30,7 @@ updated: 2026-12-07
 - **OpenAI (`gpt-6.2-sol` / `gpt-6.1-terra` / `gpt-6-luna` / `gpt-6.2-astra`)**：
   - `gpt-6.2-sol` 支援 `reasoning_effort: low | medium | high | xhigh`（傳 `none` 回 HTTP 400）及 `image_url` Vision；單題實測約 **2.08–2.59 s**。
   - Fast mode 需傳 `service_tier: "priority"`（`gpt-6.2-sol` 與 `gpt-6.1-terra` 皆實測回傳 `served_tier="fast"`，分別約 **1.63 s**／**1.08 s**；若切換到不支援 `priority` 的模型回 HTTP 400 時自動移除該欄位重試）。
-  - 帳號最新線別：`gpt-6-luna`（1.69 s）、`gpt-6.1-terra`（0.96–1.70 s）、`gpt-6.2-sol`、`gpt-6.2-astra`（2.36 s）。
+  - 量測當時的線別（現行 Astra 為 `gpt-6.3-astra`，未量測）：`gpt-6-luna`（1.69 s）、`gpt-6.1-terra`（0.96–1.70 s）、`gpt-6.2-sol`、`gpt-6.2-astra`（2.36 s）。
 - **本機 DeepSeek Gateway (`127.0.0.1:35001/v1`，marker key `local-gateway`)**：
   - `deepseek-flash`（served `deepseek/deepseek-v4.1-flash`）支援 `reasoning_effort: "low"` 與 `response_format: {"type": "json_object"}`，單題實測約 **0.95 s**；因會輸出 `reasoning_content`，`max_tokens` 須設 `>= 2048`。若用於 Brave MV3 擴充，API 呼叫須放進 `background.js`（避免頁面 Mixed Content / Brave Shields 攔截）且嚴禁頂層 `await`。
 
@@ -38,7 +38,7 @@ updated: 2026-12-07
 - **Canonical fork**：維護於 GitHub `swear01/kAIhoot`（本機 Brave 載入位置 `<home>/Downloads/kAIhoot`，與 `API · openai hapi` 憑證搭配）；下拉選單保留各線最新模型並透過 `upgradeModelId()` 自動將 `gpt-6-sol`、`gpt-6.1-sol`、`gpt-6-astra`、`gpt-5.6-*` 升至對應新版，popup 內含 `Fast mode`（`service_tier: "priority"`）開關。
 - **觸發邊界**：`kAIhoot` 透過 `injected.js` 攔截 WebSocket 運作；`/solo` 單人局無 WebSocket（`ws_count = 0`），不適用 WebSocket 觸發。未登入從 `play.kahoot.it` 開局時，部分測驗會跳 `allow_guest=0` 的 `login-signup-no-guest` 登入牆。
 - **繁中自動提交漏點**：`content.js` 的 `clickSubmitButton()` 與 `injected.js` 的 `findSubmitButton()` 原版僅比對英文 `submit / confirm / done / check`，導致繁中版 Kahoot（按鈕為 `提交`）多選與簡答題無法自動送出；補入 `提交 / 送出 / 確認` 並於 `fireMultiClick()` 先檢查 `aria-pressed !== "true"` 再點提交。
-- **多選題準確率與解析修補**：`answerMultiSelect()` 原設 `maxTokens: 120` 易被 reasoning 耗盡而退回單選 fallback，改為 `maxTokens: 1000`（含重試與 Vision 多選）；`parseMultiSelectResponse()` 原僅認冒號且會將 `1. NO` 誤抓為 YES，改為支援 `: / . / ) / -`、Markdown 粗體與 `NO` 否定過濾，並修正 `fuzzyScore()` 單 token 中文子字串比對。經 `npm test`（46/46）與獨立 Brave + `gpt-6.2-sol` + 模擬 WS／繁中 DOM 端到端測試（`multiple_select_quiz`、`open_ended`、`slider`）全數通過。
+- **多選題準確率與解析修補**：`answerMultiSelect()` 原設 `maxTokens: 120` 易被 reasoning 耗盡而退回單選 fallback，改為 `maxTokens: 1000`（含重試與 Vision 多選）；`parseMultiSelectResponse()` 原僅認冒號且會將 `1. NO` 誤抓為 YES，改為支援 `: / . / ) / -`、Markdown 粗體與 `NO` 否定過濾，並修正 `fuzzyScore()` 單 token 中文子字串比對。
 
 ## `swear01/kAIhoot` 自動作答修正與實機協定（2026-12-07，fork PR #1、#2）
 - **設計決定（使用者明講）**：答案以偽造的 WebSocket 封包為準，Kahoot 頁面只負責同步顯示已送出的狀態；不要改成「操作頁面再按按鈕」當主要送出方式，也不要重構，只做小改。使用者說「統一」「沒同步」時，先原話確認指的是畫面顯示，不要自行擴大成改架構。

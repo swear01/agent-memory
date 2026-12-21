@@ -5,7 +5,7 @@ status: verified
 updated: 2026-12-21
 ---
 
-先區分 HAPI session 暫時閒置、某次 remit 已終止、任務交付已完成。新版用 `hapi inspect-peer` 或該版本支援的查詢。0.30.x 維護版的 `wait-peer` 已在 0.35 移除。[peer CLI 版本表](peer-cli-0-35-command-changes.md)
+先區分 HAPI session 暫時閒置、某次 remit 已終止、任務交付已完成。新版用 `hapi inspect-peer` 或該版本支援的查詢。[peer CLI 版本表](peer-cli-0-35-command-changes.md)
 
 - **`thinking=false` 或 `ready`。** 核對所要訊息的 native terminal outcome。Heartbeat 過期、abort、native error 會讓 UI 閒置，有些 launcher 失敗後也會送 ready。PR 等待與外部背景工作還要讀回 PR、測試或產物。
 - **排隊與訊息邊界。** 同批 `MessageQueue2` 的 consumed local IDs 共用 `invokedAt`，超過這批的已消費普通訊息才是後一個邊界。未 invoked 的 queue row 和同輪的 `steered` 訊息不截斷原 remit。Hub schema v27 用 `messages-consumed.steered` 保存是否接受，晚到的 steer ACK 補欄位並保留第一次 `invokedAt`；普通 ACK 保留既有旗標。

@@ -27,7 +27,7 @@ tags:
 - vManager 24.03 和 Xcelium 25.03.005 使用本機磁碟專案和 `/apps/eda/cadence/vmanager-session -exec regression.tcl`，state 綁 owner/版本/主機並鎖定，拒絕 symlink/NFS/CIFS。Client profile localhost 不保證 Jetty 無 wildcard listener；走 helper 認證與退出後 stop，驗錯密碼及 ports closed。狀態要自備份，舊 `-local` 已退役。Batch 不等於 GUI 或 coverage merge 通過。
 - SAED32 RVT 正式位置 `/apps/cad/cell_library/SAED32_EDK/lib/stdcell_rvt`，不留舊 `SAED_EDK32_28nm` symlink。官方 archives/verification 在新根目錄；minimal synthesis 已驗，P&R/signoff 未驗。使用者不要 SAED 2013 compiler，不再下載／安裝；原 ARM compiler 是另一套。
 - ARM compiler 需要 i386 的 `libxt6t64`、`libxtst6`、`libxp6`。Ubuntu 26.04 舊 `libxp6` 依賴過渡 `multiarch-support`，官方 archive 之過渡包不替換 glibc。照原始 pinned 收據核對 SHA，APT simulation 要求不移除／不升級既有套件；實測 bundled JRE 和實際 compiler。Athena 回機後已補該依賴，和 PT 的四台 native smoke 範圍分開。
-- TSRI eTAS 要走 `https://etas.tsri.niar.org.tw/tsrisso` 的完整 callback；單登入舊 portal 後 API 401 不代表沒授權。以當下 allow-download 目錄核對版本／sp，學界 SolvNetPlus 當時無軟體下載權。新版 checkout 不能證明舊版。Windows Tanner/PADS、Assura 新裝及 standalone Questa 明確排除，別重跑舊下載佇列。
+- TSRI eTAS 要走 `https://etas.tsri.niar.org.tw/tsrisso` 的完整 callback；單登入舊 portal 後 API 401 不代表沒授權。以當下 allow-download 目錄核對版本／sp，學界 SolvNetPlus 當時無軟體下載權。Windows Tanner/PADS、Assura 新裝及 standalone Questa 明確排除，別重跑舊下載佇列。
 - ABC/Yosys 為五台各自 host-local 系統安裝，Yosys 指定 `/usr/local/bin/abc`。查一般帳號解析及 synth/ABC pass；GTKWave 與 OSS CAD Suite 並非共用基線。學生入口、版本與 limits 以 `/apps/eda/README.md` 和實測為準。
 
 # PrimeTime 2026.03：native `libsasl2.so.3` 缺漏
@@ -39,7 +39,7 @@ tags:
 
 # Innovus 25.10.000：Ubuntu 26.04 原生相容 wrapper
 
-- `/apps/eda/env.sh` 的 `cadence/innovus` 在 Ubuntu 上把 `/apps/eda/.compat/innovus/bin`（symlink 至 `/apps/bin/innovus`）插到 `PATH` 最前。`/apps/bin/innovus` 只在執行 `innovus` 時於子行程掛入 `virtuoso-native`（`libXp.so.6`）、`ncurses5`、`ubuntu`、`INNOVUS*/tools.lnx86/lib/64bit/RHEL/RHEL9`、`CDS_SKIP_OS_CHECK_ON_STARTUP=1` 與系統 `libstdc++.so.6` `LD_PRELOAD`，不汙染父 shell。備份在 `/apps/eda/.admin/innovus-entry-20261214/`。已於 `mazu` 一般帳號 `env -i` 驗證 `innovus -version` 與 `innovus -nowin -no_gui`（license checkout 通過、0 error），並於 `cthulhu` 驗證 NFS 同步。
+- `/apps/eda/env.sh` 的 `cadence/innovus` 在 Ubuntu 上把 `/apps/eda/.compat/innovus/bin`（symlink 至 `/apps/bin/innovus`）插到 `PATH` 最前。`/apps/bin/innovus` 只在執行 `innovus` 時於子行程掛入 `virtuoso-native`（`libXp.so.6`）、`ncurses5`、`ubuntu`、`INNOVUS*/tools.lnx86/lib/64bit/RHEL/RHEL9`、`CDS_SKIP_OS_CHECK_ON_STARTUP=1` 與系統 `libstdc++.so.6` `LD_PRELOAD`，不汙染父 shell。
 
 # 舊版 DC：glibc 不相容與正式入口
 

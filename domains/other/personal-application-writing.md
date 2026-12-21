@@ -25,4 +25,4 @@ Google Forms 的 Drive 選檔器要核對表單登入帳號與檔案帳號一致
 
 # Durable writing guidance
 
-官方招生寫作建議的共同點是：使用具體例子、保持反思、讓個人聲音可辨識，並只留下服務主題的細節。可參考 [UCLA Personal Insight Questions](https://admission.ucla.edu/apply/personal-insight-questions) 與 [MIT Admissions essay advice](https://mitadmissions.org/blogs/entry/advice_on_the_essay/)。
+可參考 [UCLA Personal Insight Questions](https://admission.ucla.edu/apply/personal-insight-questions) 與 [MIT Admissions essay advice](https://mitadmissions.org/blogs/entry/advice_on_the_essay/)。

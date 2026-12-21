@@ -3,7 +3,7 @@ title: 把 HAPI session 搬到另一台機器繼續做（跨主機、跨 agent�
 scope: tools/hapi
 status: verified
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-21
 tags: [hapi, hub, resume, migration, nfs, codex, claude]
 ---
 
@@ -12,7 +12,7 @@ tags: [hapi, hub, resume, migration, nfs, codex, claude]
 **適用：** 某台 Runner 主機離線或太忙，要把它的 session 換到另一台繼續做，session ID 和對話歷史不變。HAPI 沒有內建搬移功能（使用者決定不做成功能，用這份手動流程），`hapi resume` 也會拒絕別台的 session。
 
 **先判斷是哪種情況：**
-- **共用 home**（mazu／cthulhu／athena／valkyrie 的 `swear01` NFS）：cwd 和 agent 對話紀錄路徑兩邊一樣，只要做下面的「做法」。已驗證。
+- **共用 home**（mazu／cthulhu／athena／valkyrie 的 `swear01` NFS）：cwd 和 agent 對話紀錄路徑兩邊一樣，只要做下面的「做法」。
 - **不共用 home**（例如 zeus、oracle、Windows swop）：先做「搬對話紀錄」，再做「做法」。未實測。
 
 **為什麼可行：** hub 的 resume（`POST /api/sessions/:id/resume`）只依 session `metadata.machineId`（找不到再比 `metadata.host`）挑線上機器，hub 沒有 API 能改這兩個欄位。把它們改成目標機後，runner 用原本的 `--existing-session-id` 加 agent resume token（`claude --resume <claudeSessionId>`、`codex resume <thread>`）起程序。session ID、對話歷史和 agent thread 都不變。`happyHomeDir` 等欄位 CLI 啟動時會自己覆寫。
@@ -37,6 +37,6 @@ tags: [hapi, hub, resume, migration, nfs, codex, claude]
 
 **判斷誰要叫醒：** 看最後幾則訊息。最後一則是 agent 的最終回報或問答回覆的，不用叫；最後一則是任務指令、或只有工具呼叫沒有文字的，就是做到一半被打斷。
 
-**驗證（2026-12-11）：** valkyrie 的 13 個 session（6 Claude、6 Codex、1 Grok）全部遷到 athena，resume 後都是 `active`，程序在 athena 用原 thread 起來。被打斷的 10 個收到提示後都轉成 busy 繼續工作。舊主機回來後，這些 session 仍屬於目標機，不會和舊主機衝突。
+**驗證（2026-12-11）：** valkyrie 的 13 個 session（6 Claude、6 Codex、1 Grok）全部遷到 athena，resume 後都是 `active`，程序在 athena 用原 thread 起來。舊主機回來後，這些 session 仍屬於目標機，不會和舊主機衝突。
 
 相關：[[tools/hapi/planned-reboot-session-resume]]（同一台重開後自動續跑）。

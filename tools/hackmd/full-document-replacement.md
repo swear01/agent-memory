@@ -4,7 +4,7 @@ scope: tools
 status: active
 confidence: high
 created: 2026-09-03
-updated: 2026-09-28
+updated: 2026-12-21
 tags:
   - hackmd
   - codemirror
@@ -41,4 +41,3 @@ tags:
 
 - 若曾為一次性更新建立 API token，使用完立即撤銷。
 - 任何 token 值、登入資料或 session identifier 都不得寫入檔案、commit message、終端輸出摘要或長期記憶。
-- 某次執行環境連不到 HackMD API 只是暫時性 runtime 狀態，不應保存成長期平台結論。

@@ -19,4 +19,3 @@ tags:
 - 判斷 legacy 的坑：bootstrap 會先把 `capabilities.concurrentClients` 改成 true，所以必須在 `bootstrapExistingSession` 的同一次 metadata 寫入裡從原始 row 判斷並寫 legacy marker，capture 成功才清掉。`concurrentClients` 是 shared launcher 的 provenance 標記（舊 launcher 從沒設過）。
 - 新 binding 要把空的 legacy 記錄跟 `codexSessionId` 同一次寫，否則中斷的首次 import 會被誤判成 legacy。
 - 子 thread 讀失敗 → 該 thread 之後整段重播（可能重複舊 row 一次，但不會藏掉後續 turn）。
-- HAPI Bot 對 metadata 遷移的 crash/restart 窗口抓得很細；類似遷移一開始就要設計「持久化 marker + 可恢復」。

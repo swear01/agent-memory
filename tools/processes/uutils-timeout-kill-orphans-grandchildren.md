@@ -4,7 +4,7 @@ scope: tools/processes
 tool: timeout (uutils coreutils)
 status: active
 created: 2026-10-27
-updated: 2026-10-27
+updated: 2026-12-21
 tags: [timeout, uutils, coreutils, orphan, flock, benchmarking, ubuntu]
 ---
 
@@ -17,7 +17,7 @@ tags: [timeout, uutils, coreutils, orphan, flock, benchmarking, ubuntu]
 
 ## 後果
 
-SecIC3 的 `run_one.sh` 以 `timed.sh timeout -s KILL --kill-after=30 3600 /usr/bin/time ... rIC3` 執行。逾時後結果已記為 TO（rc 124），但孤兒 rIC3 繼續跑好幾個小時，並保有 `timed.sh` 經 `exec` 繼承的 core flock，最後 16 顆 E-core 被佔 14 顆，其他 driver 全部排隊卡住；有一筆孤兒甚至在時限外印出 `RESULT: UNSAT`。
+SecIC3 的 `run_one.sh` 以 `timed.sh timeout -s KILL --kill-after=30 3600 /usr/bin/time ... rIC3` 執行。逾時後結果已記為 TO（rc 124），但孤兒 rIC3 繼續跑好幾個小時，並保有 `timed.sh` 經 `exec` 繼承的 core flock，最後 16 顆 E-core 被佔 14 顆，其他 driver 全部排隊卡住。
 
 ## 作法
 

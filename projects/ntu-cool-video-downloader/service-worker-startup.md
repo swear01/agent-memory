@@ -19,7 +19,7 @@ Brave 152.1.94.117，使用獨立暫存 profile 和程式副本，呼叫真實 c
 
 - 原 1.2.2：沒有背景 worker target；狀態訊息在測試的 1500ms 期限內未回應；`contextMenus.update('open-batch', {}, callback)` 的 `runtime.lastError` 為 `Cannot find menu item with id open-batch`。
 - 同一份 1.2.2，只把上述頂層 `await` 改為 `void`：背景 worker 存在，`getStatus` 回傳 `{found:false, job:null}`，既有選單的 update 成功。
-- 修正版 1.2.3 同樣通過。選單存在的 API 證據與獨立環境實測，不代表已在使用者原本 profile 重新載入或重跑批次。
+- 選單存在的 API 證據與獨立環境實測，不代表已在使用者原本 profile 重新載入或重跑批次。
 
 ## Node 測試的盲點
 
@@ -29,8 +29,8 @@ Brave 152.1.94.117，使用獨立暫存 profile 和程式副本，呼叫真實 c
 
 ## 版本與操作界線
 
-- 問題源自 commit `10f855802e0be5fe78f32ab8f9bdcfdb995ab92d`，1.2.1 原始碼已包含；不能把使用者重新載入後才看見失敗，直接當作 1.2.2 才引入的證據。先前實際快取版本未讀回，不能斷言。
+- 問題源自 commit `10f855802e0be5fe78f32ab8f9bdcfdb995ab92d`，1.2.1 原始碼已包含；不能把使用者重新載入後才看見失敗，直接當作 1.2.2 才引入的證據。
 - PR #16 補了 popup 原生批量頁連結，這是改善入口可見性；真正背景啟動修正是 PR #17、1.2.3。
-- 本次本機檔案與 ZIP 已比對一致；沒有發布商店或 tag，沒有重跑原批次。來源碼、ZIP、安裝中版本、已生效背景 worker 是不同驗證層次；更新檔案後仍須重新載入並讀回版本。
-- macOS 暫存 extension 路徑應先解析 realpath，再計算測試 extension ID；否則可能用錯 ID，看到 `ERR_BLOCKED_BY_CLIENT`。此錯誤不是 extension 啟動根因的證據。
+- 來源碼、ZIP、安裝中版本、已生效背景 worker 是不同驗證層次；更新檔案後仍須重新載入並讀回版本。
+- macOS 暫存 extension 路徑應先解析 realpath，再計算測試 extension ID；否則可能用錯 ID，看到 `ERR_BLOCKED_BY_CLIENT`。
 - 工具封鎖實際管理頁時，不得改用替代介面存取相同受限目標。獨立測試 profile 只用自己的副本與資料，結束後清理自己啟動的程序。
