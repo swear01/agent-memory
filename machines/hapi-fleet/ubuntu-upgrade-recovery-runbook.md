@@ -5,7 +5,7 @@ project: hapi
 status: active
 confidence: high
 created: 2026-08-23
-updated: 2026-11-19
+updated: 2026-12-21
 tags:
   - ubuntu
   - release-upgrade
@@ -34,7 +34,7 @@ NIS 斷線診斷與七天認證快取適用範圍如下。
 
 ### 2026-11-19 部署與 DROP 驗收
 
-當日五台 client（四台 GPU 加 utux）改由 SSSD 查 NIS。人工 DROP 測試時，已緩存公鑰／群組／sudo 約半秒，未緩存身分離線時查無資料。於 `/etc/sssd/conf.d/90-dvlab-nis-retry.conf` 的 `[domain/dvlab-nis]` 設 `offline_timeout=2`、`offline_timeout_max=2`、`offline_timeout_random_offset=0` 後，解除 DROP 很快回到線上。四台 GPU 的 PAM/NSS 後來改為下節做法，當日離線測試不等於其後 11/22 修補的離線實測。
+當日五台 client（四台 GPU 加 utux）改由 SSSD 查 NIS。人工 DROP 測試時，已緩存公鑰／群組／sudo 約半秒，未緩存身分離線時查無資料。於 `/etc/sssd/conf.d/90-dvlab-nis-retry.conf` 的 `[domain/dvlab-nis]` 設 `offline_timeout=2`（12/21 已改，見下方該節）、`offline_timeout_max=2`、`offline_timeout_random_offset=0` 後，解除 DROP 很快回到線上。四台 GPU 的 PAM/NSS 後來改為下節做法，當日離線測試不等於其後 11/22 修補的離線實測。
 
 早期從 complain 恢復 enforce 的本機 policy 記錄在 `/etc/apparmor.d/local/usr.sbin.sssd`，範圍包括 SSSD PID、專用 NSS PAM stack、`/etc/login.defs` 和網卡 type；未覆蓋套件公用 conffile。
 
@@ -52,6 +52,15 @@ NIS 斷線診斷與七天認證快取適用範圍如下。
 原始碼參考：[proxy_child](https://github.com/SSSD/sssd/blob/2.12.0/src/providers/proxy/proxy_child.c#L485-L537)、[server_setup](https://github.com/SSSD/sssd/blob/2.12.0/src/util/server.c#L456-L518)。
 
 [整理前的完整證據與逐批紀錄](https://github.com/swear01/agent-memory/blob/54da0f0adfdb3dacb3bca59a729b12975d44ec9b/machines/hapi-fleet/ubuntu-upgrade-recovery-runbook.md)
+
+## 2026-12-21 NIS master 接受連線但不回話
+
+- **症狀：** zeus 卡死但 TCP 仍可建立。`id`、`sudo`、SSH 登入等待數十秒，HAPI Codex 報 `engine.sock ENOENT`（`User=` 解析帳號變慢），EDA 工具報找不到 license server。先測 zeus 的 SSH banner 與 `ypwhich`，不要先修 Codex 或 license。
+- **原因：** `sssd_be` 單執行緒，卡在 libnsl 時被 watchdog 反覆終止；`offline_timeout=2` 又讓它一離線就回去重試。`shadow: files systemd nis sss` 讓 `pam_systemd` 的 `getspnam` 繞過 SSSD 直接等 NIS（gdb backtrace 證實），而 NIS 沒有這項資料。
+- **現行設定（mazu、athena、valkyrie、cthulhu）：** `90-dvlab-nis-retry.conf` 為 `timeout=30`、`entry_cache_timeout=86400`、`offline_timeout=60`、`offline_timeout_max=300`、random offset 0；`nsswitch.conf` 的 shadow 移除 `nis`。`/etc/hosts` 有 `140.126.24.16 lshc`，TSRI 換 IP 時四台都要改。備份在 `/var/backups/dvlab-sssd-20261221/` 與 `/etc/hosts.bak-20261221-lshc`。
+- **代價：** 群組或帳號變更後，各台執行 `sss_cache -E` 才立即生效。
+- **mazu 實測：** 用 nft 丟棄 zeus NIS port（當時為 111、1011，先以 `rpcinfo -p` 核對）的 TCP PSH 與 UDP 回應，以 `systemd-run --on-active` 自動解除。`id` 由逾 40 秒降為 10 ms，`dc_shell` checkout 6 秒，Codex socket 0.2 秒。離線後登入 0.3–1 秒，但故障初期及每次重試仍可能等約 60 秒；`pam_initgroups_scheme=never` 無改善。消除這段需要 NIS slave。其他三台未模擬，密碼登入未測。
+- 模擬會讓 Dashboard 與同機登入逾時，先通知。`getent hosts lshc` 會先查 IPv6 再落到 NIS，驗證改用 `getent ahostsv4 lshc`。
 
 ## Ubuntu 26.04 重開後的常見 failed units
 
