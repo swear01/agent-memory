@@ -7,6 +7,8 @@ updated: 2026-12-21
 
 - Dashboard `DVLab-NTU/dvlab-dashboard` 合併後直接部署並讀回，不必再問使用者（2026-12-11 使用者授權）。以 checkout owner 執行 `ssh su_zeus 'cd /opt/dvlab-dashboard && git pull --ff-only'`，核對 Zeus LAN/VPN URL `http://192.168.1.201/`。一般 SSH 帳號遇 dubious ownership 時，勿用全域 `safe.directory` 跳過，否則檔案可能留下錯 owner。靜態檔案立即生效，改 `config.env` 或 NGINX template 才處理服務設定。
 - 查 repo 現行 review/CI。Codex `@codex review` 曾回傳 review commit 收據，須和最新 head 一致。先前 Gemini／Swear Review 未回應，當時無 CI。
+- Glances 部分逾時（PR #28）：先查 `detail.json` 的 `generated`、`status` 和 `errors`。個別 endpoint 失敗時缺欄為 null，沒有任何有效資料才標監控不可達。NIS 故障演練時曾有 `processlist` 等查詢可能受帳號解析拖累；只看 Dashboard 不足以判定斷線。不要在共用主機重演斷線，使用 `python3 -m unittest discover tests` 的假 agent。
+- `nobody` 歸戶（PR #29）：五台 NVIDIA Linux 主機另裝 `scripts/workload-owners.py` 至 `/usr/local/sbin/dvlab-workload-owners`（root:root 0755），不隨 Glances 更新。只在 SSH 收集時比對 systemd cgroup、AIG 容器及唯一的附著 Docker CLI 帳號；標的是當下工作提交者，不是歷史建立者。沒對到用戶的容器顯示 Docker，Zeus 的共享 OpenVPN 服務獨立標示，程序在兩輪取樣間退出時可能保留原 UID 名稱。查驗時要對照正式 `detail.json`、工作程序與 helper 的 PID，不能把所有 `nobody` 都視為同一使用者。
 - 本機預覽由 production 取 `usage.json`、`detail.json`、`localusage.json`、`overview.json` 放進 gitignored `web/`，在該處 `python3 -m http.server`。
 - Storage 用 CSS subgrid 對齊每台第 N 顆磁碟，`grid-row: span 1+maxDisks`、`grid-template-rows: subgrid`，間距放 padding 以收合空 track。Per-owner bar 的 `min-width` 會讓多 owner 的 bar 溢出。Overview／Storage 共用 `web/common.js` 的 `nfsTiles()`。
 - NGINX 安全更新應以 Ubuntu 套件版號核對公告，`nginx -v` 只顯示 upstream 版號。核對 master/workers 的執行檔、`nginx -t`、`dpkg --audit`、Dashboard HTTP/HTTPS 與 JSON，以及同機 Valkyrie gateway 的 HTTPS。
