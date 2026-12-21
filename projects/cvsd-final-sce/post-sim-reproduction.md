@@ -2,7 +2,7 @@
 title: CVSD SCE 交件後重匯 SDF 與重現實際時脈
 scope: projects/cvsd-final-sce
 status: verified
-updated: 2026-12-05
+updated: 2026-12-21
 ---
 
 有些 SCE 候選的 APR 報告與 post-sim 各採不同週期。驗證封包時，從乾淨解壓的 `final` 還原資料庫，記錄 `i_clk` 週期與 `getDelayCalMode -SIAware -quiet`，再直接 `write_sdf`。排除 DATE 後比較交件 SDF 的內容，並把重匯的檔案實際代入 post-sim。SI-aware delay 會隨週期改變。v2 在 2.95 ns 重匯時有 9,375 個 delay entries 改變，PAT0 開始出現 timing violations。只恢復 1.81 ns 再匯出，即與交件版本相同。SCE343 的匯出流程已把 `SDFSI=0` 設為預設，使 finish、匯出及存檔使用一致模式。每個新封包仍可用上述重匯比較確認。[v2 稽核紀錄](https://github.com/swear01/cvsd-final-sce/blob/5214ffa9fe5e151ae84608d9b0093d7ebbd155c1/exp/goal/LEDGER.md) · [SCE343 匯出設定](https://github.com/swear01/cvsd-final-sce/commit/33d3353604c204083c126a1045e68590e3e275ed)
@@ -18,3 +18,7 @@ SCE343 實測 `SDFSI=0` 的封包在另一個 Innovus 程序還原後，仍為 2
 若 prefinish 的 G2 與 post-sim 都過，交件 SDF 卻有新違規，先取 finish 紀錄的 `QNSWAP` 清單，逐 instance 比對前後網表。對同一個自然 pattern 找到第一個失敗 edge，比較兩版的 launch CK→Q、資料路徑與 capture CK，並在 tar 解出的 DB 上重測 G2。SCE389 的 98-row 版本只將 `msave_reg_3_` 由 EDFFX2 換成 EDFFX1，因為當時整個 EDFFX2 類別沒有使用 QN。捕捉端和時脈接線都未改，launch Q 仍晚了 153 ps，使下游 D 晚 168 ps；同一拍的實測 setup margin 從 +137 變成 −31 ps。
 
 若該級需要保留驅動強度，可在 finish 前找一個確實使用 Q、QN 且有足夠裕量的同功能 donor 調整 drive。另一個已驗證的情形是 enable 由 TIEHI 單獨驅動且 QN 未用，可改為合適的單 Q flop，先證明時序邏輯功能等價。修改後重跑正常 finish，確認 QN audit 無待修 master，並用實際 tar 的 G2、SDF raw timing log 及 ICV/LVS 驗證。在這兩種修正的 98-row tar 上，同一個先前失敗的 edge 均恢復 +137 ps。[前後波形與正式 tar 檢查紀錄](https://github.com/swear01/cvsd-final-sce/blob/79605285f8b99110aee6c2228073fa3f5c8e2262/exp/goal/LEDGER.md)
+
+### 自製 testbench 寫死的 SDF 路徑
+
+`tb_adv.sv` 的 `$sdf_annotate` 寫死 v23.1 的 `SCE_pr.sdf`，換 netlist 後仍會標到舊 SDF。v4 因此 13/13 timeout。v3 當時沒有 timeout，但它的 13 筆 adversarial post-sim 結果也是用錯的 SDF 測的，不能當證據。每次換版本都要從 VCS log 核對實際載入的 SDF 路徑與 annotation 錯誤數，PASS 本身不能證明標對檔案。`flow/v4/adv.sh` 會先改寫路徑再編譯，修正後 v4 為 13/13 PASS。

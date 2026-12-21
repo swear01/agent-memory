@@ -3,7 +3,7 @@ title: Closing the last few ps of post-route setup in Innovus — curated ecoCha
 scope: domains/eda
 tool: innovus
 status: active
-updated: 2026-11-30
+updated: 2026-12-21
 ---
 
 # Innovus post-route 收最後幾十 ps setup
@@ -49,3 +49,11 @@ Innovus 25.10-p002_1 的 SCE-61 在已有手工跨層接點的 routed DB 上，�
 ## CBDK 130 nm 舊 ICECAPS 與 signoff RC
 
 Innovus 25.10-p002_1 對 CBDK 130 nm 套件的 `icecaps_8lm.tch` 實測，IQuantus high 以 `EXTIQUANTUS-291` 指出只有舊 ICECAPS 模型且缺必要 RCgen 模型。Standalone Quantus signoff 在內層以 `EXTGRMP-341` 回報 LEF 到技術層映射缺失，外層卻可能只顯示 `IMPEXT-5016` 和 `No such file or directory`。先讀內層 extractor log 判斷是模型、映射還是執行檔問題。要驗 signoff，先取得對應製程的 RCgen techfile 和 CCL layer map，再從小型 routed DB 實跑 signoff `extractRC`，確認成功抽取後才採計 STA。原 cap-table 的 low-effort 結果適合流程診斷。同一套件在 gups 的舊 routed SCE295 DB 實跑 TQuantus medium，回 `NREX-87`／`NRIF-19`。SCE226 的同檔成功收據是 Native Detailed low。使用 TA 套件做 APR 時，保留 medium 的錯誤碼，改用 native low 繼續產出並標註實際抽取引擎與 effort。見 CVSD SCE295 finish 的 signoff／high 探針。
+
+## 先挑 placement，再做少量 ECO（2026-12-21，CVSD SCE v4，1.600 ns、97 rows 實測）
+
+- 多個 density／seed 的抽樣，先用 CTS 後的 TNS 排序再決定要對誰做 ECO。CTS TNS −9.7 的那一版，繞線後 reg2reg 只剩 −0.006 ns／9 條，幾顆 clock tap 加單點 upsize 就收斂。差距大的版本用 ECO 追不回來。
+- 差距還大時，放大失敗 endpoint 上的 cell 比縮小非關鍵 cell 有效。
+- Innovus STA 要收到 ≥ 0 才停。−0.001 ns 的版本在 VCS 1 ps 精度的 post-sim 仍有一個真的 −2 ps setup violation。
+- 新增的 clock tap 緊貼 flop 時會擋住該 flop 的 D pin，留下修不掉的 M2 spacing DRC。把 tap 移開後 DRC 歸零，反覆 `ecoRoute -fix_drc` 沒有用。
+- 輸出 path 差幾 ps 時，先看 output driver 離 pin 多遠，移近或 upsize 比改前級有效。
