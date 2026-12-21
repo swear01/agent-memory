@@ -21,4 +21,4 @@ SCE343 實測 `SDFSI=0` 的封包在另一個 Innovus 程序還原後，仍為 2
 
 ### 自製 testbench 寫死的 SDF 路徑
 
-`tb_adv.sv` 的 `$sdf_annotate` 寫死 v23.1 的 `SCE_pr.sdf`，換 netlist 後仍會標到舊 SDF。v4 因此 13/13 timeout。v3 當時沒有 timeout，但它的 13 筆 adversarial post-sim 結果也是用錯的 SDF 測的，不能當證據。每次換版本都要從 VCS log 核對實際載入的 SDF 路徑與 annotation 錯誤數，PASS 本身不能證明標對檔案。`flow/v4/adv.sh` 會先改寫路徑再編譯，修正後 v4 為 13/13 PASS。
+`tb_adv.sv` 的 `SDF_FILE` 寫死 v23.1 的 `SCE_pr.sdf`。直接拿來測新 netlist 會標到舊 SDF，v3、v4 第一次跑都因此 13/13 timeout（輸出 0 字、沒有 timing violation，看起來像電路壞掉）。改寫路徑後兩版都是 13/13 PASS。每次換版本先從 `comp_postmax.log` 的 `SDF file:` 行核對實際載入的檔案，再看結果。`flow/v4/adv.sh` 會自動改寫。
