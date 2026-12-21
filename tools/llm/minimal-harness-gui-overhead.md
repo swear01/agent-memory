@@ -25,3 +25,10 @@ tags: [minimal-harness, context, claude-desktop, codex, antigravity, grok-build,
 - **Cursor 外掛的 skill 名稱與說明每個新對話都載入**，不是「沒用到就沒差」。外掛只能移除、不能停用，而且是整個帳號（含雲端 agent）；移除前先跟使用者確認這個範圍。
 - **Grok Build 的 Auto 不一定是 Grok**：同一次測試實際跑的是 Claude Sonnet 5.5。比較前先看紀錄裡的 `model`。
 - **agy 自訂 agent 曾被多扣約 4 倍額度**（antigravity-cli#1890，Google 於 2026-11-30 表示已撤回）。額度異常變快時先用 `AGY_STOCK=1` 對照。
+
+部署到 Linux home 的要點：
+
+- 先 `git pull` skillshare 來源並 `skillshare sync`，再跑 `shelf/tools/minimal-harness/install.py`、Codex catalog 更新、`render-codex-quota`。設定備份在各 home 的 `~/.local/share/minimal-harness-backup-20261221/`。
+- **不要在 Linux 跑 `sync-ai-agent-configs.py render-mcp`**：它會建立 `~/Library/Application Support/Claude/` 和 Zed 設定。改為 import 該檔案，只對存在的檔案呼叫 `update_json_object`、`update_codex_config`。
+- **headless 測試沒給核准時，`grok -p` 和 `agy -p` 會「成功」結束（exit 0）但沒跑指令**，原廠也一樣，別當成部署壞掉。Grok 用 `--permission-mode auto`（`acceptEdits` 不夠），agy 用 `--dangerously-skip-permissions`。讓 Grok 用 `grok -p` 開子代理時也要帶 auto（shared-skills#106）。
+- HAPI 驗證用 `hapi spawn-peer --machine <host>`，`--dir` 必須在該 runner 使用者的家目錄底下；zeus runner 是 `swear02`。
