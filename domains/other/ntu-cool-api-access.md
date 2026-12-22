@@ -29,7 +29,7 @@ tags:
 
 ## 上傳和繳交
 
-混合法：內建瀏覽器同源 fetch 取 `files` 的 upload 參數（上傳主機就是 cool 自己，免 CSRF 以外認證），本機 curl multipart 上傳並只 GET 一次 302 Location 取得 uuid，再回瀏覽器 POST submissions；下載用 `/files/<id>/download?download_frd=1&verifier=<uuid>`。create_success 只能 GET 一次，要先存 uuid。
+混合法：內建瀏覽器同源 fetch 取 `files` 的 upload 參數（POST 要帶 `X-CSRF-Token`，值是 decodeURIComponent 後的 `_csrf_token` cookie；上傳主機就是 cool 自己，curl 那步不需登入），本機 curl multipart 上傳並只 GET 一次 302 Location 取得 uuid，再回瀏覽器 POST submissions（同樣帶 CSRF header）。curl 遇到 `100 Continue` 時，輸出標頭只取狀態碼，別把含 uuid 與 cookie 的整段印出；下載用 `/files/<id>/download?download_frd=1&verifier=<uuid>`。create_success 只能 GET 一次，要先存 uuid。
 
 1. 驗課程、作業、檔案與既有回執。Browser 缺 file chooser 時用 Canvas 官方三步檔案上傳：先 POST 至作業 `submissions/self/files` 取得 `upload_url`、`upload_params`，再用核准本機上傳介面送 multipart。Upload fields 放在 file 前，實際欄位名依回傳確認；`on_duplicate: rename` 可能在 display name 加 `-1`，不等同檔案內容改變。
 2. 若返回 302，GET `create_success` Location 才完成，拿到 file ID、大小與 `upload_status: success`。漏 GET 時，file ID 可一直 404；舊簽名 policy 重 POST 可 400，從第一步重建。本機 curl 上傳時把 302 Location 存進變數直接 GET，不要先遮蔽 uuid 印出；漏掉 create_success 會留下孤兒檔；重建後即使 `on_duplicate: overwrite`，檔名仍變成 `-1`。在獲准登入的路徑完整下載對本機 SHA-256。簽名參數和重導向 URL 不落共享記憶。
