@@ -21,6 +21,11 @@ updated: 2026-12-22
 - 背景程序留在原 VM，登出後仍計入限額。
 - 遵守課程與平台資料限制，不把帳密、製程檔或工作站畫面存入共享記憶。
 
+## nohup 背景執行，終端斷線後 dc_shell 或 simv 仍中斷
+
+- 症狀：log 結尾是 `Received Signal 1`／`Process terminated by hangup`，或模擬停在中途、沒有 PASS。Guacamole 終端關閉會送 SIGHUP，EDA 工具自己處理該訊號，`nohup` 擋不住。
+- 用 `setsid nohup bash <script> > /dev/null 2>&1 < /dev/null &` 啟動。2026-12-22 實測再次斷線後仍跑完。
+
 ## Guacamole 顯示等待或選檔後找不到輸入
 
 - 專用 Chromium 的畫面與視窗文字不同步時，重開該入口，並確認 XFCE 和終端實際回應。
