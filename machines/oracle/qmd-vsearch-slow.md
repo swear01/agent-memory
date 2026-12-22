@@ -1,10 +1,10 @@
 ---
-title: oracle 資源小：QMD vsearch 慢與重運算移到遠端
+title: Oracle：QMD 逾時改用 BM25，重運算移到遠端
 scope: machines/oracle
 project: agent-memory
 status: active
 confidence: high
-evidence: 2026-10-22 在 oracle（Neoverse-N1 2 vCPU、11 GB、qmd 2.8.3、CPU-only llama.cpp）上分階段計時，並讀過 dist/store.js 的 vectorSearchQuery 和 dist/llm.js 的 expandQuery。
+evidence: QMD 2.8.3 的 vectorSearchQuery；2026-12-22 透過 shared-memory wrapper 驗證搜尋結果與模型檔案存取。
 created: 2026-10-22
 updated: 2026-12-22
 tags:
@@ -16,16 +16,15 @@ tags:
   - resources
 ---
 
-# oracle 資源小：QMD vsearch 慢與重運算移到遠端
+# Oracle：QMD 逾時改用 BM25，重運算移到遠端
 
-## vsearch 慢：卡在 CPU query expansion
+## 無 GPU 時的 QMD 搜尋與更新
 
-- Oracle 上 `qmd vsearch` 慢，主因是 1.7B query expansion，不是向量比對。QMD 2.8.3 會先跑 1.7B expansion，再對原始和 vec/hyde 變體依序 embed，最後才比對 sqlite-vec。CLI 名稱和向量比對耗時都不能解釋整個 query latency。
-- Expansion 沒成功就不會留下 cache，下次 timeout 重試仍要重算。
-- SwairM5 的 2.9.0 本機 `vectorSearchQuery` 仍有這個 expansion。
-- 明確關鍵字用 `qmd search -c memory`，在 Oracle 是秒級，不需要 embedding。
-- 需要 pure authored vector 時用 `qmd query 'vec: <查詢>' --no-rerank`，可避開 expansion；但短中文問題仍可能排序差。
-- 在 oracle 寫入記憶後只跑 `qmd update`，`qmd search`（BM25）立即就搜得到。Oracle 冷啟 embed 有成本，完整 hybrid 查詢用有 GPU 的 Mac。大批 embed 交給 GPU 主機。
+Oracle 上 QMD 查詢逾時，先用 shared-memory 的 `$Q search "關鍵字" -c memory`。原版 QMD 2.8.3 的 `vsearch` 也會跑 1.7B 查詢擴寫，只跳過 rerank 或停止文件 embedding 都不能避免這一步。
+
+- 本機 `~/.local/bin/qmd` 把 `query`、`vsearch` 轉成 BM25 全文搜尋。結構化查詢優先取第一個非空的 `lex:`，否則把第一個搜尋子句當關鍵字。`vec:` 不代表真的做了向量搜尋。需要語意搜尋時優先用 GPU 主機；明確需要本機原生行為才單次加 `QMD_ALLOW_MODELS=1`。
+- 寫入記憶後只跑 `$Q update`，再用 `$Q search` 查新內容。看到 pending 不必補向量；`qmd: embedding disabled on this CPU host.`（exit 2）是預期的保護，不要重試或刪索引。
+- 若又逾時，先用 `command -v qmd` 確認啟動腳本未被其他安裝取代。`$Q query "qmd timeout embedding" -c memory` 應在 stderr 顯示 `→ BM25 search`，結果應與相同關鍵字的 `$Q search` 一致。
 
 ## 索引設定：漏掉 shared-memory 前綴
 
