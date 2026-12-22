@@ -5,7 +5,7 @@ tool: Antigravity CLI (agy)
 status: active
 confidence: high
 created: 2026-09-20
-updated: 2026-12-21
+updated: 2026-12-22
 tags: [antigravity, agy, hapi, integration]
 ---
 
@@ -17,6 +17,7 @@ tags: [antigravity, agy, hapi, integration]
 - 帶 effort 後綴的 model id 與 `--effort` 同用會報 `--model <id> conflicts with --effort=<level>`（agy 1.4.10 實測）。讀 result 的 `error`，失敗時 `response` 可能為空。使用 base model 加 `--effort` 可解析成對應的後綴 id。用 `agy -p /effort --output-format json` 讀 `command.data.available`，不要照通用 help 猜該模型支援值。
 - HAPI #2244 將設定正規化成 base model + effort。固定版本清除 stale effort，自訂模型名不盲拆字尾，僅對至少兩個 catalog effort variants 的 family 合併選項。Config RPC 返回實際套用的 model/effort，並保留 enqueue-time snapshot。動態 catalog 選項不可拿靜態 allowlist 保存或回讀。
 - 初始化要先回報 bootstrap 與安裝 lifecycle/kill，再等 catalog。冷 cache 探測與非 Codex runner 的 startup deadline 同為 15 秒，順序顛倒會先殺 wrapper。早送訊息留在 `ApiSessionClient.pendingMessages`，取消／重送先和該 buffer 協調，避免重複執行或漏取消。
+- 症狀「Antigravity is not signed in. Sign in with the agy CLI」但瀏覽器登入已完成（2026-12-22，agy 1.6.1）：新版把登入寫進 `antigravity-oauth-token-unified`；無 keyring 服務的機器被 HAPI 清掉 `SSH_*` 後走 keyring→file fallback 讀舊 `antigravity-oauth-token`，該檔壞 JSON（多一個 `}`）就 `failed to unmarshal token`、`Silent sign-in failed`，`probeAgySignIn` 判 signed-out。HAPI 傳的 `GEMINI_FORCE_FILE_STORAGE=true` 在這個版本不夠；實測 `AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1`（或保留 `SSH_CONNECTION`）才會載 unified token。驗證：`env -u SSH_CLIENT -u SSH_CONNECTION -u SSH_TTY AGY_CLI_FORCE_FILE_TOKEN_STORAGE=1 agy -p "reply only with OK"`。排查時看 `~/.gemini/antigravity-cli/log/acp-server-*.log`，strace 可確認實際開哪個 token 檔（不要讀出內容）。
 - 症狀「HAPI agy session 只有 user 訊息、完全沒有 agent 輸出（stopped without replying）」：先在該機跑 `agy -p "reply only with OK"`。出現 `Authentication required` 就是 OAuth token 失效（2026-12 athena 實例：`antigravity-oauth-token` 只剩 14 bytes，agy 1.5.25）。HAPI 不會把登入錯誤顯示到 session，只能靠這個探測；修法是人工做瀏覽器 OAuth，Claude/Codex session 不受影響。
 
 ## 常駐 stream-json transport
