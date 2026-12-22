@@ -2,7 +2,7 @@
 title: CVSD Lab 的 ADFP 存取、SDF／gate sim 與 PrimeTime 陷阱
 scope: projects/ntu-cvsd-adfp
 status: verified
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
 ## 找不到獨立的 ADFP Lab，或擔心用了錯的 VM
@@ -37,7 +37,7 @@ updated: 2026-12-22
 - 鍵盤送到同一 Guacamole 的前景視窗。先用既有 owner 的共享鎖、確認 target terminal，並通知其他同時作業者。
 - 取消持鎖指令可能留下沒有 PID 的鎖。先找 owner 核對或回收，勿把別人的終端當成可關閉。
 - 新 terminal 是 tcsh，需 `cb` 再進 bash。
-- 下載失敗時，先分段讀回必要輸出。
+- Guacamole 可上傳、可列目錄，但讀檔（連小文字檔）都沒有資料。規劃時當成檔案帶不出來：檢查在 VM 上跑完，結果寫成短文字從畫面讀，不要另找通道。
 - COOL 已提交要讀回 receipt 和下載同一份檔案；是否需要繳交，以本次抽查與規格為準。
 
 ## 忽略規則刪到 Lab1／Lab2 必要輸入，或歸檔時覆蓋已交 PDF
