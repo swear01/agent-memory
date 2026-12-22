@@ -9,6 +9,7 @@ tags: [AIG Lab, gcp, spot, compute-engine]
 
 # AIG Lab 雲端 VM：專案、地區與 Spot 選擇
 
+- CPU 實驗主力是 GUPS 第二台（ieda2，24 實體核心、250 GB），GCP 只在它忙碌或停機時補位。使用者同意在該機用 root 執行 podman 來限制每題資源，但要等 CVSD 跑完並經他確認才設定。該機是 cgroup v1，rootless 容器設不了 CPU 和 RAM 上限。訂閱用量由使用者自己控管，不要另設停止線。
 - 雲端 CPU 實驗只用獨立專案「AIG Lab VM」（`aig-lab-vm-1223367`），不要開在 Workspace Login、GitHub Code Review 等其他專案。負載仍由使用者設計中；使用者說開跑前，不上傳映像、不開 VM。
 - 成本要留在免費額度內。支出上限不支援 Compute Engine，預算只會通知。每台 VM 都設 `--max-run-duration` 和 `--instance-termination-action=DELETE`，並用 Spot。
 - 比每塊錢的運算量（CoreMark ÷ 時價），不要只比每核價格。2026-12-23 首選 `us-west3` 的 `c2d-standard-32`（只在 `us-west3-c`；AMD Milan），同價位運算量約為 `us-west4` E2 的 1.8 倍。收回率資料只有一天，可取得性查不到，要實際開機才知道。備選 `northamerica-northeast2` 的 `n2-standard-32`。Spot 會調價，開機前重查。
