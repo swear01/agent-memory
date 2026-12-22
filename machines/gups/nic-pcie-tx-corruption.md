@@ -4,7 +4,7 @@ scope: machines/gups
 machine: gups
 status: active
 created: 2026-12-01
-updated: 2026-12-21
+updated: 2026-12-23
 tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, ethtool, rsync, "MAC error", NFS, 資料損毀]
 ---
 
@@ -41,6 +41,7 @@ tags: [gups, ieda1, AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, 
   - 2026-12-01 使用者決定永久化：`nmcli con modify <eno1|enp70s0> ethtool.feature-tx off ethtool.feature-tso off`，寫進 `ifcfg-*` 的 `ETHTOOL_OPTS="-K IF tso off tx off"`（原檔備份 `/root/ifcfg-*.bak-20261201`）。沒有 `con up`，避免斷 NFS；下次重開後用 `ethtool -k` 確認兩項為 off。
 - 根治方向：到現場用 Q-Flash 把 BIOS 從 F11 更新到 F12g，更新後再看 UESta。使用者之後自己處理 BIOS。BIOS 更新後，先清掉 UESta，再開著 offload 跑大量傳輸，確認錯誤不再出現，才用 `nmcli con modify IF ethtool.feature-tx on ethtool.feature-tso on` 改回。另一個選項是測試 DevCtl2 的 Completion Timeout Disable（`setpci 0x98.w`），這要先問過使用者。
 - 送出卡住時的復原方法，不用把介面關掉：`ethtool -K IF lro on; sleep 8; ethtool -K IF lro off`。atlantic driver 會在內部重啟網卡，大約 8 秒後恢復，NFS 會自動接回。
+- 關掉 tx-checksumming 後，平常的小流量下仍可能卡住送出。只有 eno1 卡住時，外面連不上 ieda1，但 ieda2 內網正常：用 `ssh -J ieda2 root@<ieda1 內網位址>` 進去，隔幾秒看兩次 `ethtool -S eno1 | grep OutPackets`，沒增加就用上面的方法，約 20 秒恢復。EDA 授權走公網，卡太久會影響執行中的作業。
 - 注意：在 ieda1 開著 TSO 做大量傳輸測試，會讓內網或公網斷線好幾分鐘（2026-12-01 enp70s0 斷了約 8 分鐘）。測試時要同時跑監看 `OutPackets` 的 watchdog。
 
 ## 影響
