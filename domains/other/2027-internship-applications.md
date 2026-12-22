@@ -32,9 +32,25 @@ tags:
 | Marvell | Hardware Validation Intern（新竹） | 2604167 | 2026-11-22 02:42 | Application In Process |
 | Marvell | Software Engineer Intern（台北） | 2604450 | 2026-11-22 19:32 | Application In Process |
 
+- 聯發科台北的 Engineering Intern 與 Deep Learning Internship 在 2026-08 已送出，沒有編號，梯次不明；同名職缺再出現時先確認是不是新梯次。
 - Google SWE Intern 另於 2026-11-24 填了 Google Taiwan Intern Information Collection Form（SWE，面試語言 Python）；Google 只在進入下一階段時寄信。
 - Google 限制每 30 天最多投 3 個職缺。
 - 下架不等於錄取結果，仍需留意信箱通知。
+
+## 還沒投、可考慮
+
+狀態查於 2026-12-23，投遞前重新開官方頁確認；使用者說已投後移到上表。範圍是硬體、軟體、驗證類實習。地點台中優先於新竹，台北也可以。
+
+| 職缺 | ID | 地點 | 備註 |
+|---|---|---|---|
+| NVIDIA System Software Engineering Intern, GPU and SOC | JR2026406 | 台北 | 可投 |
+| Micron DRAM Customer Enablement Intern 2027 | 43805070 | 台中 | 可投，刊登到 2027-02-13；做平台驗證，不是 IC 設計 |
+| AMD Silicon Design Engineer | 89093 | 台北 | 最貼近研究；官網逾時，狀態未確認 |
+| AMD Silicon Design Engineer | 91252 | 新竹 | 同上 |
+| Amazon SDE Intern - AI, Summer 2027 | 10632879 | 台北 | 可投 |
+| NVIDIA Mixed Signal Design Verification Intern | JR2030726 | 新竹／台北 | 可投，要求類比／混合訊號背景 |
+
+NVIDIA AI Computing Software Development Intern（JR2026298）已關閉，不用再找。
 
 ## 已決定不投
 
