@@ -2,7 +2,7 @@
 title: "Slay the Spire 2 模组排查：先看 godot.log 的 MissingMethodException"
 scope: tools/games
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 # Slay the Spire 2 模组排查：先看 godot.log 的 MissingMethodException
@@ -18,4 +18,4 @@ macOS 上 StS2（Steam app 2868840）開局卡在 Neow 無法對話。原因是 
 - Workshop 模組位置：`~/Library/Application Support/Steam/steamapps/workshop/content/2868840/<id>/`；本地模組在 `SlayTheSpire2.app/Contents/MacOS/mods/`。
 - 勝率／統計類替代：Spire Codex（Workshop 3747536911）較新且最多人用；未登入時 `upload=False`，附帶的 damage meter 預設開，會與其他傷害統計模組重疊，要在遊戲內 BaseLib 模組設定關。
 - Workshop 訂閱數查詢用 Steam 公開 API `ISteamRemoteStorage/GetPublishedFileDetails/v1/`（POST `itemcount`、`publishedfileids[i]`），steamcommunity 網頁 WebFetch 容易 429。
-- Steam 客戶端視窗無法用 computer-use 控制（helper process 無法授權）；訂閱／取消訂閱改用內建瀏覽器登入 steamcommunity.com 操作，`#SubscribeItemBtn` 有 `toggled` class 表示已訂閱。Steam 會自動下載或刪除檔案。
+- macOS 上 Steam 客戶端視窗無法用 computer-use 控制（helper process 無法授權；Windows 可以，見 [sts2-companion-patch-and-mod-settings](sts2-companion-patch-and-mod-settings.md)）；訂閱／取消訂閱改用內建瀏覽器登入 steamcommunity.com 操作，`#SubscribeItemBtn` 有 `toggled` class 表示已訂閱。Steam 會自動下載或刪除檔案。
