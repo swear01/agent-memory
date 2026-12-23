@@ -1,7 +1,7 @@
 ---
-title: Claude Code 只允許最新模型：availableModels、舊 ID 對應與 Desktop 限制
+title: Claude Code 只允許最新模型與 effort 上限：availableModels、maxEffortLevel、Desktop 限制
 scope: tools/claude-code
-tags: [model, availableModels, model-picker, launcher, claude-desktop, hapi, fleet]
+tags: [model, effort, ultracode, availableModels, model-picker, launcher, claude-desktop, hapi, fleet]
 status: active
 updated: 2026-12-24
 ---
@@ -13,6 +13,14 @@ updated: 2026-12-24
 - 白名單：`scripts/sync-ai-agent-configs.py` 的 `CLAUDE_COMPACT_MODELS`，由 `render-claude-compact` 寫進各 home 的 `~/.claude/settings.json` `availableModels`。放使用者層級，因為 lab 主機有其他 Claude 使用者。
 - 舊 ID：Claude Code 會把被擋的完整 ID 換成預設 Opus，`-p` 沒有警告；`modelOverrides` 在 Anthropic API 上無效。因此由 `claude` 入口（`stow/core/.local/bin/claude`、`scripts/windows/claude-launcher.cs`）把 `--model` 與 `ANTHROPIC_MODEL` 的舊 ID 換成家族 alias。
 - 出新模型時新版會先被擋：改 `CLAUDE_COMPACT_MODELS`，每個 home 重跑 `render-claude-compact`。先確認 Claude Code 版本支援新模型。
+
+## Effort
+
+使用者不要 `max`、`ultra`、ultracode。
+
+- Claude：同一個 `render-claude-compact` 寫入 `maxEffortLevel: "xhigh"`、`ultracode: false`、`workflowKeywordTriggerEnabled: false`。`/effort` 的 Ultracode 開關只有 `disableWorkflows` 能移除，會停用全部 workflow，所以不用。
+- Codex：`ultra` 只有 Codex 有。Mac app 顯示的等級在 `~/.codex/config.toml` `[desktop] enabled-reasoning-efforts`；app 開著時改，重開後要確認沒被寫回。
+- 驗證：`initialize` 回應的 `supportedEffortLevels` 不含 `max`。
 
 ## 例外
 
