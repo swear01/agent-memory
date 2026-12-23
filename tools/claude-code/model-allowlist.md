@@ -16,7 +16,7 @@ updated: 2026-12-24
 
 ## 例外
 
-- Claude Desktop 用 app 內建的 binary，不經過入口；選舊 Sonnet 會跑成 Opus。它的選單由伺服器下發，使用者層級的 `availableModels` 只影響執行，不會隱藏選項。Mac 另裝了 `/Library/Application Support/ClaudeCode/managed-settings.json`（同一份清單，root 擁有），出新模型時也要改；能否讓選單隱藏舊版尚未確認。沒有 sudo 密碼時，用 `osascript ... with administrator privileges` 讓使用者在系統視窗授權。
+- Claude Desktop 用 app 內建的 binary，不經過入口；選舊 Sonnet 會跑成 Opus。app 的本機設定解析會讀使用者層級和 managed 的 `availableModels` 並交給介面；managed 有清單時只用 managed。Mac 另裝了 `/Library/Application Support/ClaudeCode/managed-settings.json`（同一份清單，root 擁有），出新模型時也要改；裝好並重開 app 後，使用者回報選單仍有舊版，是哪個分頁尚未確認。沒有 sudo 密碼時，用 `osascript ... with administrator privileges` 讓使用者在系統視窗授權。
 - 舊 Sonnet session 不帶 `--model` 的 resume 會變成 Opus；要指定 `--model sonnet`。
 - agent、skill frontmatter 的完整舊 ID 不經過入口，寫 alias。
 - 雲端 session 不讀本機設定。
