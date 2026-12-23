@@ -21,6 +21,16 @@ updated: 2026-12-24
 
 使用者的補丁 ID 是 `AdvisorSkin`。載入成功時 `godot.log` 有 `[AdvisorSkin] Ready`；原模組改版對不上時是 `[AdvisorSkin] Disabled`。
 
+原始碼在 [sts2-advisor-skin/](sts2-advisor-skin/)，不含數據和編譯結果。重製（Windows Git Bash，需要 .NET SDK、Python，並訂閱原模組和 BaseLib）：
+
+```bash
+export GAME="<Slay the Spire 2 遊戲資料夾>"
+python -X utf8 tools/update_data.py v0.115.0 data   # 換成當前遊戲版本，下載約 300 MB，不留原始對局
+bash test/run.sh                                    # 編譯並測試，全部應為 PASS
+```
+
+遊戲關閉時把 `dist/AdvisorSkin` 複製到遊戲的 `mods/`，再用 `tools/enable_mod.py <settings.save>` 打開開關。換遊戲版本時，同時改測試裡的版本號和 `AlphaDefectAdvisor-<版本>.dll` 檔名。
+
 使用者要的介面：只留會變動的文字（名稱、機率條、百分比），背景偏透明，數據用當前遊戲版本的多人局。
 
 ## 多人選牌數據

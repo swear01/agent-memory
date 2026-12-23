@@ -1,0 +1,12 @@
+{
+  "id": "AdvisorSkin",
+  "name": "AI决策学习 · 概率条界面与多人数据",
+  "author": "local",
+  "description": "精简 AI决策学习 的面板；选牌和抓取率页面改用 Spire Codex 的 v0.115.0 真实对局数据，按人数统计。",
+  "version": "0.1.0",
+  "min_game_version": "0.115.0",
+  "has_pck": false,
+  "has_dll": true,
+  "affects_gameplay": false,
+  "dependencies": [ { "id": "AlphaDefectAdvisor", "min_version": "3.0.2" } ]
+}
