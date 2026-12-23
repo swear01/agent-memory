@@ -5,7 +5,7 @@ project: error-correcting-codes
 status: active
 confidence: high
 created: 2026-09-18
-updated: 2026-12-22
+updated: 2026-12-23
 tags:
   - error-correcting-codes
   - latex
@@ -45,3 +45,10 @@ tags:
 - 大抄採純黑白列印（無深色填滿）。10pt 正文以「白話意義先行、公式換行」，能畫圖就用 TikZ（如 $n=15$ cyclotomic coset 循環圖），避免不必要括號與 AI 腔。
 - 附錄採 7pt 密排、不加項目符號，以細灰線分隔題組。
 - **實驗室印表機列印。** 預設印表機為 `Kyocera_ECOSYS_M6635cidn`，A4 雙面黑白列印指令為 `lp -d Kyocera_ECOSYS_M6635cidn -o PageSize=A4 -o Duplex=DuplexNoTumble -o ColorModel=Gray <file.pdf>`。
+
+## 核對考卷評分
+
+- **要判斷閱卷是否合理，但手邊只有答案卷。** 先到 [Correct2026](https://github.com/Symbol1/Correct2026) 的考試日期目錄找 `*true.tex`（題目，註解含官方答案與給分條件）和 `*answer.html`（依學號算正解，`POINTS` 是多分題配分）；沒對過這兩份，不要建議使用者去問哪一題。
+- `*answer.html` 可用網址 `#學號` 直接帶入。沒有 Playwright 瀏覽器時，用 HAPI repo 的 jsdom 執行，並補上 `SVGElement.prototype.getBBox` stub，再讀 `g.q[data-n]`。
+- 逐段核對小計，找出沒有任何批改記號的題目；答案正確且小計沒算到，才是漏改。
+- 只針對漏改的題目詢問。先列出給分偏鬆的題目，提醒使用者整份重改可能倒扣。
