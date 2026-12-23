@@ -3,7 +3,7 @@ title: CVSD SCE TA COOL 裁示：reset、I/O 與 APR 約束
 scope: projects/cvsd-final-sce
 status: verified
 created: 2026-12-18
-updated: 2026-12-22
+updated: 2026-12-24
 tags: [ta, cool, reset, io, apr, sdc, rtl]
 ---
 
@@ -20,3 +20,7 @@ tags: [ta, cool, reset, io, apr, sdc, rtl]
 - 暫時約束也不得改 1 ns I/O delay（#999695 A143）；`set_min_delay` 要證明比原 hold 嚴（#999858 A154）。`write_sdf` 不得加 `-interconn nooutport`／`-exclude_disabled_arcs`。
 - APR 不得加 dummy load 調 duty（#1000298 A161）；signal pin 必須擺放（#999851 A152）；`verifyConnectivity -type all` 不加 `-noAntenna`（#1000302）。
 - 評分在 ADFP 進行，TA 強烈建議在 ADFP 重跑流程（#1000312 A165）。
+- `PERIOD` 只能是 0.02 ns 的倍數，`I_DELAY` 維持 1 ns（公告 559221）。訂目標週期前先核對，1.55 這類值不合法。
+- 佈線後可用 Innovus ECO 換成邏輯等價的 cell，不限於插 buffer 或改尺寸；網表與 SDF 須由 Innovus 直接匯出（#995132）。clock buffer 可用 `ecoChangeCell` 換等價 buffer，STA 要用實際時脈波形（#1001682）。條文只寫 buffer，套用到 clock inverter 是我們的解讀。
+- **合成與 APR 腳本、原始工具 log 和中間檔要留到評分結束**（#1001154）。清理前先把 log 存進長期目錄；`/var/tmp` 會自動刪掉 30 天沒動的檔案。
+- **ADFP 上別的同學能複製繳交檔。** 放好後把壓縮檔設成 700、家目錄設成 711（公告 552223、553116），並用 `stat` 讀回；列入每次繳交的步驟。

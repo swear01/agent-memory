@@ -3,7 +3,7 @@ title: Reaching gups and the 140.112.171.* lab fleet from off campus (jump via o
 scope: machines/gups
 machine: gups
 status: active
-updated: 2026-11-24
+updated: 2026-12-24
 ---
 
 # 校外連 gups 與實驗室機群
@@ -12,6 +12,7 @@ updated: 2026-11-24
 
 - 直連 gups（140.112.186.18）以及 cthulhu、mazu、zeus、valkyrie（140.112.171.*）的 ssh 22 埠都 timeout；一般網路與 Tailscale 正常。
 - oracle（138.2.52.9）連得到 gups:22，但連不到 cthulhu。gups 連得到 cthulhu:22。
+- `ssh gups` 登入的是 root；跑 EDA 工作用一般帳號的別名 `gups-icd001`。派工說明要寫死別名，先用 `ssh <alias> id -un` 確認。
 - 可用路徑：`ssh -J oracle gups`、`ssh -J oracle,gups cthulhu`。
 - 要讓寫死 `ssh gups`／`ssh cthulhu` 的腳本不改就能用，做一個 `ssh` 包裝放在 PATH 最前面：`exec /usr/bin/ssh -F <cfg> "$@"`。cfg 裡替兩台加 ProxyJump，並開 ControlMaster；最後一行 `Include ~/.ssh/config` 承接原本的 User 與金鑰。
 - macOS 的 ControlPath 上限是 104 bytes，socket 放在 scratch 這類長路徑底下會報 `ControlPath too long`，改放 `~/.ssh/<短目錄>/%C`。
