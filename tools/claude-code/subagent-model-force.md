@@ -3,7 +3,7 @@ title: Claude Code subagent model fallback、FORCE 與獨立 session
 scope: tools/claude-code
 tags: [subagent, model, settings, claude-desktop, env]
 status: active
-updated: 2026-12-21
+updated: 2026-12-24
 ---
 
 2026-10-24 使用者要求保留內建 Haiku 等選擇。Mac 的 `~/.claude/settings.json` 已移除 `CLAUDE_CODE_SUBAGENT_MODEL_FORCE`，保留 `CLAUDE_CODE_SUBAGENT_MODEL=sonnet`。其他主機未隨此修改同步，當時未用新 session 重驗。
@@ -22,7 +22,7 @@ updated: 2026-12-21
 Desktop 的 `start_session`（linked/side session）開的是獨立 session，不是 subagent，不讀 `CLAUDE_CODE_SUBAGENT_MODEL`；沒指定 model 時繼承 parent 的 model 與 effort（2026-10-21 實例：parent Opus/xhigh → 子 session `claude-opus-5-5`/xhigh）。
 
 - 事後補救：`set_session_model` 只從下一個 turn 生效，當前 turn 仍跑 Opus。
-- 現行做法：全域 CLAUDE.md 規則「新 session（`start_session`）用 `model: "claude-sonnet-5-5"`、`context: "fresh"`」，屬指示而非硬鎖。
+- 全域 CLAUDE.md 已不再指定新 session 的模型（使用者要求刪除）。要指定時用最新版 ID；舊 ID 在 Desktop 會變成 Opus，見 [model allowlist](model-allowlist.md)。
 
 ## model 解析順序
 

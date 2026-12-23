@@ -3,7 +3,7 @@ title: Claude Code 模型清單：main/overflow 分區與 initialize 回應
 scope: tools/claude-code
 tags: [model, model-picker, initialize, stream-json, hapi, 1m, context-window, get_context_usage]
 status: active
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 ## 事實（Claude Code 2.1.302 上驗證）
@@ -25,5 +25,5 @@ updated: 2026-12-22
 
 ## HAPI 對應
 
-- 使用者決定（2026-10-25）：HAPI 的 Claude 模型選單只提供四個 alias（Opus、Fable、Sonnet、Haiku，順序照 `/model`），不再套用上游以 initialize 探測模型清單的變更。四個 alias 都支援全部五級 effort；代價是失去固定舊版本和依模型縮減 effort。
+- 使用者決定（2026-10-25）：HAPI 的 Claude 模型選單只提供四個 alias（Opus、Fable、Sonnet、Haiku，順序照 `/model`）。fork main 現在又以 initialize 探測清單，四個 alias 只是探測前的 fallback；舊版改由 [availableModels](model-allowlist.md) 擋掉。四個 alias 都支援全部五級 effort；代價是失去固定舊版本和依模型縮減 effort。
 - context 預算 fallback 和 CLI 第一回合 seed 都把 alias 與任何 `[1m]` 視為 1M，因為 local mode 永遠走 fallback。

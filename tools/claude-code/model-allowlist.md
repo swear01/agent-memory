@@ -1,0 +1,27 @@
+---
+title: Claude Code 只允許最新模型：availableModels、舊 ID 對應與 Desktop 限制
+scope: tools/claude-code
+tags: [model, availableModels, model-picker, launcher, claude-desktop, hapi, fleet]
+status: active
+updated: 2026-12-24
+---
+
+使用者規則：每個家族只用最新版；指定舊版要換成同家族最新版，不可退回預設 Opus。
+
+## 做法（transfer_MAC）
+
+- 白名單：`scripts/sync-ai-agent-configs.py` 的 `CLAUDE_COMPACT_MODELS`，由 `render-claude-compact` 寫進各 home 的 `~/.claude/settings.json` `availableModels`。放使用者層級，因為 lab 主機有其他 Claude 使用者。
+- 舊 ID：Claude Code 會把被擋的完整 ID 換成預設 Opus，`-p` 沒有警告；`modelOverrides` 在 Anthropic API 上無效。因此由 `claude` 入口（`stow/core/.local/bin/claude`、`scripts/windows/claude-launcher.cs`）把 `--model` 與 `ANTHROPIC_MODEL` 的舊 ID 換成家族 alias。
+- 出新模型時新版會先被擋：改 `CLAUDE_COMPACT_MODELS`，每個 home 重跑 `render-claude-compact`。先確認 Claude Code 版本支援新模型。
+
+## 例外
+
+- Claude Desktop 用 app 內建的 binary，不經過入口；選舊 Sonnet 會跑成 Opus。它的選單由伺服器下發，使用者層級的 `availableModels` 只影響執行，不會隱藏選項。
+- 舊 Sonnet session 不帶 `--model` 的 resume 會變成 Opus；要指定 `--model sonnet`。
+- agent、skill frontmatter 的完整舊 ID 不經過入口，寫 alias。
+- 雲端 session 不讀本機設定。
+
+## 驗證
+
+- 選單：stream-json 送 `initialize`（見 [model catalog](model-catalog-sections.md)），`models[]` 應只剩 default 和四個 alias。HAPI 的選單就是這份清單，快取五分鐘。
+- 對應：`claude -p --model <舊 ID> --output-format json`，看 `modelUsage` 的 key。
