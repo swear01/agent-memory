@@ -5,7 +5,7 @@ project: hapi
 status: active
 confidence: high
 created: 2026-08-18
-updated: 2026-12-22
+updated: 2026-12-25
 tags:
   - hapi
   - supervisors
@@ -18,7 +18,7 @@ tags:
 
 - **Runner 收到專案路徑，Codex 卻在家目錄。** 先比對 runner 的 spawn 日誌、HAPI 子程序與 Codex 的實際 cwd，再讀取兩者及 PM2 保存的 `HAPI_INVOKED_CWD`。PM2 留下的舊值會被採用：編譯版 [spawnHappyCLI](https://github.com/swear01/hapi/blob/v0.37.3.9/cli/src/utils/spawnHappyCLI.ts#L268-L283) 沒有用指定 cwd 覆寫它，`getInvokedCwd()` 優先採用繼承的絕對路徑。用固定在專案目錄的測試程序，移除該變數後呼叫此函式即可對照。重啟前檢查 PM2 保存的環境，避免把 session 變數帶進 runner。修正時驗證編譯版會讓指定路徑優先，並保留符號連結的邏輯路徑。
 - **Supervisor 重啟可能誤停 child。** 只重啟主 runner。確認已載入 Linux systemd `KillMode=process`、Mac launchd `AbandonProcessGroup=true`、PM2 `treekill=false`。先收現有 session PID 與 start time，重啟後逐一比對。Windows 另核對 Scheduled Task 的 ownership。
-- **`Runner already running with matching version` 進入 restart loop。** 用 supervisor PID、state PID、實際 exe／argv、控制埠區分 duplicate runner 與 reboot 後的 PID reuse。只在確定 split ownership 時，停主 `runner start-sync`（不含 `--started-by runner`）再交回 supervisor。不相干的 PID 即使出現在 state 也要保留。停 supervisor 後，移開確認過期的 state 與文字 PID lock，再驗主 PID、`NRestarts`、Hub 與 child。修好 runner 不會復活中斷的 verifier。在 mazu 換 NFS 共享 binary 後（0.36.7.3），cthulhu、valkyrie、athena 曾進入此 loop；三台都要查 MainPID 是否等於 state PID。修法：停 supervisor，只對該機 `runner.state.json` 裡的 PID 送 TERM，再啟動 supervisor。
+- **`Runner already running with matching version` 進入 restart loop。** 用 supervisor PID、state PID、實際 exe／argv、控制埠區分 duplicate runner 與 reboot 後的 PID reuse。只在確定 split ownership 時，停主 `runner start-sync`（不含 `--started-by runner`）再交回 supervisor。不相干的 PID 即使出現在 state 也要保留。停 supervisor 後，移開確認過期的 state 與文字 PID lock，再驗主 PID、`NRestarts`、Hub 與 child。修好 runner 不會復活中斷的 verifier。在 mazu 換 NFS 共享 binary 後（0.36.7.3），cthulhu、valkyrie、athena 曾進入此 loop；三台都要查 MainPID 是否等於 state PID。修法：停 supervisor，只對該機 `runner.state.json` 裡的 PID 送 TERM，再啟動 supervisor。 PM2 上的樣子是 `hapi` 重啟數暴增、離開碼全是 0：binary 更新後 runner 自己接手並脫離 PM2，PM2 重開的每一份都發現已有 runner 而退出。預防：在 PM2 wrapper 加 `export HAPI_DISABLE_VERSION_HANDOFF=1`，用不屬於 runner 的 detached 腳本執行 `pm2 restart hapi --no-treekill`，再查 `runner.state.json` 的 `startedWithVersionHandoffDisabled` 為 true、runner 只有一個、原 session PID 都在。之後換 binary 不會自動生效，要自己重啟（`hapi-ctl.sh update` 已包含）；下一次升級後要再查重啟數沒有暴增。
 - **HTTP 200 或 `--version` 正常，live Hub 還是舊版。** NFS 共享 binary 只發布一次。檢查 `/proc/<pid>/exe`、Web asset、schema 與 SQLite `quick_check`。DB 用 SQLite online backup；沒有 CLI 時用 Python `sqlite3.Connection.backup`，再查 `user_version`。升級腳本用 `set -o pipefail` 並限制健康探測時間。遠端 `hapi --version` 要避免讀到部署腳本的 stdin（見 [stdin 問題](remote-install-stdin-hang.md)）。
 - **Windows offer 顯示 `started`，升級仍未完成。** 核對正式 source generation、SHA-256、live PID／version 與父程序。mtime handoff 可能讓新版脫離 Scheduled Task；核對 exact state PID 後才交回原 Task。重建 artifact cache 要保留完整 fingerprint、`hub/dist`、`web/dist` 與 pinned tunwg；ensureCliArtifact 在 cache lookup 前仍會查 tunwg。用臨時 source Hub 時，完成後只移除本次 drop-in，並保留 DB 與 env。
 
