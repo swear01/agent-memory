@@ -2,7 +2,7 @@
 title: Native Claude Code 的隔離邊界與 stream 用量口徑
 scope: tools/claude-code
 status: active
-updated: 2026-12-21
+updated: 2026-12-24
 ---
 
 在 Linux 實測 Claude Code 2.1.292 的官方訂閱、`-p --output-format stream-json --include-partial-messages` 流程。
@@ -10,6 +10,20 @@ updated: 2026-12-21
 隔離 HOME 與 `CLAUDE_CONFIG_DIR` 並不單獨保證只載入指定 project skills。工作目錄的祖先也可能提供 project instructions／skills；乾淨 workspace 應有自己的 git boundary，明確使用 `--setting-sources project`，並核對 debug 中的發現來源與 init registry。該版本實測未發現 `.agents/skills`，project-local `.claude/skills` symlink 指向同一份未修改內容後可發現。不要只以檔案存在就聲稱 skill 已執行，另核對真正的 `Skill` tool call；透過 Bash/Read 閱讀後續 skill procedure 與正式 Skill invocation 應分別列帳。
 
 需要排除祖先規則檔時，實測設定 `claudeMdExcludes`，涵蓋 `**/CLAUDE.md`、`**/CLAUDE.local.md`、`**/AGENTS.md`。自訂 project skills 與 CLI inherent builtin registry 仍須分開報告；不能把 builtin metadata 說成外部自訂 skill 污染，也不能聲稱 registry 完全不存在。
+
+## 用 bwrap 跑乾淨的 headless Claude Code
+
+代跑別人的實驗、或不能讓 agent 看到參考答案時，在 Linux 用 2.1.357 實測可行：
+
+- bwrap 只掛需要的路徑（workspace、`/usr`、`/etc`、工具目錄），`HOME` 給全新空資料夾，個人規則、hooks、memory 就不會載入。
+- 登入用環境變數 `CLAUDE_CODE_OAUTH_TOKEN`，值取自 `~/.claude/.credentials.json` 的 `claudeAiOauth.accessToken`，不要放進 argv 或檔案。每次啟動重讀；單次執行中不會更新，先看 `expiresAt` 夠不夠長。
+- 關掉所有 MCP：`--strict-mcp-config` 加 `ENABLE_CLAUDEAI_MCP_SERVERS=false`。
+- 有背景 sub-agent 時設 `CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0`，`-p` 才會等它們做完。
+- 專案的 `AGENTS.md` 會自動讀；`.agents/skills` 仍要 symlink 到 `.claude/skills`。
+- 看得到答案的角色與看不到的角色要用不同的 `HOME`：session 紀錄會引用讀過的檔案，共用就會洩漏。
+- 驗收：在同一個 sandbox 跑 shell，確認答案路徑不存在；跑完再搜尋 `~/.claude/projects/**/*.jsonl`（含 `subagents/`）的工具呼叫。
+
+## 用量與結束判斷
 
 同一 native CLI process 可以因 background task notification 產生多筆 `type=result`；第一個 `stop_reason=end_turn` 後 process 仍可能存活。不要看到第一筆 result 就終止程序、凍結成果或判定整個流程完成。要結合程序退出、最新 result、背景工具狀態與工作流程最終交付物判斷。
 
