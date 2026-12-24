@@ -3,7 +3,7 @@ title: 實驗室主機的 NFSv4.1 TEST_STATEID 風暴
 scope: machines/cthulhu
 machine: [cthulhu, mazu, athena]
 status: recurs on DSM 7.4.1 Update 2, all five hosts set to NFSv4.0 from their next boot
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [nfs, nfsv4.1, delegation, test_stateid, kernel-module, synology]
 ---
 
@@ -36,6 +36,7 @@ Gaia 升到 DSM 7.4.1-90080 Update 2 後，mazu 的正式 `/home` 和 `/apps` �
 - 故障時 Gaia 經 DSM 確認是 DS1821+、`7.2.1-69057 Update 13`。
 - Synology 公開的 V1000 GPL 核心基線（7.2-64570、7.2-72806、7.3-86009、7.4-90080）均為 Linux 4.4.302。所查 NFSD 原始碼仍保留 revoked delegation 清單與舊 recall 處理，未見上游 `bbfa823f624d` 對已拒絕 recall 的處理。
 - 基線原始碼不能證明特定 Update 的執行中模組內容。原廠也未公開確認能修此症狀的 DSM build。
+- 已向 Synology 開支援單 #4089263，2026-12-25 送出，當時狀態 Processing。
 - 要正式恢復 NFSv4.1，請 Synology 對照該修正、callback 回覆與 server state，確認支援的修正版。[Synology GPL 原始碼](https://archive.synology.com/download/ToolChain/Synology%20NAS%20GPL%20Source) · [DS1821+ 發行說明](https://www.synology.com/en-us/releaseNote/DSM?model=DS1821%2B)
 
 ## Ubuntu kernel 修正
