@@ -4,7 +4,7 @@ scope: tools/himalaya
 tool: himalaya
 status: active
 created: 2026-10-20
-updated: 2026-12-24
+updated: 2026-12-25
 tags:
   - himalaya
   - ortie
@@ -40,11 +40,7 @@ tags:
 
 ## Mac 離線時從實驗室主機寄 Gmail
 
-himalaya 與 `gws` 的登入只在 Mac。使用者同意寄出後，可用他已接好的 claude.ai Gmail 連接器，只開一個臨時程序，不改全域的 `disableClaudeAiConnectors`：
-
-- `MCP_CONNECTION_NONBLOCKING=0 claude -p --setting-sources project --tools ToolSearch --allowedTools "ToolSearch,mcp__claude_ai_Gmail__create_draft,mcp__claude_ai_Gmail__get_draft" …`。少了那個環境變數，程序開始時可能還沒連上，會回 `I don't have any Gmail tools`。先用 `claude --setting-sources project mcp list` 確認 Gmail 是 Connected。
-- 順序：`search_threads` 查有沒有寄過；`create_draft`；從 stream-json 的工具輸入逐字比對內文；`send_message` 只給 `draftId`，只呼叫一次；最後查 `in:sent`。
-- 人名若來自語音輸入，寄出前先向使用者確認寫法。
+himalaya 只在 Mac 登入。實驗室主機用 `gws gmail +send`，見 [[gws-remote-login]]。寄前先給使用者看收件人與內容，寄後查 `in:sent`；人名若來自語音輸入，先確認寫法。
 
 ## 以校園 SMTP 寄信與立刻核對（2026-11-28）
 

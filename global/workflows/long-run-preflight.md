@@ -2,7 +2,7 @@
 title: 長時間實驗開跑前檢查與中斷處理
 scope: global
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 tags: [experiments, long-run, shared-host, preflight, timeout]
 ---
 
@@ -12,6 +12,7 @@ tags: [experiments, long-run, shared-host, preflight, timeout]
 
 # 開跑前
 
+0. **代跑前先確認版本還是最新的**：看對方資料夾裡比交付檔更新的東西（例如 `*-diag`），有就先告訴使用者，並請他問對方「還要跑這版嗎、想回答什麼問題」。曾有對方前一天已自行診斷完，代跑結果大多是他已知的事。
 1. **先查機器筆記**：用主機名搜尋 QMD。曾有筆記寫明某台會當機、結果不可信，卻沒查就派工。
 2. **看資源**：可用記憶體、負載、磁碟，也看是誰在用。記憶體快滿的主機可能整台停住數小時。
 3. **每個工具都實跑一次**：用真實輸入走過流程的每個階段，不能只測最重要的那個。容器環境見 [EDA 工具與 Docker](../../domains/eda/eda-tools-in-docker.md)。
@@ -26,5 +27,6 @@ tags: [experiments, long-run, shared-host, preflight, timeout]
 
 - 分數出來後先核對流程：agent 是否正常結束、有沒有跳過的階段、耗時是否合理。
 - **TIMEOUT 不是「功能正確只是太慢」。** 放寬時限後可能才跑到真正的錯誤，重跑前不要下結論。
+- **agent 產生 RTL 這類實驗，同一套設定的分數會大幅跳動。** 每版只跑一次時，差一兩分不能當成版本差異；每版跑 3 到 5 次再比，也不要只報最高分。
 - 只重複一兩次時，先比對各次決策紀錄的差異，再說結果穩定或只是運氣。
 - 補丁診斷的分數和正式實驗分數分開記錄。
