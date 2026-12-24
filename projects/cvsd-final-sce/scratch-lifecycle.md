@@ -2,7 +2,7 @@
 title: CVSD SCE 票的暫存目錄規則與 launcher
 scope: projects/cvsd-final-sce
 status: verified
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 CVSD SCE 的新票照這條規則用暫存目錄；已在跑的票在交接點補上。使用者授權了這個根本作法（「你可以治本就好」），但授權不包含清除 cthulhu /tmp 現有的 sce* 目錄。
@@ -33,10 +33,9 @@ CVSD SCE 的新票照這條規則用暫存目錄；已在跑的票在交接點�
 - 工具暫存的 symlink 可能指回自己（例如 `.GenusRestruct_apr.log`），遞迴複製會一層套一層；先排除並列清單。
 - 打包後讀回壓縮檔，逐檔比對 SHA-256，全部相符才刪原檔。NFS 上時間取決於檔案數而不是容量。
 
-## 舊 /tmp 證據的位置
-- valkyrie 舊 SCE 證據已搬到 /var/tmp/valkyrie-tmp-archive-20261130/<name>，清單在 MOVED.list。第二輪搬入同一 archive，清單在 MOVED2.list，同名項目加 .dup2 後綴。原位置沒有 symlink。
-- cthulhu 舊項在 /var/tmp/cthulhu-tmp-archive-20261130/<name>，清單在 MOVED.list，沒有 symlink。
-- 台帳引用 valkyrie:/tmp/<name> 時，把前綴換成 archive 路徑。
+## 舊 /tmp 證據已刪除
+- 台帳引用的 `valkyrie:/tmp/<name>`、`cthulhu:/tmp/<name>` 和它們在 `/var/tmp/*-tmp-archive-20261130/` 的副本都已依使用者指示刪除，不要再找。四台 `/var/tmp` 的 v2–v5 與 v7 分支試跑也已刪除，只留 `v7`、`v7layA`、`v7ver`、`v7pack79`、`v7gups_home`。
+- 其中的 `.md` 紀錄在 `~/.local/share/cvsd-history-notes-20261225/`。
 
 ## DC 失敗後殘留進程（約 24GB 佔用，scratch 已刪）
 - 症狀：OOM（earlyoom）殺掉主 dc_shell 後，它的 dcfarm 子程序（common_shell_exec）和 tee 變成孤兒，掛到 session leader 上，仍佔用約 24GB，而 scratch 已被刪除。
