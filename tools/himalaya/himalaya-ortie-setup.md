@@ -38,6 +38,14 @@ tags:
 - `permissions.ask` 規則加好後兩次測試寄信都成功，但當時沒確認使用者端是否真的跳出確認視窗；之後若發現沒跳，檢查 pattern 是否匹配 `himalaya … --send`。
 - auto mode 分類器會擋 agent 自己跑 `ortie auth get` 與讀 Keychain metadata；授權步驟要使用者在自己的 terminal 執行。
 
+## Mac 離線時從實驗室主機寄 Gmail
+
+himalaya 與 `gws` 的登入只在 Mac。使用者同意寄出後，可用他已接好的 claude.ai Gmail 連接器，只開一個臨時程序，不改全域的 `disableClaudeAiConnectors`：
+
+- `MCP_CONNECTION_NONBLOCKING=0 claude -p --setting-sources project --tools ToolSearch --allowedTools "ToolSearch,mcp__claude_ai_Gmail__create_draft,mcp__claude_ai_Gmail__get_draft" …`。少了那個環境變數，程序開始時可能還沒連上，會回 `I don't have any Gmail tools`。先用 `claude --setting-sources project mcp list` 確認 Gmail 是 Connected。
+- 順序：`search_threads` 查有沒有寄過；`create_draft`；從 stream-json 的工具輸入逐字比對內文；`send_message` 只給 `draftId`，只呼叫一次；最後查 `in:sent`。
+- 人名若來自語音輸入，寄出前先向使用者確認寫法。
+
 ## 以校園 SMTP 寄信與立刻核對（2026-11-28）
 
 - **Gmail API 不會改走校園 SMTP**。Gmail 的 `create_draft` / `send_draft` / `send_email`，以及 DraftExternalMessage，都會忽略 send-as 裡的 `smtpMsa`，改由 `gmailapi.google.com` 寄出，Message-ID 網域是 `mail.gmail.com`。只有 Gmail 網頁或官方 App 才會使用 `smtpMsa`。若要從校園帳號經臺大伺服器寄出，不要走 Gmail API。
