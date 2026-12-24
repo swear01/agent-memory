@@ -1,11 +1,11 @@
 ---
-title: HAPI 0.35 peer 指令對照：哪些 CLI 還在、archive 怎麼做
+title: HAPI 0.35 起的 peer 指令對照：哪些 CLI 還在、archive 怎麼做
 scope: tools/hapi
 tool: hapi
 status: active
 confidence: high
 created: 2026-11-18
-updated: 2026-12-22
+updated: 2026-12-25
 tags: [hapi, spawn-peer, ping-peer, inspect-peer, archive-peer, stop-peer, wait-peer, abort-peer, delete-peer, unknown-command, skills]
 ---
 
@@ -21,6 +21,11 @@ tags: [hapi, spawn-peer, ping-peer, inspect-peer, archive-peer, stop-peer, wait-
 | `hapi delete-peer` | Unknown command。inactive 紀錄用 `DELETE /api/sessions/<id>`。 |
 | `hapi stop-peer` | 沒有替代品。runner `stop-session` 會順便 archive，不是 process-only stop。 |
 | `hapi abort-peer` | 沒有 CLI 替代品，從 Web UI 中斷這一輪。 |
+
+維護版 0.37.3.12 起有 `hapi archive|delete|rename|set-model|set-effort|approve|deny|group`；先用 `hapi --version` 核對，舊版會回 `Unknown command`，仍用上表的做法。`hapi group` 只有 fork 有。
+
+- 0.37.3.12 的 `hapi archive` 會拒絕忙碌的 session，要加 `--force`；後續版本改成直接停止，也沒有 `--force`。封存別人的 session 前先用 `hapi inspect-peer <id>` 看 `thinking`。
+- `approve`／`deny` 要的 request id 在 `hapi inspect-peer <id>` 的 `pending request` 那幾行。
 
 archive 之後讀回 `lifecycle: archived`；`active=false` 也可能是 runner 斷線，不能單獨當成已封存。見 [runner 程序查證](supervisor-safe-operations.md)。
 

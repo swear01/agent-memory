@@ -1,5 +1,5 @@
 ---
-title: Permission-question wire formats must not turn skips into consent
+title: Permission replies must not turn a denial or a skip into consent
 scope: tools/hapi
 project: hapi
 tool: agent protocol adapters
@@ -12,8 +12,23 @@ tags:
   - protocol
   - safety
 created: 2026-08-20
-updated: 2026-12-21
+updated: 2026-12-25
 ---
+
+# Denial boundary
+
+- **A denied ACP request ran anyway.** Some requests offer only an allow option.
+  A handler that falls back to `options[0]` when no `reject_*` option exists then
+  selects allow. For a denial, answer `cancelled` instead. Check every handler
+  (`PermissionAdapter`, `AcpPermissionHandler`, and the Grok, OpenCode and Copilot
+  ones) with a request whose only option is `allow_once`.
+- `POST /permissions/<id>/deny` without a `decision` means abort for Codex: the
+  whole turn stops. Send `{"decision":"denied"}` to refuse only that request.
+- Approving a question with an empty body dismisses it on Claude while the hub
+  still answers `ok`. Leave a question pending until someone sends real answers.
+- A hub `ok` does not prove the agent used a value. Claude ignores an unknown
+  effort with only a warning, and a `null` model or effort means something else
+  for each agent (Pi turns thinking off, shared Codex rejects a null model).
 
 # Question boundary
 

@@ -2,7 +2,7 @@
 title: HAPI 新 session 漏傳 Auto 會卡在工具核准
 scope: tools/hapi
 status: active
-updated: 2026-12-22
+updated: 2026-12-25
 created: 2026-08-26
 ---
 
@@ -15,5 +15,7 @@ created: 2026-08-26
 - 0.35 的工具和封存路徑見 [peer CLI 對照](peer-cli-0-35-command-changes.md)。驗證 Skillshare 部署時，查發布 commit 是 source 的 ancestor，再查實際 target 是否包含規則；乾淨的 detached merge 可合法存在。
 
 - **使用者指定：pi 的 worker session 一律用 `yolo`。** 從 pi 主 session 派工（`spawn_peer`）要明確傳 `permissionMode: "yolo"`；省略會落到 hub 的 peerSpawnDefaults，被工具核准卡住。既有的 session 可用 `hapi set-mode <id> yolo` 補救，輸出 `OK - … is now yolo` 即已改。這是使用者的偏好，優先於上面「依 agent 傳 auto/autoReview」的一般規則。
+
+- **使用者指定：HAPI 的跨 session 功能要直覺，不加防繞過的 guard。** agent 是使用者自己的，開了權限就自己承擔風險。新的 MCP 工具照 `spawn_peer`：不預先核准，由呼叫端自己的 permission mode 決定；不合法的操作交給 hub 拒絕。審查 bot 要求另加授權時，說明理由後不做；假成功和結果錯誤仍要修。
 
 - **使用者指定：不再跑的 peer session 要主動關掉。** 每批 worker 回報並收完結果後，把 idle 的 session 用 `~/.agents/skills/hapi-session-control/scripts/archive-peer.py <id>…` 封存（輸出 `archived` 或 `already_inactive` 才算關閉）；同一時間只留還在跑的線。不要等使用者提醒，也不要把 idle 的 session 留在 `list_peers` 的 active 清單裡。
