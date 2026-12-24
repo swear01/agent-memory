@@ -2,7 +2,7 @@
 title: Native Claude Code 的隔離邊界與 stream 用量口徑
 scope: tools/claude-code
 status: active
-updated: 2026-12-24
+updated: 2026-12-25
 ---
 
 在 Linux 實測 Claude Code 2.1.292 的官方訂閱、`-p --output-format stream-json --include-partial-messages` 流程。
@@ -22,6 +22,16 @@ updated: 2026-12-24
 - 專案的 `AGENTS.md` 會自動讀；`.agents/skills` 仍要 symlink 到 `.claude/skills`。
 - 看得到答案的角色與看不到的角色要用不同的 `HOME`：session 紀錄會引用讀過的檔案，共用就會洩漏。
 - 驗收：在同一個 sandbox 跑 shell，確認答案路徑不存在；跑完再搜尋 `~/.claude/projects/**/*.jsonl`（含 `subagents/`）的工具呼叫。
+
+## 乾淨環境要自己帶成本設定
+
+全新 `HOME` 不會讀到個人的 `settings.json`，長流程要在啟動環境明確設定：
+
+- `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL=1h`：subagent 預設只有 5 分鐘，訂閱也一樣。會停下來等其他 agent、之後再被叫醒的流程，每次過期都整包重寫 context。一口氣做完的短 subagent 維持 5 分鐘較便宜（1 小時的寫入單價高 60%）。
+- `CLAUDE_CODE_PROMPT_CACHE_TTL=1h`：用 API key 時主對話也只有 5 分鐘。
+- `CLAUDE_CODE_AUTO_COMPACT_WINDOW=400000`：文件說預設就是 400K，但 2.1.357 的 headless subagent 曾長到 759K 仍未壓縮，原因未明。設了變數後 subagent 會在約門檻的七到九成壓縮。
+
+驗收看 session 檔：subagent 的 `usage.cache_creation` 應只有 `ephemeral_1h_input_tokens`；壓縮會留下 `compactMetadata`（可暫設 100000 並讀大檔測試）。成本異常時，比對兩次 request 的間隔與 `cache_creation_input_tokens`：間隔超過 TTL 又大量寫入就是過期重寫。
 
 ## 用量與結束判斷
 
