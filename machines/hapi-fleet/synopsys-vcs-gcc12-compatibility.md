@@ -5,7 +5,7 @@ project: dvlab-mis
 status: active
 confidence: high
 created: 2026-08-25
-updated: 2026-12-21
+updated: 2026-12-25
 tags:
   - synopsys
   - vcs
@@ -34,6 +34,10 @@ tags:
 - 共用 VCS Bash 設定在 PATH 最前面加入一個共享 `vcs-gcc12` shim directory；其中 `gcc`、`g++` 分別指向各主機的 `/usr/bin/gcc-12`、`/usr/bin/g++-12`，並讓 `VCS_CC` 指向 shim。
 - 2026-09-14 起五台入口是 `/apps/bin/vcs`（舊 `/usr/local/bin/vcs` 已刪）。任何正常 login PATH 的 Bash、zsh 或 fish 帳號都可直接執行 `vcs`；launcher 在子程序內 source `vcs.sh`（含 vcs-gcc12 shim）後 exec vendor binary，不會改變使用者 shell 的全域 compiler。
 - Valkyrie 原本缺少 license hostname resolution；補齊主機解析後，授權連線與 smoke test 均恢復。記憶不保存授權伺服器 IP、帳密或 license 內容。
+
+# Bubblewrap 內的 VCS 連結錯誤
+
+Ubuntu 主機能跑、Bubblewrap 內 VCS 2026.03 卻在連結 simv 時報 `libvcsnew.so: undefined reference`（例如 `snpsGroupGetActive`、`vfs_timestamp`），先比較兩邊的 g++ 連結命令。沙箱若缺少 `-Wl,--no-as-needed`，檢查 Ubuntu 版本辨識：本例只掛 `/etc/os-release` 不夠，唯讀補掛主機的 `/etc/lsb-release` 後即可連結。另確認 `awk` 經 alternatives 的連結目標在沙箱內存在。以同一份最小 Verilog 在沙箱內執行 `vcs -full64 top.v -o simv` 和 `./simv`，核對預期輸出；僅查執行檔或版本不能驗證授權及連結。
 
 # 驗證邊界
 
