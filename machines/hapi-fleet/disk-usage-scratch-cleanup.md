@@ -16,6 +16,7 @@ tags: [hapi, storage, cleanup, var-tmp, hub, sqlite]
 ## /var/tmp 清理邊界
 
 - 主要來源是 SCE／AIG／`r1540_*` sweep 的 task 目錄（每個數百 MB 到數 GB）。`r1540_w1e_dbt100_score_*`、`*_cts_oc_*` 常有仍在跑的 process 以它們為 cwd，不能只憑目錄名稱刪；動之前掃 `/proc/*/cwd` 與 `/proc/*/fd/*`，保護所有命中的 top-level 目錄。
+- 列刪除清單給使用者前，先用 QMD 和 `grep` 在 `~/agent-memory` 搜每個路徑。有筆記要求保留的，在請使用者同意時就寫明，不要刪完才發現。
 - 永遠保留：`hapi-*`（各機本機 HAPI_HOME 與 mazu hub）、`qmd-memory-*`、`*-archive-*`（SCE 證據搬移區）、`swear01-codex-sqlite`、`home-cleanup-*`、`systemd-*`、dot 開頭目錄，以及 `~/agent-memory` 內明文引用作為證據的 `/var/tmp/...` 路徑（例如 `xm-duty-gpt`）。SCE 的 `*-tmp-archive-20261130` 已於 2026-12-25 依使用者指示刪除。
 - 安全批次是「整棵樹 7 天內沒有寫入、且無任何 live process 引用」的舊 top-level 目錄。即使還有 <7 天的 r1540 目錄，這仍可能替還在跑的大型 sweep 釋放可觀空間。大於 7 天的目錄大小用 `du -sx -BM`，用最深 4 層內最大 mtime 算齡。刪完以 `df -h /` 逐台記錄前後，並確認 mazu Hub `/health` 200 與 `hapi-hub`/`hapi-runner`/`hapi-tunnel` 為 active。
 - 刪除時可能遇到別人或 root 擁有的子目錄或 Docker／annotations 造成的 `Permission denied`/`Operation not permitted`，只回報殘留大小；不要為此加 sudo 或改權限。

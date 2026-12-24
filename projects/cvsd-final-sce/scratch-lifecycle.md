@@ -34,7 +34,7 @@ CVSD SCE 的新票照這條規則用暫存目錄；已在跑的票在交接點�
 - 打包後讀回壓縮檔，逐檔比對 SHA-256，全部相符才刪原檔。NFS 上時間取決於檔案數而不是容量。
 
 ## 舊 /tmp 證據已刪除
-- 台帳引用的 `valkyrie:/tmp/<name>`、`cthulhu:/tmp/<name>` 和它們在 `/var/tmp/*-tmp-archive-20261130/` 的副本都已依使用者指示刪除，不要再找。四台 `/var/tmp` 的 v2–v5 與 v7 分支試跑也已刪除，只留 `v7`、`v7layA`、`v7ver`、`v7pack79`、`v7gups_home`。
+- 台帳引用的 `valkyrie:/tmp/<name>`、`cthulhu:/tmp/<name>` 和它們在 `/var/tmp/*-tmp-archive-20261130/` 的副本都已依使用者指示刪除，不要再找。四台 `/var/tmp` 的 v2–v5 與 v7 分支試跑也已刪除，只留 `v7`、`v7layA`、`v7ver`、`v7pack79`，評分結束後才清。gups 上已沒有 CVSD 檔案。
 - 其中的 `.md` 紀錄在 `~/.local/share/cvsd-history-notes-20261225/`。
 
 ## DC 失敗後殘留進程（約 24GB 佔用，scratch 已刪）
