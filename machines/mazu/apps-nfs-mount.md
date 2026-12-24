@@ -4,7 +4,7 @@ scope: machines/mazu
 machine: mazu
 status: active
 created: 2026-09-11
-updated: 2026-12-21
+updated: 2026-12-24
 tags:
   - nfs
   - apps
@@ -14,7 +14,7 @@ tags:
 # 結果
 
 - 2026-09-11 已在 Mazu 把 Gaia share `192.168.1.200:/volume1/apps` 掛到 `/apps`，`FSTYPE=nfs4`，`vers=4.1`，`rsize=32768,wsize=32768`（與現役 home NFS 相同）。
-- 現行 fstab 使用 `rw,hard,vers=4.1,rsize=32768,wsize=32768,_netdev,nofail,x-systemd.automount`。`nofail` 避免 NAS 暫時不見時卡開機；`x-systemd.automount` 讓第一次存取才掛。
+- 現行 fstab 使用 `rw,hard,rsize=32768,wsize=32768,_netdev,nofail,x-systemd.automount,vers=4.0`（下次重開生效，原因見 [[machines/cthulhu/nfs-test-stateid-storm]]）。`nofail` 避免 NAS 暫時不見時卡開機；`x-systemd.automount` 讓第一次存取才掛。
 - 目錄 `/apps/bin`、`/apps/etc`、`/apps/cad` 已建立，POSIX `755`。沒有建立 `/usr/cad`，沒有改 `nfs-home`。
 - SSH 管理帳號仍是 `swear02`（`su_mazu`），sudo NOPASSWD。
 

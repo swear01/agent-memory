@@ -4,7 +4,7 @@ scope: machines/gaia
 machine: gaia
 status: active
 created: 2026-09-11
-updated: 2026-12-22
+updated: 2026-12-24
 tags:
   - synology
   - dsm
@@ -23,6 +23,8 @@ DSM 管理頁可登入時，Linux 客戶端可能仍在恢復 NFS。每個階段
 
 - Gaia 的管理面是 DSM Web API，不是 SSH。LAN `192.168.1.200` 的 22、23 與常見替代 SSH port 都是 connection refused；`:5000` / `:5001` 可連。
 - 登入用 `SYNO.API.Auth` version 6、`account=dvlab`、`session=Core`、`format=sid`。自動登入從憑證庫注入帳密。
+- DSM 7.4.1 上把 SID 放在 `_sid` 參數，後續呼叫會回 `119`。改用 `format=cookie` 加 `enable_syno_token=yes` 登入，之後以名為 `id` 的 cookie 帶 SID，並加上 DSM 的 CSRF 標頭。
+- 支援單要用 DSM 內登入的 Synology 帳號送出，送出前先確認那個帳號是誰的。
 - 瀏覽器 cookie `_SSID` 不是已登入 SID。`SYNO.Core.Desktop.Initdata` 回 `isLogined=false` 時必須重新 login。
 
 ## apps share 與 NFS 規則
