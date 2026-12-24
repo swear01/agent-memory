@@ -2,7 +2,7 @@
 title: CVSD SCE 票的暫存目錄規則與 launcher
 scope: projects/cvsd-final-sce
 status: verified
-updated: 2026-12-22
+updated: 2026-12-24
 ---
 
 CVSD SCE 的新票照這條規則用暫存目錄；已在跑的票在交接點補上。使用者授權了這個根本作法（「你可以治本就好」），但授權不包含清除 cthulhu /tmp 現有的 sce* 目錄。
@@ -13,7 +13,7 @@ CVSD SCE 的新票照這條規則用暫存目錄；已在跑的票在交接點�
 - 做法：
   1. 工作目錄放磁碟（/var/tmp 或 ~/.local/state），不放 /tmp。
   2. 生命週期交給 launcher。結束時同一個 trap 先把證據小檔（sha256、log、rpt、txt、csv、md、tcl、sdc、f，≤5 MiB）留到證據目錄並寫 EVIDENCE.sha256，再刪掉 scratch 和其中的大檔複本。
-  3. 基準輸入用唯讀 hardlink 或 symlink 引用，不用 cp -a。VCD/FSDB 只 dump 需要的區段，跑完即刪。
+  3. 基準輸入用唯讀 hardlink 引用；跨磁碟才複製實體檔。不要用 symlink，使用者不接受，而且清理後會斷掉。VCD/FSDB 只 dump 需要的區段，跑完即刪。
 
 ## Launcher 用法
 - 位置：CVSD repo 的 `tools/sce-run/sce-run.sh`（branch main-codex）。
@@ -22,6 +22,16 @@ CVSD SCE 的新票照這條規則用暫存目錄；已在跑的票在交接點�
 
 ## 機器：不要派到 zeus
 - zeus 已停用（使用者指示）。SCE 新票不得派到 zeus；改用 valkyrie、mazu、athena、cthulhu（cthulhu 的工作目錄放 /var/tmp）。
+
+## 舊實驗已封存，原路徑不存在
+- `~/cvsd_final`、`~/cvsd_final_apr`、`~/.local/state` 的 r1540x／rtl94／sce*（sce356 除外）原檔已刪，壓縮備份在 `~/.local/share/cvsd-old-experiments-20261224/`；工作站的舊試跑在 `cvsd-old-trials-20261224/`，舊紀錄在 `cvsd-old-logs-20261224/`。
+- 筆記或腳本引用這些路徑時，照各資料夾的 README.md 找檔並解開。最終證據在 `~/.local/share/cvsd-final-evidence/`。評分結束前這四個資料夾都不要刪。
+
+## 清理實驗資料夾前先處理連結
+- 症狀：刪掉舊實驗後，保留資料夾裡的 symlink 斷掉。Innovus `saveDesign` 的 `.dat` 也含指向外部元件庫的 symlink。
+- 刪除前在所有主機找出指向待刪路徑的 symlink，換成雜湊相符的實體檔，再複查一次。換入製程檔的資料夾先改成 700。
+- 工具暫存的 symlink 可能指回自己（例如 `.GenusRestruct_apr.log`），遞迴複製會一層套一層；先排除並列清單。
+- 打包後讀回壓縮檔，逐檔比對 SHA-256，全部相符才刪原檔。NFS 上時間取決於檔案數而不是容量。
 
 ## 舊 /tmp 證據的位置
 - valkyrie 舊 SCE 證據已搬到 /var/tmp/valkyrie-tmp-archive-20261130/<name>，清單在 MOVED.list。第二輪搬入同一 archive，清單在 MOVED2.list，同名項目加 .dup2 後綴。原位置沒有 symlink。
