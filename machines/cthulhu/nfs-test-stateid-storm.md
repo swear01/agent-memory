@@ -1,9 +1,9 @@
 ---
-title: cthulhu 與 mazu 的 NFSv4.1 TEST_STATEID 風暴
+title: 實驗室主機的 NFSv4.1 TEST_STATEID 風暴
 scope: machines/cthulhu
-machine: [cthulhu, mazu]
-status: mazu production mounts restored to NFSv4.1, long-term recurrence unverified
-updated: 2026-12-22
+machine: [cthulhu, mazu, athena]
+status: recurs on DSM 7.4.1 Update 2, athena set to NFSv4.0 from its next boot
+updated: 2026-12-24
 tags: [nfs, nfsv4.1, delegation, test_stateid, kernel-module, synology]
 ---
 
@@ -24,10 +24,11 @@ Gaia 升到 DSM 7.4.1-90080 Update 2 後，mazu 的正式 `/home` 和 `/apps` �
 ## 復發特徵與判斷
 
 - mazu 復發時成功的 SEQUENCE 全帶 `0x40 SEQ4_STATUS_RECALLABLE_STATE_REVOKED`，但被取樣的 TEST_STATEID 都仍有效。
-- 找到 revoked stateid 後才可用 FREE_STATEID 確認。
-- Linux NFSD 有一個能解釋此現象的伺服器修正。要確認 NAS 是同一缺陷，需查 callback 回覆與伺服器的 delegation 狀態。
+- athena 在 DSM 7.4.1 Update 2 上復發，追蹤到 `nfs4_cb_recall error=-10001 (BADHANDLE)`，符合 NAS 端缺陷 CVE-2026-99369（上游修正 `bbfa823f624d`）：用戶端沒有該 delegation 紀錄，NAS 仍留在 revoked 清單，FREE_STATEID 永遠不會來。
+- 重現證據：在 tracefs instance 開 `nfs4_sequence_done` 和 `nfs4_cb_recall`，看 `status_flags=0x40` 比例與 recall 的 BADHANDLE／BAD_STATEID。
+- 復原靠重開用戶端，會再發。athena 的 fstab 已改 `vers=4.0`（4.1 才有 TEST_STATEID），重開後用 `findmnt` 確認，再觀察是否穩定。
 - 避免全域停用 NAS leases，這會影響所有 client。[RFC 8881 §18.46.3](https://www.rfc-editor.org/rfc/rfc8881.html#section-18.46.3) · [NFSD 修正](https://github.com/torvalds/linux/commit/bbfa823f624d)
-- DSM 7.4.1 Update 2 上的短測通過，不證明韌體已消除長時間運行後的風暴。更新與用戶端復原流程見 [[machines/gaia/dsm-api-apps-share]]。
+- DSM 7.4.1 Update 2 沒有修好風暴。更新與用戶端復原流程見 [[machines/gaia/dsm-api-apps-share]]。
 
 ## NAS 韌體
 
