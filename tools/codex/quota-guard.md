@@ -2,10 +2,12 @@
 title: Codex quota guard 與停工提示
 scope: tools/codex
 status: active
-updated: 2026-12-21
+updated: 2026-12-24
 ---
 
 保留既有點數時，從 transfer_MAC 的 scripts/sync-ai-agent-configs.py 執行 render-codex-quota（PR #125）。共用家目錄一次。Codex CLI 0.177.3 用 hooks/list 驗證三個命令 enabled、trusted，再逐機執行命令；變更路徑或 hook 順序後複查。已開程序未必熱載入。
 
-- UserPromptSubmit 和 PreCompact 即時讀 account/rateLimits/read 的 codex 額度。primary 可能只有週額度，檢查所有可用視窗。已用至少 99%（使用者指定剩 1% 才攔，剩 2% 放行）時，擋新提示與壓縮。查詢失敗重試一次，仍失敗則沿用 5 分鐘內最近有效判定，缺少或過期時放行。不要把未知狀態寫成停工，舊版 stop 已無法區分低額度與查詢失敗。這是本機保留量，無法保證零扣點。
-- [Codex hooks](https://learn.chatgpt.com/docs/hooks) 的 PreModelRequest 僅作診斷。PostToolUse 用 additionalContext 指示停止，正常判定最多快取 20 秒。不要用 decision block 取代工具結果。模型仍需讀取提示，已送出與並行的請求都可能扣點。
+- Codex 每次回覆後都把額度寫進 session 記錄（`token_count` 事件的 `rate_limits`），hook 從輸入的 `transcript_path` 讀它，約 0.05 秒，再與各 session 共用的 `.cache` 取較新者。不要改回每次提示都啟動 app-server 查詢：平常 0.5–1 秒，NFS 卡住時可達 15 秒，HAPI 的訊息會停在等待區直到 hook 結束。
+- 只有沒有紀錄、額度已重設、紀錄顯示該停，或已用至少 90% 且紀錄超過 5 分鐘時才即時查 account/rateLimits/read。擋下前一定要即時確認，因為被擋的 session 不會再產生新紀錄。
+- 已用至少 99%（使用者指定剩 1% 才攔，剩 2% 放行）時，擋新提示與壓縮。primary 可能只有週額度，檢查所有可用視窗。即時查詢失敗重試一次，仍失敗則沿用 5 分鐘內的紀錄，沒有就放行；不要把未知狀態寫成停工。這是本機保留量，無法保證零扣點。
+- [Codex hooks](https://learn.chatgpt.com/docs/hooks) 的 PreModelRequest 僅作診斷。PostToolUse 用 additionalContext 指示停止，看到的是前一次回覆的額度。不要用 decision block 取代工具結果。模型仍需讀取提示，已送出與並行的請求都可能扣點。
