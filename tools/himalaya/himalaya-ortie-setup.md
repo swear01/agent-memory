@@ -4,7 +4,7 @@ scope: tools/himalaya
 tool: himalaya
 status: active
 created: 2026-10-20
-updated: 2026-12-23
+updated: 2026-12-24
 tags:
   - himalaya
   - ortie
@@ -26,6 +26,7 @@ tags:
 - Token 存 macOS Keychain：`storage.read.command = ["security","find-generic-password","-s","ortie","-a","<acct>","-w"]`、`storage.write.command = 'security add-generic-password -U -s ortie -a <acct> -w "$(cat)"'`。NTU 密碼存 `-s himalaya -a ntu`。
 - 搜尋用 `himalaya envelope search -a <acct> -m inbox --sort newest-first 'subject:關鍵字 date:2026-09..'`；`envelope list` 不收查詢字串，會報 `unexpected argument`。寄件備份用 `-m sent` 另外查。
 - 附件直接用 `himalaya -a <acct> message compose -t … -s … --body … --attach <file> --send`，不需要 `mml`。驗證用 `envelope list -m sent` 與 `attachment list -m sent <id>`。
+- 3.0.0 實測可用：`himalaya message compose -a <acct> --to <addr> --subject <text> --body-file <path> --send`，多行中文內文用 `--body-file` 最穩；Gmail 會自動存寄件備份，不用加 `--save`。
 - Claude Code `~/.claude/settings.json` 加 `permissions.ask: ["Bash(himalaya *send*)"]`，寄信一律跳確認。
 
 ## 陷阱
