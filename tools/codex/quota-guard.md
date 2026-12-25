@@ -5,7 +5,7 @@ status: active
 updated: 2026-12-26
 ---
 
-保留既有點數時，從 transfer_MAC 的 scripts/sync-ai-agent-configs.py 執行 render-codex-quota。共用家目錄一次。Codex CLI 0.177.3 用 hooks/list 驗證三個命令 enabled、trusted，再逐機執行命令；變更路徑或 hook 順序後複查。已開程序未必熱載入。
+保留既有點數時，從 transfer_MAC 的 scripts/sync-ai-agent-configs.py 執行 render-codex-quota。共用家目錄一次。swear02 只在 zeus 使用（HAPI runner），只在那裡安裝和驗證；在其他主機啟動它的 Codex 會觸發首次索引，被逾時中斷後約 15 分鐘開不起來。Codex CLI 0.177.3 用 hooks/list 驗證三個命令 enabled、trusted，再逐機執行命令；變更路徑或 hook 順序後複查。已開程序未必熱載入。
 
 - Codex 每次回覆後都把額度寫進 session 記錄（`token_count` 事件的 `rate_limits`），hook 從輸入的 `transcript_path` 讀它，約 0.05 秒，再與各 session 共用的 `.cache` 取較新者。不要改回每次提示都啟動 app-server 查詢：平常 0.5–1 秒，NFS 卡住時可達 15 秒，HAPI 的訊息會停在等待區直到 hook 結束。
 - 只有沒有紀錄、額度已重設、紀錄顯示該停，或已用至少 90% 且紀錄超過 5 分鐘時才即時查 account/rateLimits/read。擋下前一定要即時確認，因為被擋的 session 不會再產生新紀錄。
