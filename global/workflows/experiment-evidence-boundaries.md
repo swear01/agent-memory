@@ -10,7 +10,7 @@ tags:
   - verification
   - fail-closed
 created: 2026-08-20
-updated: 2026-12-21
+updated: 2026-12-26
 ---
 
 - **程式有輸出，不代表證明有效。** 由生成器產生的候選先查語法、型別和 SAT／SMT；invariant 須依原模型驗證 initiation、consecution 與目標性質，vector 則用對應的等價性。保留原 verifier 的狀態空間，未驗的猜測不能變成限制條件。
@@ -19,3 +19,4 @@ updated: 2026-12-21
 - **Smoke 零筆、parser 壞掉或 request 根本沒送，卻算 verifier outcome。** 把 provider、transport、parser、resource 和 telemetry failure 分開記錄。Fallback 如實標示。Dry run 只驗命令建構；replay miss 只驗路徑已到。兩組對照各自跑現行產物，確認 common base 的非實驗行為一致。
 - **IDs 與雜湊相同，但衍生 manifest 丟了欄位。** 若宣稱保留 row identity，就比較完整原始物件；另外證明集合互斥及聯集。對有損版本留證據、版本化修正。折疊同一 NFS 或 exact duplicate，衝突測量保留個別來源。
 - **掃程序或指令列拿到密鑰。** 發布前掃並就地替換敏感值，留範圍與前後 hash，驗證實驗語意、結果與負載數據未變。原始 snapshot 留在受控來源。
+- **修了受測輸入，分數卻當成正式結果。** 規格可能有錯也是實驗要測的一部分，正式實驗一律用原始規格。「修實驗」只包含執行程式、評分器和環境。開跑前記下輸入的雜湊，跑完核對。發現規格有錯時先回報；要跑修正版須先問，並標成診斷，不和正式分數比較。流程自己在該次 run 的副本上補規格是正常行為，但下一次仍要從原始輸入開始，兩組的 oracle 模式也要相同。
