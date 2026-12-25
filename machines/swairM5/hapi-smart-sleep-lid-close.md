@@ -19,7 +19,7 @@ updated: 2026-12-26
 - Cowork 和一般雲端聊天沒有這個訊號。
 - 長時間沒有 transcript 更新時可能會睡著。電池供電並放進包包時，工作持續中要留意發熱。
 - root LaunchDaemon `xyz.hapi.smart-sleep-helper`（`/Library/Application Support/HAPI/hapi-smart-sleep-helper.sh`）把超過 20 秒的 state 視為過期，退出時也會重設 `disablesleep 0`。直接手動設值可能幾秒後被校正。
-- 只解除 `disablesleep` 不會讓已闔蓋的 Mac 睡著：App 的 display assertion（例如 Antigravity 的 `NoDisplaySleepAssertion`）會擋住 idle sleep。所以 helper 在闔蓋且用電池時，會在下列狀況持續約 30 秒後執行 `pmset sleepnow`：工作閒置且沒有實體外接螢幕；或電量低於 20%，此時工作中、手動倒數或外接螢幕都不例外。
+- 只解除 `disablesleep` 不會讓已闔蓋的 Mac 睡著：App 的 display assertion（例如 Antigravity 的 `NoDisplaySleepAssertion`）會擋住 idle sleep。所以 helper 在闔蓋且用電池時，會在下列狀況持續約 30 秒後執行 `pmset sleepnow`：工作閒置且沒有實體外接螢幕；或電量低於 10%，此時工作中、手動倒數或外接螢幕都不例外。
 - 闔蓋仍耗電時，先看 `/var/log/hapi-smart-sleep.log` 有沒有 `lid closed on battery, sleeping now (idle|low-battery)`，再用 `pmset -g log` 確認有 `Entering Sleep`。沒有就查是哪個工作讓 state 一直是 `1`。背光為 0 不代表已睡眠。
 - 判斷實體外接螢幕用 `ioreg -r -c DCPAVServiceProxy -d 1` 的 `"Location" = "External"`；`HAPI Virtual Display` 不會出現在這裡。
 - 改 helper 要用 `sudo install` 覆蓋 root 版本，再 `sudo launchctl kickstart -k system/xyz.hapi.smart-sleep-helper`。用 `cmp` 比對兩份檔案確認已部署。
