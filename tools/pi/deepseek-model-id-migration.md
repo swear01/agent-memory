@@ -6,7 +6,7 @@ tool: pi
 status: active
 confidence: high
 created: 2026-09-11
-updated: 2026-12-22
+updated: 2026-12-26
 tags: [pi, deepseek, gateway, fleet, swop, allowlist, models]
 ---
 
@@ -30,7 +30,8 @@ Pi 的可用模型在每個 home 的 `~/.pi/agent/` 由兩處共同決定，只�
 
 Fleet homes：Mac、mazu（athena 共用）、cthulhu（valkyrie 共用）、su_zeus、oracle、swop（Windows，`ssh -o HostName=100.69.9.16 swop`，公網 IP 常 timeout）。Python 腳本用 `ssh host python3 - < script` 推送，swop 用 `python -`。各機 codex OAuth refresh token 各自獨立。
 
-- 2026-12-13：GPT 改為 `gpt-6.3-astra`、`gpt-6.2-sol`、`gpt-6.1-terra`、`gpt-6-luna`（與 Codex allowlist 相同），保留 `gpt-daybreak-blue-latest`，移除 muse 與 ninfer。
+- 2026-12-13：GPT 改為 `gpt-6.3-astra`、`gpt-6.2-sol`、`gpt-6.1-terra`、`gpt-6-luna`（與 Codex allowlist 相同），移除 muse 與 ninfer。
+- 2026-12-26：移除 `gpt-daybreak-blue-latest`。要改四個 live 檔：`settings.json`、`model-filter.json`、`strict-model-allowlist.ts`，以及不在 repo 快照內的 `models.json`。
 - 五個 home（Mac、mazu NFS、zeus 的 swear02、oracle、swop）預設是 `openai-codex/gpt-6.3-astra`。極簡 prompt 由 `extensions/minimal-harness.ts` 只套用在 Astra／Sol，DeepSeek 等其他模型保留 Pi 原廠 prompt。
 
 ## Gateway、舊 session 與復原
