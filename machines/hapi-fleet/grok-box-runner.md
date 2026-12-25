@@ -12,7 +12,8 @@ tags: [hapi, grok, grok-bot, gbot, runner, upgrade, supervisor, offline]
 
 ## 連線
 
-只能從裝有 `gbot` 的 Mac 請名為 `HAPI` 的 Bot 在 box 上執行：
+- 在線時：直接從 HAPI 對 `machine=grok`、目錄用它的家目錄開 session（`spawn_peer`），優先用這個。已確認 OpenCode 能回覆；由這種 session 升級自己的 runner 尚未試過，下面的 TERM 步驟會不會連帶停掉它也未知。
+- 離線時：`spawn_peer` 回 `no hub machine matched machine=grok`。改從裝有 `gbot` 的 Mac 傳訊息給名為 `HAPI` 的 Bot，請它在 box 上執行：
 
 ```bash
 n=$(uuidgen); gbot send HAPI --client-nonce "$n" '<指令>' >/dev/null
