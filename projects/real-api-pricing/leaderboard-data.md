@@ -32,4 +32,6 @@ A board is named in many places. Search the old id across `scripts config data/i
 
 - Chart build fails with missing `sharp` in a new worktree: run `npm ci` in the repository root first. It also needs matplotlib, from a venv.
 - Generated files are built by CI. Before committing: `git checkout -- data/adopted.csv derived charts`, then check `git status` for untracked charts.
+- The README charts on main change only when the PR from `bot/rebuild-artifacts` is merged. It opens without any CI run, because the workflow token does not trigger CI: close and reopen it, trigger the review, then merge. Its static charts use $/MTok on purpose.
+- Look at the rebuilt PNGs of a changed board. The chart checks do not catch labels that lost the model name, and a check piped into `tail` hides its exit code.
 - After the merge, open the live site and check the board list; a green deploy does not prove the data changed.
