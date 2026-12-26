@@ -2,7 +2,7 @@
 title: real-api-pricing leaderboard sources, merging and rebuild pitfalls
 scope: repository swear01/real-api-pricing (fork of Fei-Craft/real-api-pricing)
 status: verified
-updated: 2026-12-26
+updated: 2026-12-27
 ---
 
 # real-api-pricing leaderboards
@@ -13,6 +13,7 @@ Before saying a board "has no cost per task" or "only one reasoning effort", che
 
 - Artificial Analysis: `https://artificialanalysis.ai/api/evaluations/<slug>/models` returns every model × reasoning effort with score, tokens and total evaluation cost. Cost per task = total ÷ number of tasks (Terminal-Bench 66, Omniscience 3000); recheck the task count when the benchmark version changes.
 - Vals AI: the page's props lack the effort. The page also loads `/_astro/benchmark_view_*.json`, whose rows have `reasoning_effort` or `compute_effort` and cost per test. The hash in the name changes, so read it from the page.
+  Its leaderboards hold one effort per model. Lower efforts exist only in the study `https://www.vals.ai/research/reasoning-effort` (records are inside its `EffortScatter.*.js`). Do not mix them into the boards: they use older benchmark versions and about half the tasks, so a low effort can outscore the leaderboard's max.
 - Arena boards publish one setting for most models; missing efforts there cannot be collected.
 
 `scripts/refresh_leaderboards.py` does all of this and writes dated archives to `data/research/`, which are append-only.
