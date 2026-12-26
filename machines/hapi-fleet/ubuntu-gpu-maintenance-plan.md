@@ -5,7 +5,7 @@ project: hapi
 status: active
 confidence: high
 created: 2026-08-22
-updated: 2026-12-22
+updated: 2026-12-27
 tags:
   - ubuntu
   - nvidia
@@ -28,7 +28,7 @@ tags:
 ## Driver/library version mismatch
 
 - 若出現 `Driver/library version mismatch`，比對 loaded `/proc/driver/nvidia/version`、當前及預定 kernel 的 on-disk modinfo、userspace NVML/libcuda symlink、APT/DKMS 和 journal。未重開的舊模組可能與新 library 不合。
-- Mazu 使用 Ubuntu 預編譯 `linux-modules-nvidia-*`，空 DKMS 清單不證明沒裝。Firmware package 版本也不證明 active driver。
+- Zeus 使用 Ubuntu 預編譯 `linux-modules-nvidia-*`，空 DKMS 清單不證明沒裝。新 kernel 的預編模組可能要求更新的 driver，而該 driver 沒有現役 kernel 的模組。先裝會讓 GPU 停用到重開，所以只先下載，重開前才一起安裝。Firmware package 版本也不證明 active driver。
 - 2026-12-07 起 Ada 四主機改用 NVIDIA repo 的 DKMS 版（見下）。安裝後重開前 `nvidia-smi` 必然 `Driver/library version mismatch`，屬預期。新 kernel 要等 DKMS 編完才能重開，用 `dkms status` 核對。
 
 ## 維護與重開

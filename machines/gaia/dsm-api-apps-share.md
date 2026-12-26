@@ -4,7 +4,7 @@ scope: machines/gaia
 machine: gaia
 status: active
 created: 2026-09-11
-updated: 2026-12-24
+updated: 2026-12-27
 tags:
   - synology
   - dsm
@@ -30,8 +30,8 @@ DSM 管理頁可登入時，Linux 客戶端可能仍在恢復 NFS。每個階段
 ## apps share 與 NFS 規則
 
 - 建立獨立 share `apps`，File Station `real_path` 為 `/volume1/apps`。隱藏網路芳鄰、關閉資源回收筒。
-- NFS 規則只加在這個 share：LAN `.201` `.202` `.203` `.204` `.207` 五台，`rw`、`root_squash=root`（DSM「No mapping」）、`sys`、`crossmnt=true`。客戶端路徑：`192.168.1.200:/volume1/apps`。
-- 不要改全域 NFS 服務，也不要寫 `nfs-home` 規則。用 `showmount -e` 核對：`/volume1/apps` 只有這五台，`/volume1/nfs-home` 仍保留既有的 `.206`。
+- NFS 規則只加在這個 share：LAN `.201` `.202` `.203` `.204` `.207` `.205` 六台，`rw`、`root_squash=root`（DSM「No mapping」）、`sys`、`crossmnt=true`。客戶端路徑：`192.168.1.200:/volume1/apps`。
+- 不要改全域 NFS 服務，也不要寫 `nfs-home` 規則。用 `showmount -e` 核對：`/volume1/apps` 只有這六台，`/volume1/nfs-home` 仍保留既有的 `.206`。
 
 ## 權限陷阱：新 share 的 ACL 讓一般使用者無法存取
 
@@ -47,5 +47,6 @@ DSM 管理頁可登入時，Linux 客戶端可能仍在恢復 NFS。每個階段
 - 建立 share：HTTPS 呼叫 `SYNO.Core.Share` `create`，`name` 與 `shareinfo` 用 JSON。此版 DSM 的 `validate_set` 可能回 `3300`，但 `create` 仍可成功，以後續 `get` / File Station / `showmount` 為準。
 - NFS 規則：`SYNO.Core.FileServ.NFS.SharePrivilege` `load` 讀取，`save` 整份 `rule` 列表覆寫。只對目標 `share_name` 呼叫 `save`。版本 1 格式（`share_name` + `rule`）；整份覆寫後重新 load 比對。
 - `root_squash=root` 對應 GUI「No mapping」，與現役 `nfs-home` 相同；不要改成 all-squash。
-- 不要用 `192.168.1.201/29` 當 apps 匯出：會把 NAS `.200` 與未列入的 `.205`/`.206` 一併納入。
+- 不要用 `192.168.1.201/29` 當 apps 匯出：會把 NAS `.200` 與未列入的 `.206` 一併納入。
+- 只有 Mac 有 `vault`。Mac 不在實驗室網路時，可經現有 SSH alias 轉送 DSM，做法見 [[tools/ssh/port-forward-controlpersist-leak]]。送密碼前，先和實驗室主機上取得的 TLS SHA-256 指紋比對。
 - `nfs-home` 規則現為 `.201`–`.207` 共七台（`.54` 已換成 `.205`）。
