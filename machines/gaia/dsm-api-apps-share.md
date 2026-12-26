@@ -31,22 +31,23 @@ DSM 管理頁可登入時，Linux 客戶端可能仍在恢復 NFS。每個階段
 
 - 建立獨立 share `apps`，File Station `real_path` 為 `/volume1/apps`。隱藏網路芳鄰、關閉資源回收筒。
 - NFS 規則只加在這個 share：LAN `.201` `.202` `.203` `.204` `.205` `.207` 六台，`rw`、`root_squash=root`（DSM「No mapping」）、`sys`、`crossmnt=true`。客戶端路徑：`192.168.1.200:/volume1/apps`。
-- 不要改全域 NFS 服務，也不要寫 `nfs-home` 規則。用 `showmount -e` 核對：`/volume1/apps` 只有這六台，`/volume1/nfs-home` 仍保留既有的 `.206`。
+- 不要改全域 NFS 服務，為 `apps` 加規則時也不要寫 `nfs-home`。用 `showmount -e` 核對：`/volume1/apps` 只有這六台，`/volume1/nfs-home` 仍保留既有的 `.206`。
 
 ## 權限陷阱：新 share 的 ACL 讓一般使用者無法存取
 
 - 新建 share 的 File Station POSIX 是 `777`，並開著 DSM 預設 ACL。Mazu 以 NFSv4 掛上後，`ls` 可能仍顯示 `drwxrwxrwx`，但 `stat` 是 `000`、`getfacl` 是 `user::--- / group::--- / other::---`，一般使用者 `ls`/`touch` 會 `Permission denied`。
-- 這不是 export 漏 IP，也不是 `nfs-home` 的問題。不要為了這件事改 `nfs-home`。
+- 這不是 export 漏 IP，不要為此改 `nfs-home`。
 - 原因：新 share 的預設 Windows ACL 在 NFSv4 客戶端對應成 `user::---`。`unite_permission` 是 `false`（進階共用權限未開），所以不是它造成。
 - 修法：在 Mazu 對掛載點執行 `sudo chmod 755 /apps`（NFS 規則為 No mapping）。這會把 POSIX 與 ACL 一併修成 `755` / `user::rwx,group::r-x,other::r-x`。之後其他人可進可讀，寫入要用 sudo。
 - `chmod` 之後，File Station 的 `perm.is_acl_mode` 變 `false`（inode UNIX），`SYNO.Core.ACL` `get` 回 `403`。之後在 NFS 新建的檔案，`getfacl` 會跟 POSIX 一致（例如 `644` → `user::rw-`），不會再 empty-deny。
-- 無效做法：DSM 7.2.1 的 `SYNO.Core.Share` `set` 接受 `shareinfo.is_aclmode=false` 並回 success，但之後 `get` 仍是 `true`。沒有可用的 `convert` / Convert-to-UNIX API。GUI 只有 Action → Convert to Windows ACL（反向，不要按）。share 層 `is_aclmode` 維持 `true`，與 `nfs-home` 相同；不要為了關這個旗標重建 share 或改 `nfs-home`。
+- 無效做法：DSM 7.2.1 的 `SYNO.Core.Share` `set` 接受 `shareinfo.is_aclmode=false` 並回 success，但之後 `get` 仍是 `true`。沒有可用的 `convert` / Convert-to-UNIX API。GUI 只有 Action → Convert to Windows ACL（反向，不要按）。share 層 `is_aclmode` 維持 `true`，與 `nfs-home` 相同，不必處理。
 
 ## 實作要點
 
 - 建立 share：HTTPS 呼叫 `SYNO.Core.Share` `create`，`name` 與 `shareinfo` 用 JSON。此版 DSM 的 `validate_set` 可能回 `3300`，但 `create` 仍可成功，以後續 `get` / File Station / `showmount` 為準。
-- NFS 規則：`SYNO.Core.FileServ.NFS.SharePrivilege` `load` 讀取，`save` 整份 `rule` 列表覆寫。只對目標 `share_name` 呼叫 `save`。版本 1 格式（`share_name` + `rule`）；整份覆寫後重新 load 比對。
+- NFS 規則：`SYNO.Core.FileServ.NFS.SharePrivilege` `load` 讀取，`save` 整份 `rule` 列表覆寫。只對目標 `share_name` 呼叫 `save`。版本 1 格式（`share_name` + `rule`，兩者都用 JSON 編碼）。以 load 的原物件增刪或排序，不要用範本重建，否則會洗掉個別差異；先留備份，存後重新 load 逐欄比對，不符就存回。
 - `root_squash=root` 對應 GUI「No mapping」，與現役 `nfs-home` 相同；不要改成 all-squash。
 - 不要用 `192.168.1.201/29` 當 apps 匯出：會把 NAS `.200` 與未列入的 `.206` 一併納入。
 - 只有 Mac 有 `vault`。Mac 不在實驗室網路時，可經現有 SSH alias 轉送 DSM，做法見 [[tools/ssh/port-forward-controlpersist-leak]]。送密碼前，先和實驗室主機上取得的 TLS SHA-256 指紋比對。
-- `nfs-home` 規則現為 `.201`–`.207` 共七台（`.54` 已換成 `.205`）。
+- `nfs-home` 規則為 `.201`–`.207` 共七條，只有 `.201` 有 `kerberos_integrity=true`，覆寫時要保留。
+- 使用中 `save` 規則不需重啟 NFS；六台客戶端連續讀寫監看時沒有錯誤或停頓。改 `nfs-home` 仍先開監看，並避開主機重開期間。
