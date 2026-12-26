@@ -2,7 +2,7 @@
 title: 大型 AIG 單次 ABC CEC 逾時時用逐替換證明
 scope: projects/aig-gpu
 status: active
-updated: 2026-12-22
+updated: 2026-12-27
 tags: [AIG, ABC, CEC, resub, verification]
 ---
 
@@ -12,7 +12,7 @@ tags: [AIG, ABC, CEC, resub, verification]
 
 整圖 `&cec` 逾時時，先用 `abc -q '&cec -h'` 確認這版有 `-x`，再用 `abc -q "&cec -x INPUT.aig OUTPUT.aig"` 對相同兩個檔案換求解器，核對 `Networks are equivalent`。驗證 resub 窄 cut 排序 的 buggy_ridecore-comb 完整 resyn2rs 輸出時，預設 `&r INPUT.aig; &cec OUTPUT.aig` 逾時，換用上述指令後完成等價證明。兩個指令的讀檔方式也不同，無法只憑這次結果推論求解器的速度。
 
-netcard 的 resyn2 驗收若卡在未分區 CEC，可直接跑 `abc -q "cec -n -p INPUT OUTPUT"` 對原始輸入與量測輸出做分區 CEC。未分區比較超過 20 分鐘仍在跑，分區版完成 2923 個分區並回報等價。保留 `-n` 以固定 PI／PO 順序，結論要核對最後的 `Networks are equivalent`。對分區比較也逾時的電路再使用下面的逐替換證明。 AIG PR #81
+netcard 的 resyn2 驗收若卡在未分區 CEC，可直接跑 `abc -q "cec -n -p INPUT OUTPUT"` 對原始輸入與量測輸出做分區 CEC。未分區比較超過 20 分鐘仍在跑，分區版完成 2923 個分區並回報等價。保留 `-n` 以固定 PI／PO 順序，結論要核對最後的 `Networks are equivalent`。miter 超過約 13.4 M 個物件時 `cec -n -p` 會因整數溢位崩潰（[abc#651](https://github.com/berkeley-abc/abc/issues/651)），這不代表電路不等價。崩潰或逾時的電路再使用下面的逐替換證明。 AIG PR #81
 
 1. 用原始 AIGER 和規範化後的快照做 `cec -n`，固定 PI／PO 順序，保存兩個雜湊。
 2. 取得真正提交的替換集合，扣除因衝突、成環或深度被丟棄的根。對每個根從快照 fanin 重建原函數，再從替換描述建新函數。兩者使用同一組獨立的 cut PI。某個引用走出 cut 而找不到對應 PI 時，該證明失敗。把多個無共享 PI 的切窗放進一對 AIGER，一次位置 CEC 可證一批。
