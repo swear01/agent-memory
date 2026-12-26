@@ -30,7 +30,7 @@ DSM 管理頁可登入時，Linux 客戶端可能仍在恢復 NFS。每個階段
 ## apps share 與 NFS 規則
 
 - 建立獨立 share `apps`，File Station `real_path` 為 `/volume1/apps`。隱藏網路芳鄰、關閉資源回收筒。
-- NFS 規則只加在這個 share：LAN `.201` `.202` `.203` `.204` `.207` `.205` 六台，`rw`、`root_squash=root`（DSM「No mapping」）、`sys`、`crossmnt=true`。客戶端路徑：`192.168.1.200:/volume1/apps`。
+- NFS 規則只加在這個 share：LAN `.201` `.202` `.203` `.204` `.205` `.207` 六台，`rw`、`root_squash=root`（DSM「No mapping」）、`sys`、`crossmnt=true`。客戶端路徑：`192.168.1.200:/volume1/apps`。
 - 不要改全域 NFS 服務，也不要寫 `nfs-home` 規則。用 `showmount -e` 核對：`/volume1/apps` 只有這六台，`/volume1/nfs-home` 仍保留既有的 `.206`。
 
 ## 權限陷阱：新 share 的 ACL 讓一般使用者無法存取
