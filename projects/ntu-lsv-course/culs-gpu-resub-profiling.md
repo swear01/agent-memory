@@ -2,12 +2,13 @@
 title: CULS GPU resub profiling 與開源版基準
 scope: projects/ntu-lsv-course
 status: verified
-updated: 2026-12-21
+updated: 2026-12-26
 tags: [CULS, gpuls, resub, nsight, cuda]
 ---
 
 ## 重現、容量與起點
 
+- **找不到 CULS-fast 在哪。** 實驗室主機共用 NFS `/home`，主 clone 是 `~/CULS-fast`（`main`，含 `abc` 子模組），新工作從這裡開 worktree。沒有就跑 `gh repo clone swear01/CULS-fast ~/CULS-fast -- --recurse-submodules`。`~/.agent-worktrees/CULS-fast-*` 有些是停在舊 commit 的獨立 clone，不要當主 repo；`git worktree list` 可分辨。使用者口誤說「iwls fast」時指的也是它，IWLS 競賽 repo 則是 `~/iwls-contest`。
 - **與 ABC 對齊 CULS-fast 的 pass 序列。** `6e858eb` 的 `gpuls` 用 `abcs resyn2`／`abcs resyn2rs` 展開 ABC 腳本，補 `rf -K 10` 並為 `rw/rf/rs` 開啟 CULS 的 `-l`。若需 CULS-fast 的預設層數設定，改用 `abcs compress2`／`abcs compress2rs`。AIG 的同序列驗收用這兩組旗標，原生腳本帶額外步驟及早停。EPFL `ctrl` 的 `abcs compress2` 與 `abcs resyn2` 都為 114 AND、7 層，輸出通過 `cec -n`。牆鐘用外部計時，`time` 的 `{time} prev cmd:` 可當程序內完成標記，數字是 `clock()` 的 CPU 時間。 [AIG #49](https://github.com/swear01/AIG/pull/49)
 - **混用作者 binary、開源版、CULS-fast 的成果。** 專案入口 `outputs/PROJECT.md`、開源 baseline 在 `outputs/OSS-baseline.md`；外部作者 binary 供重現與 profiling，don't-care 的 SDCCompute／ODCCompute 未開源。舊本機工具鏈 13.3 超 README 支援範圍，用 CUDA 11.8 devel container、GCC 11.4、cmake，`print.cu` 缺 `printf` 宣告可建置傳 `-DCMAKE_CUDA_FLAGS="-include cstdio"`。新 fork 用 `GPULS_CUDA_ARCH` 明確選架構。
 - **rw 分塊變小仍 OOM 或卡在邊界。** 用 `last[]` 差分和 prefix sum 量峰值存活 cut，再算尾端 sort 暫存；已驗規則為 40 B/節點＋64 MB。資源不足走 managed spill，先 `cudaMemPoolTrimTo(pool,0)`。部分 prefetch 會把下一個 pass 擠進溢位。先修 `rwAssign` 非合併清零（每 thread 一組 cut 改成每 thread 一個 int4），再量 PCIe。rf 的大 stack limit 延到 ISOP 前、且早於量剩餘記憶體定 `vSubgTable`。
