@@ -26,7 +26,7 @@ tags:
 
 # 注意
 
-- 剛掛上時若遇 `Permission denied`，先看 `stat`/`getfacl` 是否為 DSM 預設 ACL 造成的 mode `000`。處理方式見 `machines/gaia/dsm-api-apps-share.md`：對 `/apps` 做 `chmod 755`，不要改 `nfs-home`，也不要用 `sudo touch` 當繞過。
+- 剛掛上時若遇 `Permission denied`，先看 `stat`/`getfacl` 是否為 DSM 預設 ACL 造成的 mode `000`。處理方式見 `machines/gaia/new-share-acl-permission-denied.md`：對 `/apps` 做 `chmod 755`，不要改 `nfs-home`，也不要用 `sudo touch` 當繞過。
 
 - 明確 `mount /apps` 後，`apps.mount` 會是 active，`apps.automount` 可能 inactive；這不代表 fstab 沒有生成 automount unit。
 - 後續客戶端不必預先 `chmod`。Fleet 登入與選版見 [EDA 維運](../hapi-fleet/eda-install-inventory.md)。
