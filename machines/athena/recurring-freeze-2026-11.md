@@ -5,7 +5,7 @@ machine: athena
 status: investigating
 confidence: medium
 created: 2026-11-24
-updated: 2026-12-22
+updated: 2026-12-26
 tags: [kernel, freeze, bert, hardware, raptor-lake]
 ---
 
@@ -29,6 +29,7 @@ tags: [kernel, freeze, bert, hardware, raptor-lake]
 - 2026-12-21 約 13:37 整機卡死（uptime 14 天，四個 aig-lab 容器佔滿 CPU 16–31）。journal 直接中斷，無 panic、vmcore、pstore，重開後 BERT 有 1 筆。當時 P-Core 0 降頻隔離有生效，`softirq: huh` 為 0，所以只處理 CPU 0/1 不足以避免 freeze。
 - 同日約 16:35:32 journal 再次中斷（uptime 約 3 小時），無 panic、pstore、BERT。該次開機的 85 筆 segfault 全在這個簇：CPU 22 有 42、CPU 20 有 31、CPU 21 有 12。16:37 重開後，journal 又在 16:40:04 無關機紀錄地中斷，16:41 再開機；分不出是人工 reset 還是又當機。
 - 16:35 那次的證據在 athena `/var/tmp/athena-freeze-20261221-1635/`。13:37 那次與之前的證據在 mazu 本機 `/var/tmp/athena-freeze-20261221/`，含 kernel log、BERT 原始檔、測試程式、`sonnet258.txt`、`astra2/report.md`。
+- 2026-12-26 上午 aig-lab `relay_shallow` 在 athena 四次異常結束（SIGSEGV 或 stack smashing）。其中三次確定在容器 cpuset `16-19,24-31` 內，不是 20–23，也沒有漂移；一次是未修改的舊引擎。同題同種子在 mazu 重跑 90 次（45 次為 ASan/UBSan 版）都正常。這和 20–23 以外也有問題相符，但尚未證實：之後 athena 同樣核心再跑一百多次沒有復發。實際核心要用管理員權限查 12-26 的 kernel log（`likely on CPU`），還沒查。
 
 ## 判斷是否為 CPU 20/22 的樣態
 
