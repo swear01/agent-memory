@@ -37,6 +37,7 @@ tags: [upgrade, codex, claude, agy, pi, nfs, windows]
 - Codex 用 `npm.cmd install -g --prefix %USERPROFILE%\.npm-global @openai/codex@<version>`。裝在 WinGet 的 node 目錄下，路徑會超過 260 字元，沙箱啟動不了。
 - `.ps1` 被擋（`running scripts is disabled on this system`）：改用 `npm.cmd`／`codex.cmd`，或刪掉該工具的 `.ps1`，PowerShell 就會改用 `.cmd`。每次重裝都會再出現。
 - winget 的 claude 版本可能落後 npm registry。
+- winget 升級 Node LTS 回 `A newer package version is available ... but it does not apply to your system or requirements`（0x8A15002B）：舊的是 zip 版，新版只剩 MSI。用 `winget install --id OpenJS.NodeJS.LTS -e --installer-type wix --force`，再把全域 npm 工具重裝到固定 prefix（例如 `%USERPROFILE%\.npm-global`），不要放在版本化的 node 目錄。換完先搜尋啟動腳本裡寫死的舊 node 路徑。
 - 讀 model catalog 明確用 UTF-8，避免預設 cp950。
 
 ## 驗證
