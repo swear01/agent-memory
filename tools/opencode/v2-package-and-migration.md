@@ -19,3 +19,10 @@ tags: [opencode, npm, install, migration, permissions, headless]
 - `permission`（物件）改成有順序的 `permissions`（陣列）；`bash` 改叫 `shell`、`task` 改叫 `subagent`、`write` 和 `patch` 併入 `edit`；`agent` 改成 `agents`。舊設定仍能讀，但同一個項目不要混用兩種寫法。
 - 外掛和伺服器 API 不相容，要改寫；其他設定可以之後再轉。
 - 官方說明：<https://opencode.ai/docs/migrate-v1.md>。以上差異取自官方文件和 npm，權限行為沒有另外實測。
+
+## 免費模型
+
+- 第 1 版已不支援免費模型，`Free usage limit reached` 可能只是版本太舊，先換第 2 版（[官方彙整](https://github.com/anomalyco/opencode/issues/59387)）。
+- 額度按天算。錯誤畫面顯示的恢復時間換算後是 00:00 UTC，官方文件沒寫時間和數量，也有人回報到點仍沒恢復。回應裡的「一小時後再試」不可信；用完就停到隔天，不要一直重試。
+- `deepseek-v4.1-flash-free` 的 context 是 200,000，不是 1M（models.dev）。
+- 免費不等於會拿資料去訓練，每個模型不同，用前查 [Zen 的 Privacy 段落](https://opencode.ai/docs/zen.md)。
