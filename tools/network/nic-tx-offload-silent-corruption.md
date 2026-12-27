@@ -1,0 +1,37 @@
+---
+title: "網卡送出的資料靜默損毀：PCIe completion timeout 加 TX checksum offload"
+scope: tools/network
+status: active
+updated: 2026-12-28
+tags: [AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, ethtool, rsync, NFS]
+---
+
+# 網卡送出的資料靜默損毀：PCIe completion timeout 加 TX checksum offload
+
+實例：AQC113C（atlantic driver）接在 AMD 600 系列晶片組下，Rocky 8。
+
+## 症狀
+
+- 往外送幾 GB 以上時，SSH/rsync 報 `Corrupted MAC on input` 或 `message authentication code incorrect`；反方向正常。
+- 純 TCP 會靜默損毀：用 nc 傳 4 GiB，sha256 不符，TCP 沒報錯。NFS 讀取、HTTP 等所有往外的流量都受影響。
+- 有時送出端整個卡住：`ethtool -S IF` 的 `OutPackets` 停止增加，kernel 沒有 watchdog 訊息，看起來就是斷線。
+
+## 判斷
+
+- `lspci -vvv -s <dev>` 出現 `UESta: CmpltTO+ UnxCmplt+`、`DevSta: CorrErr+ FatalErr+`。用 `setpci -s <dev> 0x104.l=0xffffffff` 清掉，大量送出後又出現。
+- AER 若是 firmware-first，dmesg 和 journal 都看不到，只能直接讀 lspci。
+- 損毀以整個 MSS（1448 B）為單位。
+
+## 處置
+
+- 只關 TSO 不夠：checksum 仍由網卡在 DMA 讀錯之後才算，實測 rsync 還是遇到 MAC error。
+- 執行 `ethtool -K IF tx off`（連帶關掉 TSO），link 不會斷。checksum 改由 CPU 在 DMA 前算好，讀錯的封包會在接收端被丟掉並重傳，接收端 `ethtool -S` 的 `InErrors` 會增加。16-bit checksum 理論上仍可能漏掉約 1/65536 的壞 segment。
+- 永久化：`nmcli con modify <con> ethtool.feature-tx off ethtool.feature-tso off`，下次啟用連線後用 `ethtool -k` 確認。
+- 送出卡住時不必關介面：`ethtool -K IF lro on; sleep 8; ethtool -K IF lro off`，atlantic driver 會在內部重啟網卡。關掉 tx offload 後仍可能偶爾卡住。
+- 根因可能在平台：同型主機板、同型網卡、較新的 BIOS 沒有這個錯誤。更新 BIOS 後先清 UESta，開著 offload 做大量傳輸確認不再出現，才改回設定。BIOS 更新能否根治尚未驗證。
+- 開著 TSO 做壓力測試可能讓該網路斷線數分鐘，測試時同時監看 `OutPackets`，並保留另一條連線。
+- offload 開著的期間，從這台讀出去的大檔都可能已損毀，要用來源端的雜湊重新比對。寫入方向不受影響。
+
+相關：[linux silent hang netconsole](../observability/linux-silent-hang-netconsole.md)
+
+私人細節：用 qmd.sh --private 搜尋「網卡 TX offload」

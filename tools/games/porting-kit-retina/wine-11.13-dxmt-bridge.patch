@@ -1,0 +1,322 @@
+# Base: Wine wine-11.13 (6eb2e4c32cc9e271856146df11ed3a5c2cf29234)
+# Includes: Wine Staging v11.13 winemac.drv-no-flicker-patch plus the tested DXMT compatibility bridge.
+# Apply from the Wine source root with: patch -p1 < wine-11.13-dxmt-bridge.patch
+
+diff --git a/dlls/winemac.drv/Makefile.in b/dlls/winemac.drv/Makefile.in
+index 576a2fb..a3cc6d2 100644
+--- a/dlls/winemac.drv/Makefile.in
++++ b/dlls/winemac.drv/Makefile.in
+@@ -28,6 +28,7 @@ SOURCES = \
+ 	cocoa_status_item.m \
+ 	cocoa_window.m \
+ 	display.c \
++	dxmt_bridge.c \
+ 	dllmain.c \
+ 	event.c \
+ 	gdi.c \
+diff --git a/dlls/winemac.drv/macdrv.h b/dlls/winemac.drv/macdrv.h
+index aeeadae..43a86dc 100644
+--- a/dlls/winemac.drv/macdrv.h
++++ b/dlls/winemac.drv/macdrv.h
+@@ -41,6 +41,7 @@
+ extern BOOL allow_vsync;
+ extern BOOL allow_set_gamma;
+ extern BOOL allow_software_rendering;
++extern BOOL force_backing_store;
+ 
+ extern UINT64 app_icon_callback;
+ extern UINT64 app_quit_request_callback;
+@@ -192,6 +193,7 @@ extern BOOL macdrv_SystemParametersInfo(UINT action, UINT int_param, void *ptr_p
+     unsigned int        per_pixel_alpha : 1;    /* is window using per-pixel alpha? */
+     unsigned int        minimized : 1;          /* is window minimized? */
+     unsigned int        fullscreen : 1;         /* is the window visible rect fullscreen? (unrelated to native AppKit/Cocoa fullscreen) */
++    CFMutableArrayRef   dxmt_client_surfaces;
+ };
+ 
+ struct macdrv_client_surface
+@@ -203,6 +205,7 @@ extern BOOL macdrv_SystemParametersInfo(UINT action, UINT int_param, void *ptr_p
+ 
+ extern struct macdrv_client_surface *impl_from_client_surface(struct client_surface *client);
+ extern BOOL macdrv_client_surface_acquire_metal_swapchain(struct macdrv_client_surface *surface);
++extern void macdrv_dxmt_update_client_surfaces(struct macdrv_win_data *data);
+ 
+ extern struct macdrv_win_data *get_win_data(HWND hwnd);
+ extern void release_win_data(struct macdrv_win_data *data);
+diff --git a/dlls/winemac.drv/macdrv_main.c b/dlls/winemac.drv/macdrv_main.c
+index 9616824..7acae71 100644
+--- a/dlls/winemac.drv/macdrv_main.c
++++ b/dlls/winemac.drv/macdrv_main.c
+@@ -57,6 +57,7 @@ bool use_precise_scrolling = true;
+ int gl_surface_mode = GL_SURFACE_IN_FRONT_OPAQUE;
+ bool retina_enabled = false;
+ bool enable_app_nap = false;
++BOOL force_backing_store = FALSE;
+ 
+ pthread_key_t macdrv_thread_data_key = 0;
+ UINT64 app_icon_callback = 0;
+@@ -372,6 +373,9 @@ static void setup_options(void)
+     if (!get_config_key(hkey, appkey, "EnableAppNap", buffer, sizeof(buffer)))
+         enable_app_nap = IS_OPTION_TRUE(buffer[0]);
+ 
++    if (!get_config_key(hkey, appkey, "ForceOpenGLBackingStore", buffer, sizeof(buffer)))
++        force_backing_store = IS_OPTION_TRUE(buffer[0]);
++
+     /* Don't use appkey.  The DPI and monitor sizes should be consistent for all
+        processes in the prefix. */
+     if (!get_config_key(hkey, NULL, "RetinaMode", buffer, sizeof(buffer)))
+diff --git a/dlls/winemac.drv/opengl.c b/dlls/winemac.drv/opengl.c
+index 6b2ec0b..dd44aec 100644
+--- a/dlls/winemac.drv/opengl.c
++++ b/dlls/winemac.drv/opengl.c
+@@ -1365,7 +1365,7 @@ static BOOL create_context(struct macdrv_context *context, CGLContextObj share,
+         attribs[n++] = pf->samples;
+     }
+ 
+-    if (pf->backing_store)
++    if (force_backing_store || pf->backing_store)
+         attribs[n++] = kCGLPFABackingStore;
+ 
+     if (context->core)
+diff --git a/dlls/winemac.drv/window.c b/dlls/winemac.drv/window.c
+index c0384f3..5afff7e 100644
+--- a/dlls/winemac.drv/window.c
++++ b/dlls/winemac.drv/window.c
+@@ -774,6 +774,8 @@ static void sync_window_position(struct macdrv_win_data *data, UINT swp_flags, c
+     TRACE("win %p/%p whole_rect %s frame %s\n", data->hwnd, data->cocoa_window,
+           wine_dbgstr_rect(&data->rects.visible), wine_dbgstr_cgrect(frame));
+ 
++    macdrv_dxmt_update_client_surfaces(data);
++
+     if (data->cocoa_window && data->on_screen && (!(swp_flags & SWP_NOZORDER) || (swp_flags & SWP_SHOWWINDOW)))
+         show_window(data);
+ }
+@@ -1272,6 +1274,7 @@ void macdrv_DestroyWindow(HWND hwnd)
+     if (data->drag_event) NtSetEvent(data->drag_event, NULL);
+ 
+     destroy_cocoa_window(data);
++    if (data->dxmt_client_surfaces) CFRelease(data->dxmt_client_surfaces);
+ 
+     CFDictionaryRemoveValue(win_datas, hwnd);
+     release_win_data(data);
+diff --git a/dlls/winemac.drv/dxmt_bridge.c b/dlls/winemac.drv/dxmt_bridge.c
+new file mode 100644
+index 0000000..e76d21f
+--- /dev/null
++++ b/dlls/winemac.drv/dxmt_bridge.c
+@@ -0,0 +1,216 @@
++/*
++ * DXMT compatibility hooks for the Wine Mac driver
++ *
++ * Copyright 2026
++ *
++ * This library is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU Lesser General Public
++ * License as published by the Free Software Foundation; either
++ * version 2.1 of the License, or (at your option) any later version.
++ */
++
++#if 0
++#pragma makedep unix
++#endif
++
++#if defined(__x86_64__)
++
++#include "config.h"
++#include "macdrv.h"
++
++struct dxmt_macdrv_win_data
++{
++    HWND hwnd;
++    macdrv_window cocoa_window;
++    macdrv_view cocoa_view;
++    macdrv_view client_cocoa_view;
++    RECT window_rect;
++    RECT whole_rect;
++    RECT client_rect;
++    int pixel_format;
++    COLORREF color_key;
++    HANDLE drag_event;
++    unsigned int on_screen : 1;
++    unsigned int shaped : 1;
++    unsigned int layered : 1;
++    unsigned int ulw_layered : 1;
++    unsigned int per_pixel_alpha : 1;
++    unsigned int minimized : 1;
++    void *padding[2];
++    struct dxmt_macdrv_win_data *next;
++    struct macdrv_client_surface *surface;
++    struct macdrv_win_data *wine_data;
++    macdrv_metal_view metal_view;
++};
++
++struct macdrv_functions_t
++{
++    void (*macdrv_init_display_devices)(BOOL);
++    struct dxmt_macdrv_win_data *(*get_win_data)(HWND);
++    void (*release_win_data)(struct dxmt_macdrv_win_data *);
++    macdrv_window (*macdrv_get_cocoa_window)(HWND, BOOL);
++    macdrv_metal_device (*macdrv_create_metal_device)(void);
++    void (*macdrv_release_metal_device)(macdrv_metal_device);
++    macdrv_metal_view (*macdrv_view_create_metal_view)(macdrv_view, macdrv_metal_device);
++    macdrv_metal_layer (*macdrv_view_get_metal_layer)(macdrv_metal_view);
++    void (*macdrv_view_release_metal_view)(macdrv_metal_view);
++    void (*on_main_thread)(dispatch_block_t);
++};
++
++static pthread_mutex_t dxmt_surfaces_mutex = PTHREAD_MUTEX_INITIALIZER;
++static struct dxmt_macdrv_win_data *dxmt_surfaces;
++
++static void release_client_surface(CFAllocatorRef allocator, const void *value)
++{
++    client_surface_release((struct client_surface *)value);
++}
++
++void macdrv_dxmt_update_client_surfaces(struct macdrv_win_data *data)
++{
++    CFIndex i, count;
++
++    if (!data->dxmt_client_surfaces) return;
++    count = CFArrayGetCount(data->dxmt_client_surfaces);
++    for (i = 0; i < count; ++i)
++        client_surface_update((struct client_surface *)CFArrayGetValueAtIndex(data->dxmt_client_surfaces, i));
++}
++
++static void remove_surface(struct dxmt_macdrv_win_data *target)
++{
++    struct dxmt_macdrv_win_data **cursor;
++
++    for (cursor = &dxmt_surfaces; *cursor; cursor = &(*cursor)->next)
++    {
++        if (*cursor != target) continue;
++        *cursor = target->next;
++        return;
++    }
++}
++
++static struct dxmt_macdrv_win_data *dxmt_get_win_data(HWND hwnd)
++{
++    struct dxmt_macdrv_win_data *compat;
++    struct client_surface *client;
++    struct macdrv_win_data *data;
++
++    if (!(client = macdrv_CreateClientSurface(hwnd, 0))) return NULL;
++    if (!(data = get_win_data(hwnd)))
++    {
++        client_surface_release(client);
++        return NULL;
++    }
++
++    if (!(compat = calloc(1, sizeof(*compat))))
++    {
++        release_win_data(data);
++        client_surface_release(client);
++        return NULL;
++    }
++
++    compat->hwnd = data->hwnd;
++    compat->cocoa_window = data->cocoa_window;
++    compat->client_cocoa_view = impl_from_client_surface(client)->cocoa_view;
++    compat->window_rect = data->rects.window;
++    compat->whole_rect = data->rects.visible;
++    compat->client_rect = data->rects.client;
++    compat->pixel_format = data->pixel_format;
++    compat->drag_event = data->drag_event;
++    compat->on_screen = data->on_screen;
++    compat->shaped = data->shaped;
++    compat->layered = data->layered;
++    compat->ulw_layered = data->ulw_layered;
++    compat->per_pixel_alpha = data->per_pixel_alpha;
++    compat->minimized = data->minimized;
++    compat->padding[0] = data;
++    compat->padding[1] = client;
++    compat->surface = impl_from_client_surface(client);
++    compat->wine_data = data;
++
++    if (!data->dxmt_client_surfaces)
++    {
++        static const CFArrayCallBacks callbacks = { .release = release_client_surface };
++        data->dxmt_client_surfaces = CFArrayCreateMutable(NULL, 0, &callbacks);
++    }
++    CFArrayAppendValue(data->dxmt_client_surfaces, client);
++
++    pthread_mutex_lock(&dxmt_surfaces_mutex);
++    compat->next = dxmt_surfaces;
++    dxmt_surfaces = compat;
++    pthread_mutex_unlock(&dxmt_surfaces_mutex);
++    return compat;
++}
++
++static void dxmt_release_win_data(struct dxmt_macdrv_win_data *compat)
++{
++    BOOL release_surface;
++
++    if (!compat) return;
++    if (compat->wine_data)
++    {
++        release_win_data(compat->wine_data);
++        compat->wine_data = NULL;
++    }
++
++    pthread_mutex_lock(&dxmt_surfaces_mutex);
++    release_surface = !compat->metal_view;
++    if (release_surface) remove_surface(compat);
++    pthread_mutex_unlock(&dxmt_surfaces_mutex);
++
++    if (release_surface)
++    {
++        free(compat);
++    }
++}
++
++static macdrv_metal_view dxmt_view_create_metal_view(macdrv_view view, macdrv_metal_device device)
++{
++    struct dxmt_macdrv_win_data *compat;
++    macdrv_metal_view metal_view = macdrv_view_create_metal_view(view, device);
++
++    if (!metal_view) return NULL;
++
++    pthread_mutex_lock(&dxmt_surfaces_mutex);
++    for (compat = dxmt_surfaces; compat; compat = compat->next)
++    {
++        if (compat->client_cocoa_view != view || compat->metal_view) continue;
++        compat->metal_view = metal_view;
++        break;
++    }
++    pthread_mutex_unlock(&dxmt_surfaces_mutex);
++    return metal_view;
++}
++
++static void dxmt_view_release_metal_view(macdrv_metal_view metal_view)
++{
++    struct dxmt_macdrv_win_data *compat;
++
++    pthread_mutex_lock(&dxmt_surfaces_mutex);
++    for (compat = dxmt_surfaces; compat; compat = compat->next)
++    {
++        if (compat->metal_view != metal_view) continue;
++        remove_surface(compat);
++        break;
++    }
++    pthread_mutex_unlock(&dxmt_surfaces_mutex);
++
++    macdrv_view_release_metal_view(metal_view);
++    if (!compat) return;
++    if (compat->wine_data) release_win_data(compat->wine_data);
++    free(compat);
++}
++
++DECLSPEC_EXPORT struct macdrv_functions_t macdrv_functions =
++{
++    NULL,
++    dxmt_get_win_data,
++    dxmt_release_win_data,
++    macdrv_get_cocoa_window,
++    macdrv_create_metal_device,
++    macdrv_release_metal_device,
++    dxmt_view_create_metal_view,
++    macdrv_view_get_metal_layer,
++    dxmt_view_release_metal_view,
++    NULL,
++};
++
++#endif

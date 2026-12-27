@@ -1,0 +1,37 @@
+---
+title: 把 HAPI session 搬到另一台機器繼續做（跨主機、跨 agent）
+scope: tools/hapi
+status: verified
+created: 2026-12-11
+updated: 2026-12-28
+tags: [hapi, hub, resume, migration, nfs, codex, claude]
+---
+
+# 把 HAPI session 搬到另一台機器繼續做
+
+**適用：** 某台 Runner 主機離線或太忙，要把它的 session 換到另一台繼續做，session ID 和對話歷史不變。HAPI 沒有內建搬移功能，`hapi resume` 也會拒絕別台的 session。
+
+**先判斷：** 兩台共用 home（NFS）時，cwd 和 agent 對話紀錄路徑一樣，只要做下面的「做法」。不共用 home 時，先做「搬對話紀錄」，再做「做法」（這條路未實測）。
+
+**為什麼可行：** hub 的 resume（`POST /api/sessions/:id/resume`）只依 session `metadata.machineId`（找不到再比 `metadata.host`）挑線上機器，hub 沒有 API 能改這兩個欄位。改成目標機後，runner 用原本的 `--existing-session-id` 加 agent resume token（`claude --resume <claudeSessionId>`、`codex resume <thread>`）起程序。`happyHomeDir` 等欄位 CLI 啟動時會自己覆寫。
+
+**做法：**
+1. 用 hub API 或 `hapi ping-peer --list --all` 篩出舊 machineId 的 session。
+2. 停掉 hub 服務，確認 inactive 後才開它的 `hapi.db`。hub 執行中直接開 DB 會崩，見 [hub SQLite lock](hub-sqlite-lock-crash.md)。DB 太大不便整份備份時，把要動的列（`id, machine_id, metadata, metadata_version`）存成 JSON 留作回滾。
+3. 用 Python `sqlite3` 在一個 transaction 裡改：`machine_id` 欄、`metadata.machineId`、`metadata.host`，`metadata_version` +1。
+4. 啟動 hub，確認 HTTP 200，再逐一呼叫 resume API（空 body）。
+5. 被打斷的 session（最後一則是任務指令，或只有工具呼叫沒有文字）要送接續提示：說明換了主機、背景程序和 `/tmp` 都沒了，請它先查狀態再從中斷處重跑。用 `hapi ping-peer <id> --message-file <f> --delivery-mode queue`。預設 auto 模式對 idle 目標可能卡好幾分鐘不回；queue 模式幾秒就 accepted。
+
+**Codex 的坑：** 若 metadata 有 `codexResumePending`（之前一次未確認的 resume），hub 會先對 `pending.machineId` 送 `stop-session`。舊機離線時會回 500 `RPC handler not registered: <舊id>:stop-session`。舊機已重開、程序確定不在，就把這個 key **刪掉**（停 hub 後改）。不能設成 `null`：schema 是 `.optional()`，`null` 會讓整份 metadata 解析失敗，resume 回 `Session metadata missing path`。Codex 的 sqlite 若放在各機本地（`sqlite_home`），目標機可以靠共用的 rollout 檔 resume，實測成功。
+
+**搬對話紀錄（不共用 home 時，在第 2 步停 hub 之前做）：**
+1. 目標機要有同一個 cwd（同路徑、同 repo 和分支）。路徑不同就改 `metadata.path`，而且 Claude 的目錄名要跟著換。對話紀錄裡的絕對路徑不改寫，所以最好保持一致。
+2. 從 metadata 取 agent 的 resume ID（`claudeSessionId`、`codexSessionId`、`piSessionId` 等，見 `shared/src/schemas.ts`），在來源機找檔案並 `rsync` 到目標機同路徑：
+   - Claude：`~/.claude/projects/<cwd 把非英數字元換成 ->/<claudeSessionId>.jsonl`（`cli/src/claude/utils/path.ts`；有設 `CLAUDE_CONFIG_DIR` 就用它）。
+   - Codex：`~/.codex/sessions/YYYY/MM/DD/rollout-*-<codexSessionId>.jsonl`。
+   - 其他 agent：路徑沒查證。先在來源機跑 `grep -rl <id> ~/.<agent>` 找檔，整個 session 目錄一起帶走。
+3. 來源機已離線、檔案拿不到，就沒辦法接著原 thread 繼續。改用 `hapi spawn-peer --machine <目標>` 開新 session，把舊 session 的摘要貼給它。
+
+相關：[同一台重開後恢復](planned-reboot-session-resume.md)。
+
+私人細節：用 `qmd.sh --private` 搜尋「Hub DB」。
