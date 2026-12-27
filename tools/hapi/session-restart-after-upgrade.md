@@ -15,7 +15,7 @@ tags: [hapi, upgrade, session, restart, HAPI_AUTO_RESTART_SESSIONS]
 - Session 閒置滿約 60 秒才換，每台機器一次一個。有回合、背景工作、終端機或待答問題時會等。
 - 只要有一個沒有成功回來，那台就停止自動換版，其餘要手動按「重啟」。
 - hub 設 `HAPI_AUTO_RESTART_SESSIONS=0` 關閉。
-- 舊 session 自己也要支援這個功能，所以第一次升到有此功能的版本時只能手動換。
+- 舊 session 自己也要支援這個功能，看的是 session 開啟時的版本，不是 runner 或 hub 的。第一次升到有此功能的版本時，舊的只能手動換。
 
 ## 換版前要知道的副作用
 
@@ -23,7 +23,7 @@ tags: [hapi, upgrade, session, restart, HAPI_AUTO_RESTART_SESSIONS]
 - 聊天裡貼出的圖片可能變成無法顯示，見 [圖片 unavailable](displayed-image-unavailable.md)。
 - 封存 API 不檢查是否閒置：讀到 `thinking=false` 後再封存，中間仍可能開始新的一輪。
 - 重開會中斷 Codex 的背景終端、agent 內部的計時器和 session 底下的子程序；Hub 顯示閒置也可能有，先查子程序。`hapi job run --detach` 與 `nohup` 的工作會繼續跑；沒加 `--detach` 的未測。
-- 手動用 archive 再 resume 時，先確認舊程序真的結束。沒確認就 resume 曾讓 session 離線。session 不能這樣換自己：封存後沒有人執行 resume。只想重開而不送訊息，用 `POST /api/sessions/<id>/reopen`，以回傳的 session ID 為準。
+- 手動用 archive 再 resume 時，先到那台主機用 `ps -p <pid>` 確認舊程序真的結束。封存後 `metadata.hostPid` 可能一直留著舊值，不能等它消失，也不能只憑它判斷。沒確認就 resume 曾讓 session 離線。session 不能這樣換自己：封存後沒有人執行 resume。只想重開而不送訊息，用 `POST /api/sessions/<id>/reopen`，以回傳的 session ID 為準。
 - 家目錄在慢的 NFS 上時先不要換版：讀 `~/.claude.json` 一次卡約 100 秒，Claude session 會被判定重啟失敗，之後才自己回來。Codex 見 [Codex 與 NFS 冷啟動](codex-nfs-cold-start.md)。
 - 審查指出、當時尚未修：重啟途中按封存，session 可能又被開回來；強制重啟可能連共用同一程序的其他 session 也停掉。
 
