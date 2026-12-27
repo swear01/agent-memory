@@ -27,3 +27,8 @@ tags:
 # 驗證
 
 用真 `HappyComposer` 加 `useExternalStoreRuntime` 做暫時的 `web/e2e-fixtures` 頁面，以 Chromium 執行，參數 `--use-fake-ui-for-media-stream --use-fake-device-for-media-stream` 可模擬錄音。功能提示框會擋住 Playwright 點擊輸入框，看起來像輸入框被鎖住，改用 `focus()`。
+
+# 相關：IME 與 ElevenLabs
+
+- `RichComposerInput` 在組字（composition）期間不回報文字，外部改 `value` 會重建 DOM，打到一半的字就消失。要附加文字時，先保留到 `compositionend` 再接上。可用 CDP `Input.imeSetComposition` 在 Chromium 重現。
+- ElevenLabs realtime 即使用 `CommitStrategy.MANUAL`，錄音過長時服務端也會自行 commit（官方文件寫約 36 秒）。不能把第一個 `committed_transcript` 當成錄音結束，要累加到自己呼叫 `commit()` 之後。
