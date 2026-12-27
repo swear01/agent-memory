@@ -20,6 +20,7 @@ tags: [hapi, upgrade, session, restart, HAPI_AUTO_RESTART_SESSIONS]
 ## 換版前要知道的副作用
 
 - 換版等於封存再重開：上傳到該 session 的檔案會從機器上刪除，已送出的也一樣（之後的修法是保留目錄給下一個程序，先查版本）。已上傳但未送出的附件也會消失，排隊的文字可能還在而檔案已不見。
+- 聊天裡貼出的圖片可能變成無法顯示，見 [圖片 unavailable](displayed-image-unavailable.md)。
 - 封存 API 不檢查是否閒置：讀到 `thinking=false` 後再封存，中間仍可能開始新的一輪。
 - 重開會中斷 Codex 的背景終端、agent 內部的計時器和 session 底下的子程序；Hub 顯示閒置也可能有，先查子程序。`hapi job run --detach` 與 `nohup` 的工作會繼續跑；沒加 `--detach` 的未測。
 - 手動用 archive 再 resume 時，先確認舊程序真的結束。沒確認就 resume 曾讓 session 離線。session 不能這樣換自己：封存後沒有人執行 resume。只想重開而不送訊息，用 `POST /api/sessions/<id>/reopen`，以回傳的 session ID 為準。
