@@ -2,7 +2,7 @@
 title: 改 Codex session 的模型與 effort（HAPI API）
 scope: tools/hapi
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 tags: [hapi, codex, model, effort, api, goal]
 ---
 
@@ -21,6 +21,7 @@ tags: [hapi, codex, model, effort, api, goal]
 
 - 舊 session 的 app-server 版本固定在啟動時（`ps` 看 `~/.local/codex-<版本>/`）。
 - 目標模型的 `minimal_client_version` 比 session 的 app-server 新時（例：`gpt-6.3-astra` 要 0.177.0，session 跑 0.172.0），hub 照樣回 `ok`，但下一輪會失敗：`model is not supported when using Codex with a ChatGPT account`。
+- 同一句錯誤也會在模型名稱不完整時出現：開新 session 傳 `Astra` 這種代稱會失敗，要傳 `~/.codex/models.allowlist.json` 裡的完整 slug（例：`gpt-6.3-astra`）。
 - 先用那個版本的 binary 跑 `codex exec -m <model>` 驗證；不支援就先把模型改回去，再遷移程序。
 
 ## 遷移程序換新版 app-server
