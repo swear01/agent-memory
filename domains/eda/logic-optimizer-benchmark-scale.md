@@ -2,7 +2,7 @@
 title: 邏輯最佳化器的測資：ABC double 拒收 strash 圖、放大圖的 CEC 逾時、小圖計時擺動、HWMCC 變成 0 個 AND
 scope: domains/eda
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 tags: [AIG, ABC, benchmark, EPFL, IWLS, HWMCC, AIGER, double, GPU]
 ---
 
@@ -49,5 +49,12 @@ abc -q 'read input.aig; strash; logic; double; strash; print_stats; write_aiger 
 - 只用 CPU 的 ABC 不要拿 GPU 鎖。長時間的 ABC 固定在各自的核心上背景跑，報告註明是並行量的。
 - GPU 鎖每量完一格就放。整批持鎖會讓別人的除錯排不進去。
 - 看到某格退步，先用兩版交錯重測。一次重跑看到三格慢 17–67%，交錯後都沒有重現，推測是主機負載。
+
+## 隨機搜尋器的 A/B 篩選
+
+- **先量快篩的誤判率。** 把對照組自己的種子拆成兩半互比，數有幾成會「通過」。種子只有兩三個時可能到四分之一，這種快篩只能淘汰明顯變差的。
+- 快篩勝出的要換新種子、用較長的時間再驗一次，只看一次，不和快篩的數字合併；直接相信快篩的差距會高估。
+- **單獨測一個新步驟的增益，要從已收斂的結果出發。** 從粗糙的起點量會高估，放進整套流程後常只剩一小部分。
+- 要證明「拿掉某個工具沒有變差」，開跑前先定好可接受的差距，用信賴區間的上端判定。「差異不顯著」不等於沒有變差。
 
 私人細節：用 `qmd.sh --private` 搜尋「logic optimizer benchmark scale」。
