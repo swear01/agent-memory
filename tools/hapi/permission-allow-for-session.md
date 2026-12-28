@@ -34,11 +34,13 @@ tags: [hapi, permissions, acp, claude, codex, allowedTools, plan-mode]
 
 - 依原始碼，`acceptForSession` 對 stdin 寫入和只限真人核准的指令沒有作用；帶 `reason` 的檔案變更核准也不會被記住，不要提供 session 選項。
 - MCP 核准記住的是整個工具，不看參數，不能標成「同一個請求不再問」。
-- **受管規則保留給真人的指令直接失敗，顯示 `approval request failed`，使用者看不到提示。** Codex 只把這類請求送給有宣告 `requiredHumanApproval` 的 client；宣告後提示出現，`decline` 也正常。
+- **受管規則保留給真人的指令直接失敗，顯示 `approval request failed`，使用者看不到提示。** Codex 只把這類請求送給有宣告 `requiredHumanApproval` 的 client；宣告後提示出現，`decline` 也正常。只影響有公司或 MDM 受管規則的機器，個人使用不必處理。
 
 # 注意
 
 HAPI 的 YOLO/bypass 自動核准也會選 `allow_always`，在 Grok、OpenCode、Cursor 會留下永久授權。自動核准應該用 `allow_once`。
+
+HAPI 的 Codex YOLO 送 `approvalPolicy: never`，所以 `rm -rf` 會被 Codex 直接拒絕，網頁上看不到任何請求。原因與正確設定見 [Codex 的指令沒有執行](../codex/exec-rejected-or-missing-workdir.md)。
 
 驗證範圍：同一指令跑兩次，再於同一目錄開新 session 跑一次，看是否詢問。
 

@@ -6,7 +6,7 @@ updated: 2026-12-28
 tags: [codex, exec, rm, workdir, exec-policy, javascript, heredoc, quoting]
 ---
 
-- **`rm -f style commands are not permitted`**：政策掃整段腳本的文字，連 `trap 'rm -rf "$tmp"' EXIT` 也算，整段都不會執行；不帶沙箱的 session 也一樣。要自動清理就用 Python 的 `tempfile.TemporaryDirectory()`；不要換寫法繞過，清不掉就留著並回報。
+- **`rm -f style commands are not permitted`**：政策掃整段腳本的文字，連 `trap 'rm -rf "$tmp"' EXIT` 也算，整段都不會執行。原因是 `approval_policy = never`：Codex 不能問人就直接拒絕，`danger-full-access` 也一樣；改成 `on-request` 會改為詢問，核准後照常執行，其他指令在 full access 下仍不詢問（0.180.0 實測）。包裝 Codex 的程式要做「全部自動同意」，就用 `on-request` 加 full access，由自己回覆核准，不要用 `never`。在 session 裡的 agent 要自動清理就用 Python 的 `tempfile.TemporaryDirectory()`；不要換寫法繞過，清不掉就留著並回報。
 - **`Failed to create unified exec process: No such file or directory`**：`workdir` 不存在。context 壓縮後特別容易又用回舊路徑，每次呼叫明確指定。
 
 ## JavaScript exec 的樣板字串

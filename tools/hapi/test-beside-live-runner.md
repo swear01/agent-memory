@@ -13,6 +13,7 @@ hub 和 runner 用獨立的 `HAPI_HOME`、port 與 token，不碰 `~/.hapi`。�
 - `source env` 沒配 `set -a` 時變數不會進子行程，hub 會用到正式的 `~/.hapi`。
 - 啟動後核對 repo 路徑與分支；啟動腳本寫死主 checkout 的路徑時，開出來的不是 worktree 的版本。
 - 啟動腳本最後打一次 machine 級 RPC（如 `paths/exists`）才算就緒。
+- 測 Codex 的核准流程不必用額度：給 runner 獨立的 `CODEX_HOME`，`config.toml` 的 model provider 指到本機的假 Responses API，由它固定回傳一個 `exec_command` 呼叫。跑的仍是真的 Codex，會真的詢問、拒絕或執行。
 
 ## 測試 hub 的假故障
 
