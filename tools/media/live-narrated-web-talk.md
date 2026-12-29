@@ -2,7 +2,7 @@
 title: Narrated talk rendered live in the browser instead of an MP4
 scope: tools/media
 status: active
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 For a talk with an AI voice that must stay editable: a canvas page plus one audio file per scene. No video render, and it fits in Git.
@@ -33,12 +33,17 @@ In headless Chrome on some servers the audio clock never advances; run the sound
 
 ## Controls viewers expect
 
-A canvas page has no player, so everything a `<video>` gives must be built. After the talk people open the link on their own and miss it. Build it from the start:
+A canvas page has no player, so everything a `<video>` gives must be built. (For a new player, try a library such as Video.js 10 first; fitting one to a finished talk is not worth it.) After the talk people open the link on their own and miss it. Build it from the start:
 
 - Play button, click on the picture, a bar to drag with a preview, volume, 10 s jumps, speed, chapters, captions, full screen, replay at the end. The preview is cheap: draw the same frame function on a small canvas.
 - `<meta name="viewport">` with `minimum-scale=1` and a phone layout. Without it the start button is a few pixels high.
-- iPhones let a sound play only if a tap has started it once: with one `Audio` per scene, start and stop all of them in the first tap. (Rule from the platform, not tested on a real phone.)
+- One `Audio` element for all scenes, started in the first tap, with a new `src` (Blob URL) per scene. Phones allow sound only to an element that a tap has started. (WebKit's advice; not tested on a real phone.) Stop the clock while it loads or seeks: WebKit takes up to half a second.
+- If `play()` is refused or the file is broken, stop and show it, with "Try again" and "Go on without sound". A clock that runs on silently looks like a talk without a voice.
+- Change scene on the `ended` event, not in the frame callback: a hidden tab draws no frames.
 - `navigator.wakeLock` while playing, or the screen goes dark; a canvas does not count as a video.
+- Bar proportional to time, chapter marks on it, times in narration seconds at every speed.
+- Keyboard focus must show a hidden bar and stay on a control when a menu redraws; give single-letter keys an off switch.
+- Clamp a volume read from `localStorage`: a value outside 0 to 1 throws and stops playback.
 - `navigator.mediaSession` handlers, and a `pause` listener on the audio, or the clock runs on after a call or a media key.
 - A "Loading" state on the start button: the markup shows before the large scripts are there.
 - Lift the captions while the bar is visible.
