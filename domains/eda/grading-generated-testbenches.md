@@ -2,11 +2,11 @@
 title: 用正確 RTL 評分 AI 寫的 testbench 或 RTL：假 0 分、模擬逾時誤判與規格漏洞
 scope: domains/eda
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 tags: [vcs, uvm, testbench, golden-rtl, assertion, simulation, timeout, benchmark]
 ---
 
-比較方法（通過率不能排名、mutation 怎麼算）見 [長時間實驗](../../global/workflows/long-run-preflight.md)。
+比較方法（通過率不能排名、mutation 怎麼算）見 [結果判讀](../../global/workflows/long-run-result-reading.md)。
 
 ## 每個測試點都失敗，分數是 0/N
 
@@ -25,8 +25,7 @@ tags: [vcs, uvm, testbench, golden-rtl, assertion, simulation, timeout, benchmar
 ## 找失敗原因
 
 - 不同次、不同模型錯在同一處，先懷疑規格或問答漏寫（例如沒寫回應後資料要維持多久）。
-- 在副本只改一處再重跑，才能確認原因。看過正確 RTL 才改的分數只算診斷，不當成績，也不回頭補進正式規格。
+- 一個規格漏洞可能讓十幾個測試點一起失敗。數有幾種不同的原因，不要數失敗點數。
+- 在副本只改一處再重跑，才能確認原因；看哪些失敗點轉為通過，並確認原本通過的沒有壞掉。只讀 log 和 RTL 推出的解釋可能聽起來合理卻是錯的。看過正確 RTL 才改的分數只算診斷，不當成績，也不回頭補進正式規格。
 - **回答問題的 agent 只讀 RTL、不跑模擬，會漏掉時脈行為。** 例：grant 早到時模組提早回 idle、時脈被關，pulse 因此卡在 1；它卻答「照常出現」。
 - agent 只拿空殼 DUT 試跑就交件時，時序算錯不會被發現。看它有沒有先照規格寫一個行為模型來測；但模型出自同一個誤解時也測不出來。
-
-私人細節：用 `qmd.sh --private` 搜尋「grading generated testbenches」。
