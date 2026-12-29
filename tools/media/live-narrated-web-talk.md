@@ -31,6 +31,19 @@ For a talk with an AI voice that must stay editable: a canvas page plus one audi
 
 In headless Chrome on some servers the audio clock never advances; run the sound tests on another host before looking for a bug in the page.
 
+## Controls viewers expect
+
+A canvas page has no player, so everything a `<video>` gives must be built. After the talk people open the link on their own and miss it. Build it from the start:
+
+- Play button, click on the picture, a bar to drag with a preview, volume, 10 s jumps, speed, chapters, captions, full screen, replay at the end. The preview is cheap: draw the same frame function on a small canvas.
+- `<meta name="viewport">` with `minimum-scale=1` and a phone layout. Without it the start button is a few pixels high.
+- iPhones let a sound play only if a tap has started it once: with one `Audio` per scene, start and stop all of them in the first tap. (Rule from the platform, not tested on a real phone.)
+- `navigator.wakeLock` while playing, or the screen goes dark; a canvas does not count as a video.
+- `navigator.mediaSession` handlers, and a `pause` listener on the audio, or the clock runs on after a call or a media key.
+- A "Loading" state on the start button: the markup shows before the large scripts are there.
+- Lift the captions while the bar is visible.
+- In a click handler on the page, test the origin with `composedPath()`, not `target.closest()`: a button that swaps its icon has already removed the clicked node, and the click counts twice.
+
 ## Google Meet
 
 Share the browser **tab** with tab audio on. Sharing a window or the screen may send no sound. Tab capture can be tested locally, but only a real call proves the whole chain.
