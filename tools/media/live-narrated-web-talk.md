@@ -1,0 +1,36 @@
+---
+title: Narrated talk rendered live in the browser instead of an MP4
+scope: tools/media
+status: active
+updated: 2026-12-29
+---
+
+For a talk with an AI voice that must stay editable: a canvas page plus one audio file per scene. No video render, and it fits in Git.
+
+## Structure that worked
+
+- The audio is the clock. Every frame is a pure function of (scene, time), so seeking, speed changes and screenshots of any moment all work.
+- Put named cues such as `{drop}` in the narration text; the speech script turns them into times, and the drawing code only uses the names. New speech then moves the pictures with it.
+- Name each audio file by a hash of its text and voice settings, so only changed scenes are made again. Keep titles out of the hash.
+- Build two outputs from one source: the web page, and one HTML file with fonts, images and audio inside for a talk without network.
+
+## Kokoro speech
+
+- It needs `torch==2.8.0`: newer torch fails on `jit.script`. The CPU wheel is enough.
+- On a busy many-core machine it is many times slower or times out. Set `OMP_NUM_THREADS=4` to `8`, or copy the environment and `HF_HOME` to an idle machine and set `HF_HUB_OFFLINE=1`.
+- Check the words by transcribing with faster-whisper and comparing with the text. Weak first words ("Don't", "And", "Take any") get lost at high speed; start the sentence with a stressed word.
+
+## Checks before publishing
+
+1. Draw every frame at a fixed step and catch errors and `NaN`. Errors at a scene change do not show in sample pictures.
+2. Look at pictures taken in the middle of each cross-fade; most overlaps are there, not in the settled frames.
+3. Play the whole file once in real time and log audio time minus picture time.
+4. Jump to every segment and check that sound starts.
+5. Decode a QR code from a 720p screenshot saved at low JPEG quality, as in a video call.
+6. After the push, compare the hash of the live page with the build. GitHub Pages takes from seconds to minutes.
+
+In headless Chrome on some servers the audio clock never advances; run the sound tests on another host before looking for a bug in the page.
+
+## Google Meet
+
+Share the browser **tab** with tab audio on. Sharing a window or the screen may send no sound. Tab capture can be tested locally, but only a real call proves the whole chain.
