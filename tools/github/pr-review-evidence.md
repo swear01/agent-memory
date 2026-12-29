@@ -2,7 +2,7 @@
 title: GitHub PR review 的證據邊界：commit_id 會重新定位、clean 沒有 review 物件、審查沒有輸出
 scope: tools/github
 status: active
-updated: 2026-12-28
+updated: 2026-12-29
 tags: [github, pull-request, code-review, bot, check-run, head-sha]
 ---
 
@@ -25,8 +25,19 @@ tags: [github, pull-request, code-review, bot, check-run, head-sha]
 ## 審查逾時或沒有輸出
 
 - 分清是 worker 的硬時限、模型沒有輸出，還是新 push 造成的 superseded，三者都可能顯示 cancelled。沒有新診斷就不要對同一個 head 反覆重跑。
-- Gemini Code Assist 在某個 repo 一直沒有輸出：查 Google Cloud 的 Developer Connect 是否缺少該 repo 的連結，連結後執行 `/gemini review`。
 - Draft PR 的審查 job 可能直接 `skipping`，先轉成 ready。
+
+## Gemini Code Assist on GitHub 沒有 review
+
+[2026-07-17 停用公告](https://developers.google.com/gemini-code-assist/docs/deprecations/consumer-code-review)只涵蓋 Consumer 版。GitHub 個人帳號也能透過 [Google Cloud Developer Connect](https://docs.cloud.google.com/gemini/docs/code-review/set-up-code-assist-github) 使用 Enterprise 版，不能靠帳號類型或 bot 名稱判定停服。
+
+1. 先看 PR 一般留言，不只看 reviews。若 bot 回覆 `You have reached your daily quota limit.`，代表額度耗盡，不是審查通過。依[官方配額](https://docs.cloud.google.com/gemini/docs/quotas)，同一 installation 的 repo 共用每日額度。不要重複觸發，改用其他 reviewer 或等額度恢復。
+2. 若完全沒留言，不能斷定是 quota。用下列唯讀指令確認連線為 `GEMINI_CODE_ASSIST`、`COMPLETE`、未停用，且目標 repo 在清單中。若缺連結，經授權補上後再用 `/gemini review` 驗證。
+
+```sh
+gcloud developer-connect connections list --project="$PROJECT" --location=us-east1
+gcloud developer-connect connections git-repository-links list --project="$PROJECT" --location=us-east1 --connection="$CONNECTION" --format='value(cloneUri)'
+```
 
 ## bot 說「這樣編譯不過」
 
