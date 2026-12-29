@@ -1,9 +1,9 @@
 ---
-title: 邏輯最佳化器的測資：ABC double 拒收 strash 圖、放大圖的 CEC 逾時、小圖計時擺動、HWMCC 變成 0 個 AND
+title: 邏輯最佳化器的測資與 ABC 對照：fraig 的新版指令、ABC double 拒收 strash 圖、放大圖的 CEC 逾時、小圖計時擺動、HWMCC 變成 0 個 AND
 scope: domains/eda
 status: active
 updated: 2026-12-29
-tags: [AIG, ABC, benchmark, EPFL, IWLS, HWMCC, AIGER, double, GPU]
+tags: [AIG, ABC, fraig, benchmark, EPFL, IWLS, HWMCC, AIGER, double, GPU]
 ---
 
 用於比較 GPU 邏輯最佳化器、ABC 與其他 GPU 工具。
@@ -27,6 +27,8 @@ abc -q 'read input.aig; strash; logic; double; strash; print_stats; write_aiger 
 ### 和 CPU 比較
 
 - 不要用固定比例推估 CPU 時間，實跑可能差一個數量級以上。
+- **同名的舊指令不是 ABC 最快的作法。** `fraig` 之外還有 `&fraig -x`、`&fraig -y`（預設關閉），單執行緒在百萬級 AND 的圖上比 `fraig` 快數十倍；只跟 `fraig` 比會灌水。寫加速比前先看 `&` 開頭指令的 `-h`，並寫明對手的完整指令。
+- **輸了先比工作量，不只比秒數。** 數兩邊的 SAT 呼叫次數、pass 數。`fraig` 類的指令若多出百倍 SAT 呼叫，原因通常是反例沒有持續回饋模擬，或缺少針對候選對產生的輸入，不是硬體慢。
 - GPU 版若加了演算法捷徑（例如提早停止），也移植到 CPU 版再比，才看得出硬體本身的加速。
 
 ### 放大圖的 CEC 逾時
