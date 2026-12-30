@@ -1,18 +1,28 @@
 ---
-title: ChatGPT Pro 的附贈點數與期限：每月 US$200 API 點數、62,500 過渡贈點、訂閱精確到期時間
+title: ChatGPT Pro 的附贈點數與 API 組織管理：每月 API 點數、62,500 過渡贈點、CORS 排查與移除舊組織
 scope: tools/codex
 status: active
-updated: 2026-12-28
+updated: 2026-12-30
 tags: [codex, chatgpt, openai-api, credits, subscription]
 ---
 
 API 點數（platform.openai.com）和 ChatGPT 內的 Work／Codex credits 是兩種東西，不能互用。
 
-## 每月 US$200 API 點數
+## 每月 API 點數（Pro $100／$200／$500）
 
-- **找不到領取處**：福利卡片標題是「Get $200 in API credits each month with Pro」。`chatgpt.com` 的設定頁沒看到，實際是在 `platform.openai.com` 的 Billing Overview 按 **Link & claim**，把 API 組織連到 ChatGPT 訂閱。兩個網站要分別登入。
+- **資格與 1 對 1 限制**：適用於付費 ChatGPT Pro（$100／$200／$500）與符合資格的 Business 方案（Plus、免費試用、Enterprise、Edu 不符）。帳號必須是目標 API 組織的 **Owner**（Member／Reader／一般 Admin 不行），且兩邊須為**同一個 Email**。嚴格 **1 對 1**：一個 ChatGPT 訂閱只能連結一個 API 組織，一個 API 組織也只能接受一個訂閱連結。官方規定合格付費訂閱須生效滿 **7 天**才能領取；變更方案若在金流端產生新訂閱週期，7 天會重算。
+- **找不到領取處與降級／改綁**：福利卡片可能在 `platform.openai.com` Billing Overview（**Link & claim**）或 `chatgpt.com` **Settings → Billing**（兩個網站須分別登入）。降級回不符資格方案（如 Plus）時，原組織連結會在該期結束時自動移除，之後重升不會自動綁回舊組織；若要在 Pro 續訂期間改綁，須在下次續訂前 **Cancel benefit / Unlink**（會立刻收回當期未用完的贈送額度，自購點數不受影響），等續訂後再重新領取。
+- **真實資格排查（避開 `platform.openai.com` CORS）**：在 `platform.openai.com` Billing Overview 背景查詢 `chatgpt.com/backend-api/product-account-links/accounts/<id>/benefits/chatgpt_api_credits_promo?destination_type=api_org` 可能出現 `net::ERR_FAILED (CORS: MissingAllowOriginHeader)` 而隱藏提示（同一頁的 `.../organizations/<org_id>` 跨網域查詢可正常回 HTTP 200 與 `{"link": ..., "can_link": ...}`）。排查時改看 `chatgpt.com/settings/billing` 同網域的認證回應：
+  - `.../benefits/chatgpt_api_credits_promo?destination_type=api_org`（`eligible`、`ineligibility_reason: "not_qualified"`）
+  - `.../accounts/<id>?destination_types=api_org`（`links` 陣列，確認目前綁定）
+  - `.../product-account-links/discovery?...&destination_type=api_org`（`destinations`，列出你擔任 Owner 的可選組織）
 - **代價（確認畫面明寫）**：領取後，該 API 組織的 API key 不能再用於 Codex，用自己買的點數付費也不行，要恢復就得取消這項福利。用 ChatGPT 訂閱登入的 Codex 和一般 API 呼叫不受影響。按下前先查有沒有 Codex 是用該組織的 API key 登入。
-- **期限**：在帳單週期中途領取，首期只給剩餘期間的金額，到下一個帳單日到期。在 Billing 的 Credit grants 逐筆看金額與到期日。
+- **期限**：在帳單週期中途領取，首期只給剩餘期間的金額，到下一個帳單日到期，未用完不累計。在 Billing 的 Credit grants 逐筆看金額與到期日。
+
+## 移除未使用的單一 Owner API 組織
+
+- `platform.openai.com` 沒有自助「刪除組織」按鈕，且唯一 Owner 無法自行退出（Leave）。
+- 正確做法：先到 `platform.openai.com/settings/profile/user` 把 **Default organization** 改成仍在使用的組織，再到 `help.openai.com` 開啟客服對話，說明為唯一 Owner、無帳務方案／未使用、並明確要求只停用或移除該 `org-...` ID（不要刪除 OpenAI／ChatGPT 帳號），再轉交人工客服處理（Escalate）。**切勿**點帳號設定裡的 **Delete account**。
 
 ## 舊 Pro $200 降級的 62,500 點過渡贈點（2026-12-31 到期）
 
