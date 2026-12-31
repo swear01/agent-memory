@@ -2,7 +2,7 @@
 title: "NTU COOL（Canvas）API：上傳 PDF、繳交作業的陷阱與 filechooser 逾時"
 scope: domains/ntu
 status: active
-updated: 2026-12-28
+updated: 2026-12-31
 tags: [ntu-cool, canvas, api, submit-homework, 繳交作業, 上傳PDF, 回執, file-upload, built-in-browser]
 ---
 
@@ -34,3 +34,8 @@ tags: [ntu-cool, canvas, api, submit-homework, 繳交作業, 上傳PDF, 回執, 
 ## 內建瀏覽器選檔：`waitForEvent('filechooser')` 逾時
 
 AX／locator click 打不開檔案選擇器時，檔案尚未選取，不是上傳逾時。有 `tab.ax` 的環境：重讀最新 AX 取 file input 的 index → 先建立 filechooser 等待，再對該 index 按 Return → `chooser.setFiles([絕對路徑])` → 對 Submit Assignment 按 Return，看到「Submitted!」。下載連結 click 無效時，同樣先等 `download` 事件再按 Return。`DOM.setFileInputFiles` 被拒、多輪 click、CDP 都不是解法；沒有 `tab.ax` 就用 Canvas API 三步上傳。
+
+## SpeedGrader：批改與回讀
+
+- 以實際修課名單核對最新繳交版本，排除 Test Student。HTML 作業只抽取並轉義答案與圖片，按題顯示，提供上一份／下一份；不執行繳件腳本。檢查報表正文，不只看檔名。遇到離群結果先比對執行條件，必要時在獨立副本重跑。
+- 寫入前核對課程、作業、學生識別碼及原分數；輸入後移出分數欄，等到 graded 才切人。儲存後選單可能不再顯示學號。重新載入逐筆核對身分、分數、留言與 Hidden 狀態，避免重送。登分、留言、公布是分開的動作，勿把登分視為授權公布。

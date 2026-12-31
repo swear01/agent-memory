@@ -2,7 +2,7 @@
 title: EDA GUI 與截圖：Innovus／Genus／Verisium 查詢指令、SimVision、從 Windows 用 X11
 scope: domains/eda
 status: active
-updated: 2026-12-28
+updated: 2026-12-31
 tags: [innovus, genus, verisium, xcelium, simvision, stratus, gui, windows, x11, vcxsrv, mobaxterm]
 ---
 
@@ -44,3 +44,16 @@ tags: [innovus, genus, verisium, xcelium, simvision, stratus, gui, windows, x11,
 - 用 Windows 的 `SetCursorPos`、`mouse_event` 時，座標就是截圖的原始像素，y 約偏一列。
 - Qt 的右鍵選單不會出現在 `CopyFromScreen` 的截圖裡。
 - 只截目標視窗，避免拍到其他私人內容。
+
+## Innovus：Floorplan Mode 下 placement 違規但 DRC 為零
+
+不要把 `check_place` 的違規 instance 數、`check_drc` 的幾何違規數和資料庫 marker 總數混用。先核對 checkpoint、供電軌是否真的存在（不是只看顯示圖層），再用同一份 netlist、floorplan 與 power ring 分支做對照。一路先做 Follow Pins，另一路只留 ring 作診斷，兩邊各自執行：
+
+```tcl
+set_db place_design_floorplan_mode true
+place_design
+check_place reports/x3_check_place.rpt
+check_drc -out_file reports/x3_drc.rpt
+```
+
+25.10 的一次實測：兩邊都跳過 legalization，皆有 253 個 instance 違規。有 rails 時 891 筆 DRC（757 SHORT、134 OFFGRID）全涉及 Metal1 電源線；只有 ring 時為 0。交換檢查順序仍是 891。這些數字不是標準答案。零 DRC 不能證明電源完整，也不能反推某次操作漏做 Follow Pins；另查連通性及原始報告。
