@@ -2,9 +2,11 @@
 title: Brave 分頁自動化中斷時，先核對原分頁與送出結果
 scope: tools/brave
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [brave, macos, accessibility, browser-automation]
 ---
+
+`The browser access host is unavailable` 表示瀏覽器橋接不可用，不代表 Brave 沒開或需要重新登入。可用已授權的 AppleScript 查視窗數，再用 macOS 輔助使用介面核對目標視窗。若執行中的路徑含 `AppTranslocation`，依第 2 點重新定位，不要只認 Applications 裡的副本。
 
 遇到 `Debugger unattached` 或 `another extension UI is open on this page`，先確認自動化工具能否連回原分頁。這些提示本身無法證明使用者看得到擴充功能彈窗。`noWindowsAvailable` 也不足以判定螢幕已鎖定。
 
