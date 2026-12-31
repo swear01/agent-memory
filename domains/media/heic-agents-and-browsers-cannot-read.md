@@ -1,5 +1,5 @@
 ---
-title: "HEIC 圖片打不開：coding agent 與 Chrome 都不支援，要先轉 JPEG"
+title: "HEIC 圖片打不開：Chrome 與多數 coding agent 不能直接讀，Antigravity 可以"
 scope: domains/media
 status: active
 updated: 2026-12-31
@@ -13,7 +13,13 @@ HEIC 顯示失敗時，把「agent 讀圖」和「網頁顯示」分開查，兩
 - Claude Code 的 Read：`This tool cannot read binary files. The file appears to be a binary .heic file.`
 - Codex 的 `view_image`：`unable to process image: invalid or unsupported image data`；用 `-i` 附 HEIC 不會報錯，但模型看不到圖。
 
-先轉檔再讀，方向會照 EXIF 轉正：
+- OpenCode 的 read：`Cannot read binary file: photo.heic`。
+- Antigravity（agy）的 `read_file` 可以直接讀 HEIC、AVIF、BMP、TIFF、MP4、MOV；ICO 會讓整回合 400（`Unsupported mime type: image/x-icon`）。
+- Claude、Codex 和 OpenCode 對 AVIF、BMP、TIFF、ICO 也一樣不能直接讀；PNG、JPEG、GIF、WebP 可以。
+
+有 shell 的 agent 拿到原檔路徑，通常會自己找工具轉檔再看，只是比較慢，也要有網路或現成工具。所以傳附件時可以給原檔，不必先轉。
+
+手動轉檔，方向會照 EXIF 轉正：
 
 ```bash
 uv run --with pillow --with pillow-heif python -c "
