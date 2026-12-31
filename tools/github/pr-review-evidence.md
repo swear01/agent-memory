@@ -2,11 +2,15 @@
 title: GitHub PR review 的證據邊界：commit_id 會重新定位、clean 沒有 review 物件、審查沒有輸出
 scope: tools/github
 status: active
-updated: 2026-12-29
+updated: 2026-12-31
 tags: [github, pull-request, code-review, bot, check-run, head-sha]
 ---
 
 # GitHub PR review 的證據邊界
+
+## 盤點 PR 時分開看三件事
+
+用 `gh pr view <n> --json headRefOid,reviews,statusCheckRollup,mergeable,labels`。Bot 結論要對到最新 `headRefOid`（GitHub review 的 `commit.oid`），舊標籤可能還沒更新。CI 另列失敗、取消、進行中與尚無檢查，不要把「沒有失敗」當成全過。合併衝突另看 `mergeable`：`UNKNOWN` 是待確認，`MERGEABLE` 只表示無衝突，不代表已滿足合併規則。剛推送時先比對遠端 SHA，資料尚未更新就不沿用上一版的結論。
 
 ## 審查 bot 的 SUCCESS 不一定代表審過
 
