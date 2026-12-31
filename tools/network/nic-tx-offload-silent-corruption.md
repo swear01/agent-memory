@@ -2,7 +2,7 @@
 title: "網卡送出的資料靜默損毀：PCIe completion timeout 加 TX checksum offload"
 scope: tools/network
 status: active
-updated: 2026-12-31
+updated: 2027-01-01
 tags: [AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, ethtool, rsync, NFS]
 ---
 
@@ -30,7 +30,9 @@ tags: [AQC113, atlantic, PCIe, AER, CmpltTO, TSO, tx-checksumming, ethtool, rsyn
 - 送出卡住時不必關介面：`ethtool -K IF lro on; sleep 8; ethtool -K IF lro off`，atlantic driver 會在內部重啟網卡。關掉 tx offload 後仍可能偶爾卡住。
 - 切換前重查：有送出需求時隔幾秒比對兩次 `OutPackets`，若已恢復就不切換。重看 D 狀態 kworker 的 `/proc/<pid>/stack`；若卡在網卡驅動、rtnl 鎖或無法判讀，先停手。程序存活時間不是阻塞時間。
 - 恢復後確認送出計數持續增加、從另一台機器連到服務、原有管理連線與必要的對外服務正常，並核對 offload 設定。閘道不回 ping 不代表外網仍斷，勿只因這點重複切換。
-- 根因可能在平台：同型主機板、同型網卡、較新的 BIOS 沒有這個錯誤。先保持 TX checksum offload 和 TSO 關閉，比較更新前後是否新增 PCIe 錯誤、跨機檔案雜湊是否相符，以及低流量時送出是否再卡。BIOS 更新能否根治尚未驗證。
+- 比較同型機前先核對維修史。若對照機換過主機板且 BIOS 版本也不同，不能把沒有 PCIe 錯誤歸功於新版 BIOS。
+- 若懷疑換板，可比對安裝日誌（如 `/var/log/anaconda/syslog`）的 DMI 和 `read permanent MAC address` 與目前的 BIOS 版本、`ethtool -P IF`。多個板載網卡的永久位址都不同是線索，仍須排除移機，並用維修紀錄或主機板序號確認。
+- 驗證 BIOS 更新效果時，先保持 TX checksum offload 和 TSO 關閉，比較更新前後是否新增 PCIe 錯誤、跨機檔案雜湊是否相符，以及低流量時送出是否再卡。BIOS 更新能否根治尚未驗證。
 - 開著 TSO 做壓力測試可能讓該網路斷線數分鐘，測試時同時監看 `OutPackets`，並保留另一條連線。
 - offload 開著的期間，從這台讀出去的大檔都可能已損毀，要用來源端的雜湊重新比對。寫入方向不受影響。
 
