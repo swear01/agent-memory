@@ -2,11 +2,13 @@
 title: "用 agy -p 做無人看管的 Gemini 諮詢與審稿"
 scope: tools/antigravity
 status: active
-updated: 2026-12-28
+updated: 2026-12-31
 tags: [antigravity, agy, headless, review, truncation]
 ---
 
 `gemini` 指令不存在時，用已登入的 Antigravity CLI：`agy --model <model> -p "$(cat prompt.txt)"`。模型 id 用 `agy --output-format=json models` 查；登入問題見 [agy 登入排查](agy-consumer-oauth-login.md)。內容會送給外部服務，只送需要的部分。
+
+遇到 `print timeout ... with the turn still in progress` 或 `print_timeout`，先查 `agy usage` 的模型群組、五小時和每週剩餘量。這條訊息只表示 CLI 等到上限，不能據此宣稱額度耗盡。長任務可用 `--print-timeout 0` 持續等候，讓外層定期查看同一程序，避免重複送件。切換模型前確認授權和 `agy models` 的可用清單。
 
 ## 給它資料
 
