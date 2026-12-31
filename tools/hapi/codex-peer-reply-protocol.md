@@ -2,7 +2,7 @@
 title: HAPI 派工的自動回覆與 receipt：收到不等於做完
 scope: tools/hapi
 status: active
-updated: 2026-12-28
+updated: 2026-12-31
 tags: [hapi, codex, claude, spawn-peer, ping-peer, inspect-peer, waitForReply, receipt, deliveryMode]
 ---
 
@@ -10,9 +10,8 @@ tags: [hapi, codex, claude, spawn-peer, ping-peer, inspect-peer, waitForReply, r
 
 ## 機制
 
-- 用 MCP `spawn_peer(..., waitForReply=true)` 派工後，子 session **一結束當輪**，HAPI 就把那一輪的最後一則訊息排進呼叫者的對話。追問用 `ping_peer(waitForReply=true, deliveryMode=queue)`，回覆一樣會自動送回。
-- 每次訂閱只送一次，之後的回合沒有人監看。Parent 標記不會訂閱後續回合，CLI 的 `--wait` 也只等到啟動或投遞完成。只用 CLI 時，約定子 session 完成後主動 `ping-peer <parent> --delivery-mode queue`。
-- 呼叫端 CLI 每 10 秒檢查一次訂閱，最長 6 小時。CLI 一重啟，等待中的回覆就會遺失，要依任務表逐一 `inspect-peer` 補收。
+- MCP 的 `spawn_peer` 與 `ping_peer` 都能用 `replyVia="hub"`，由 hub 在對方當輪結束時送回通知，呼叫端重啟也不影響訂閱。`replyVia="caller"`（同 `waitForReply=true`）則靠呼叫端 CLI 等待，重啟後要用 `inspect_peer` 補查。
+- 訂閱針對當輪，不保證只有一則通知，也不會持續監看後續回合。Parent 標記不等於訂閱，CLI 的 `--wait` 也只等到啟動或投遞完成。
 - 上游 `6f7420aa6` 的 `ping_peer(auto)` 在送出前用最新 session 狀態選一次 Queue 或 Steer。忙碌中的 Claude/Codex 若未回報 `steeringActive`，這筆會排隊，之後不會再提升。回覆送回父 session 時固定走 Queue。查個案時先看方向、`localId` 與 `steerNote`。[去程](https://github.com/tiann/hapi/blob/6f7420aa6/cli/src/modules/pingPeer/pingPeer.ts#L800-L827) [回程](https://github.com/tiann/hapi/blob/6f7420aa6/cli/src/modules/pingPeer/pingPeer.ts#L1293-L1302)
 - Grok 與 Pi 的差異見 [Grok 自動喚醒](grok-auto-wake-receipt-gap.md)、[Pi 結束訊號](pi-turn-completion-signals.md)。
 
@@ -27,13 +26,15 @@ tags: [hapi, codex, claude, spawn-peer, ping-peer, inspect-peer, waitForReply, r
 | 通知 | 常見的實情 |
 |---|---|
 | `stopped without replying` | 已經回覆完、在等背景工作、已開始下一輪，或是封存觸發的通知 |
-| 內容是 `Claude AI usage limit warning\|…` | 只是最後一則；真正的答案在前一則 |
+| `Claude AI usage limit warning\|…` | 可能前面已有成果，也可能後面緊接 `Claude AI usage limit reached` 或 `You've hit your 5-hour limit`，本輪根本沒做完 |
 | `Not logged in · Please run /login` | 該 Claude 沒登入，什麼都沒做 |
 | `finished its turn` 引用很舊的一句話 | 長工作的 worker 會這樣，可能仍在做，也可能早已交件（根因未查） |
 | `has not finished after 6h; check it with inspect_peer` | 連續工作的 session 和已封存的 session 都會觸發，而且會重複 |
 | 合併前的進度排在合併通知之後 | 訊息晚到；先核對 PR 與主線 |
 
-`inspect_peer` 的參數是 `sessionIdPrefix`；傳 `sessionId` 會回 `-32602 Input validation error`。
+`inspect_peer` 的參數是 `sessionIdPrefix`；傳 `sessionId` 會回 `-32602 Input validation error`。依通知中的 session ID 核對最後一則派工之後的訊息。換人接手後，舊 session 的限額通知可能晚到，不代表新 session 也被限額。
+
+如果前一輪停在「即將送出」，先確認原執行者和自動重試都已停下，再由單一接手者重載目標服務，核對伺服器端紀錄。結果不明就停，不要把限額或斷線當成送出失敗而重送。
 
 ## 長報告
 
