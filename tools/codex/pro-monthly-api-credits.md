@@ -2,7 +2,7 @@
 title: ChatGPT Pro 的附贈點數與 API 組織管理：每月 API 點數、62,500 過渡贈點、CORS 排查與移除舊組織
 scope: tools/codex
 status: active
-updated: 2026-12-30
+updated: 2026-12-31
 tags: [codex, chatgpt, openai-api, credits, subscription]
 ---
 
@@ -21,8 +21,8 @@ API 點數（platform.openai.com）和 ChatGPT 內的 Work／Codex credits 是�
 
 ## 移除未使用的單一 Owner API 組織
 
-- `platform.openai.com` 沒有自助「刪除組織」按鈕，且唯一 Owner 無法自行退出（Leave）。
-- 正確做法：先到 `platform.openai.com/settings/profile/user` 把 **Default organization** 改成仍在使用的組織，再到 `help.openai.com` 開啟客服對話，說明為唯一 Owner、無帳務方案／未使用、並明確要求只停用或移除該 `org-...` ID（不要刪除 OpenAI／ChatGPT 帳號），再轉交人工客服處理（Escalate）。**切勿**點帳號設定裡的 **Delete account**。
+- `platform.openai.com` 沒有自助「刪除組織」按鈕，**OpenAI 人工客服也無法協助停用或移除單一 Owner 的 API 組織**（即使 Free tier、餘額 $0.00、從未使用；實測客服回覆每個有效 API 組織都必須至少有一位 Owner，未轉移所有權前不能移除）。
+- 正確做法：到 `platform.openai.com/settings/profile/user` 把 **Default organization** 改成仍在使用的組織，舊組織直接放著不用即可（若只是不想看到舊名字，可在 **Settings → Organization → General** 改名）。**切勿**點帳號設定裡的 **Delete account**。
 
 ## 舊 Pro $200 降級的 62,500 點過渡贈點（2026-12-31 到期）
 
