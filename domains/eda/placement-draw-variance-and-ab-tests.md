@@ -2,7 +2,7 @@
 title: "Innovus 佈局 A/B：改 2 ps 就能讓 WNS 動 0.09 ns，要先量雜訊、配對多次、比佈線後"
 scope: domains/eda
 status: active
-updated: 2026-12-28
+updated: 2027-01-01
 tags: [innovus, placement, floorplan, macro-placement, ab-test, noise, WNS, TNS, post-route, timing-closure]
 ---
 
@@ -23,6 +23,11 @@ tags: [innovus, placement, floorplan, macro-placement, ab-test, noise, WNS, TNS,
 ## RTL 沒改的區段也會變
 
 - RTL 沒改的區段重新合成後也會映射成不同邏輯。找原因時按「來源暫存器群 → 目的暫存器群」分組；retiming 後 instance 名稱對不起來。
+
+## 選 RTL 候選時，合成看不出佈局會壞
+
+- 兩個 RTL 只差一段把「下一次讀取」提早算進寫入判斷的邏輯，合成的面積與 slack 差不多；擺放後不過的端點卻是 208–442（四次）對 9 與 82（兩份網表）。拍數較少的候選定案前，先各跑幾次擺放。
+- 9 對 82 也說明單一份網表的好結果有運氣成分：RTL 至少用兩份網表比，最後固定用收得好的那份。
 
 ## 比較方法
 

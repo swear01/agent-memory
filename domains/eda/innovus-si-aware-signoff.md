@@ -3,7 +3,7 @@ title: "Innovus SI（串擾）：整條流程沒開、開啟後 setup 與 SDF �
 scope: domains/eda
 tool: innovus
 status: active
-updated: 2026-12-28
+updated: 2027-01-01
 tags: [innovus, SIAware, setSIMode, SDF, signoff, crosstalk, switching-window, routing]
 ---
 
@@ -43,6 +43,10 @@ setSIMode -setup_slack 3.0 -hold_slack 3.0   ;# 門檻大於該週期的最大 s
 ## 週期會改變 SI 延遲
 
 增量跟著分析週期的 timing window 走，同一顆 cell 在長週期 618 ps、在短週期 1044 ps。比較兩個版本要固定分析週期，報告寫明。短週期的 SI-on STA 會比「長週期 SDF 加短週期模擬」嚴格。
+
+- 長週期產生的 SDF 不含短週期才出現的串音，**短週期模擬全過不能證明短週期 STA 會過**，兩者分開寫。由長週期換算的 slack 也看不到這項；要把時脈直接設成短週期、開 SI 再算一次，並和關 SI 對照。
+- 端點數會隨 SI 迭代次數與 CPPR 改變（同一佈局 2 次迭代 25 個、10 次 18 個）。比較與引用都要附這兩個設定；計數時直接比原始值，先取到 1 ps 再比「小於 0」會漏。
+- 收斂後才做的小修有效過一次：在受害長線插 15 顆 buffer、移開幾條線，25 個端點降到 4 個，最差 −0.447 到 −0.034 ns。第一輪修改有退步而不採用；每輪都要重查關 SI、hold 與 DRC，也要比對 DEF，自動修補繞線會順帶改到沒列出的鄰近線。
 
 # 弱 buffer 推長線造成的 crosstalk 跳動
 
