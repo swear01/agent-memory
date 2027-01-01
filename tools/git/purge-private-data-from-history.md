@@ -2,7 +2,7 @@
 title: "從 GitHub 歷史清除私人資料：refs/pull 清不掉、改寫的副作用、公開前怎麼查"
 scope: tools/git
 status: active
-updated: 2027-01-01
+updated: 2027-01-02
 ---
 
 # 從 GitHub 歷史清除私人資料：refs/pull 清不掉與改寫的副作用
@@ -36,3 +36,10 @@ updated: 2027-01-01
 - 把含 `gh-pages` 分支的歷史推到新 repo，Pages 可能自動開啟；repo 設為私有也擋不住網頁。推完查 `gh api repos/<owner>/<repo>/pages`。
 - 關掉 Pages 後 API 已回 404，網址仍可能因 CDN 快取（`max-age=600`）回 200 數分鐘；看回應的 `age`、`x-cache`，過期後再測。
 - 搬移網頁時，先讓新網址上線並改好 QR code 與連結，再關舊的。封存 repo 前先處理 Pages 與 wiki，封存後是唯讀。
+
+## 另開公開庫時，Wiki 要單獨初始化與驗收
+
+- `has_wiki: true` 只表示功能已開。主庫能讀寫，`<repo>.wiki.git` 卻在 SSH 和 HTTPS 都回 `Repository not found` 時，先看 Wiki 分頁是否仍顯示「Create the first page」。用網頁儲存第一頁 Home，再用 `git ls-remote <wiki-url> HEAD` 驗證；不必因此擴大授權。
+- 從新 Wiki 的初始提交開始，只複製已審過的 Markdown、圖片和資料表，別把私人 Wiki 的 Git 歷史一起合併。除了私有連結，還要查表格數值、截圖與圖片中繼資料。推送後用未登入的瀏覽器從首頁和子頁各走一次連結；下載圖表、CSV 核對內容，不能只看 HTTP 200。
+- 移除清理用副本前要另外取得刪除授權。按 repo 數字 ID 和完整名稱核對目標，逐一比對分支、標籤的名稱和物件 ID；再查獨立 Wiki、Issues、PR、Release 附件等非 Git 資料。只有預設分支一樣不代表副本沒有獨有內容。
+- `admin: true` 仍可能因 CLI 缺 `delete_repo` 而回 403。可改用已登入的網頁，遇到「Confirm access」由本人驗證；送出請求不算完成。以仍能讀取私人原庫的同一帳號，確認目標按名稱與 ID 都回 404、已從清單消失，並查原庫和 Wiki 仍可讀。
