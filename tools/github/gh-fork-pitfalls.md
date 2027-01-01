@@ -2,11 +2,17 @@
 title: gh 在 fork 上的陷阱：PR 開到上游、already exists、Pull requests are disabled for this repository
 scope: tools/github
 status: active
-updated: 2026-12-28
+updated: 2027-01-01
 tags: [gh, fork, pull-request, upstream, graphql, rest]
 ---
 
 # gh 在 fork 上的陷阱
+
+## 協作者邀請還在清單，不代表仍有效
+
+先用 `gh api user --jq .login` 核對受邀帳號。用 `gh api --paginate user/repository_invitations --jq '.[] | {repo: .repository.full_name, expired, permissions}'` 查邀請，再用 `gh repo view <owner>/<repo> --json viewerPermission` 查實際權限。實測已過期的邀請仍會列出，邀請的 `write` 和目前的 `READ` 可以同時成立。若只有過期邀請，請維護者重新邀請原帳號，接受後再查權限。
+
+取得寫入權限後，原本靠權限拒絕擋下的誤推可能成功。推送前用 `git remote get-url --push --all <remote>` 核對目的地是自己的 fork；上游 PR 明列 `--repo <upstream-owner>/<repo> --head <fork-owner>:<branch>`。能寫入不等於獲准合併，個人庫的自動合併規則不要套到上游。
 
 ## `gh pr create` 把 PR 開到了上游
 
